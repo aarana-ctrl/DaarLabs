@@ -1,125 +1,161 @@
-/* page: home · custom · genre atmospheric · signature: a liquid on the pointer opens the calm page onto the storm under it; scroll, or hold and let go, and the storm floods the page */
-/* critique: one object, one name, one sentence on the first screen; no product is shown here, the last step is a door to them */
-/* answered: every word is in the page and in order before the scene loads, and stays there without it; holding has a button that does the same; reduced motion trades the liquid for a plain change of light */
+/* page: home · signature: the calm page breaks open onto the storm under it, by itself, under the pointer, and as you scroll */
+/* four screens in ordinary scroll: the name, the person, the door to the work, how to reach him */
+/* every word is in the page and in order before the scene loads, and stays there without it */
 
-/* =========================================================================
-   Without the scene: the same page, read top to bottom
-   ========================================================================= */
-.hx-pin {
+.hx {
+  --big: min(12.9vw, 25svh);
+}
+.hx-stage {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  isolation: isolate;
 }
-/* read in order: the portrait stands with the person, not with the first screen */
-.hx-over {
-  display: contents;
+.hx-stage > section {
+  position: relative;
+  min-height: 100svh;
+  padding-inline: var(--edge);
 }
-.hx-photo,
-.hx-who {
-  order: 1;
+
+/* the scene stays on the screen behind the page while the page goes by */
+.hx-back {
+  position: sticky;
+  z-index: -1;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  overflow: clip;
+  background: var(--bg);
 }
-.hx-into {
-  order: 2;
+.hx-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
 }
-.hx-talk {
-  order: 3;
+.hx[data-gl="on"] .hx-canvas {
+  opacity: 1;
 }
-.hx-canvas,
-.hx-ring {
+.hx[data-gl="off"] .hx-back {
   display: none;
 }
-.hx-still {
-  position: absolute;
-  z-index: 1;
-  top: calc(var(--nav-h) - 24px);
-  left: 50%;
-  height: min(186svh, 210vw);
-  width: auto;
-  max-width: none;
-  transform: translateX(-50%);
-  mask-image: linear-gradient(#000 40%, transparent 50%);
-}
-.hx-name {
-  position: relative;
-  height: 100svh;
-}
+
+/* =========================================================================
+   The name, either side of the trident
+   ========================================================================= */
 .hx-word {
-  position: absolute;
   display: block;
   font-family: var(--display);
   font-size: var(--big);
   font-weight: 400;
   line-height: 0.8;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.025em;
   white-space: nowrap;
 }
-.hx {
-  --big: min(41svh, 28vw);
+.hx-name .hx-word {
+  position: absolute;
 }
 .hx-word[data-w="daar"] {
-  left: calc(var(--gutter) - 0.05em);
-  top: calc(var(--nav-h) + 2.5svh);
+  left: calc(var(--edge) - 0.04em);
+  top: 23svh;
 }
 .hx-word[data-w="labs"] {
-  right: calc(var(--gutter) - 0.02em);
-  top: calc(var(--nav-h) + 2.5svh + var(--big) * 0.8);
+  right: calc(var(--edge) - 0.01em);
+  top: 47svh;
 }
-.hx-step {
-  position: relative;
-  padding: 12svh var(--gutter);
+.hx-still {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--nav-h) - 16px);
+  left: 50%;
+  height: min(208svh, 230vw);
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  mask-image: linear-gradient(#000 40%, transparent 46%);
 }
-.hx-hero {
-  padding: 0 var(--gutter) 40px;
-  margin-top: -160px;
-  z-index: 2;
+@media (scripting: enabled) {
+  .hx:not([data-gl="off"]) .hx-still {
+    display: none;
+  }
 }
-.hx-lede {
-  max-width: 25ch;
-  font-size: clamp(19px, 1.6vw, 25px);
-  font-weight: 400;
-  line-height: 1.3;
-  letter-spacing: -0.018em;
+.hx-intro {
+  position: absolute;
+  left: var(--edge);
+  bottom: max(6svh, 36px);
+  width: min(25vw, 380px);
+}
+.hx-lede,
+.hx-p {
+  font-size: clamp(18px, 1.5vw, 23px);
+  line-height: 1.4;
+  letter-spacing: -0.012em;
   text-wrap: pretty;
 }
 .hx-act {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 24px;
-  margin-top: 20px;
+  gap: 10px;
+  margin-top: 24px;
 }
-.hx-hint {
-  display: none;
+/* the two buttons are wider than the sentence's measure */
+.hx-intro .hx-act {
+  width: max-content;
+}
+
+/* =========================================================================
+   The person
+   ========================================================================= */
+.hx-who {
+  display: grid;
+  align-content: center;
+  gap: clamp(36px, 6svh, 64px);
+  padding-block: calc(var(--nav-h) + 24px) 64px;
+}
+.hx-who > * {
+  margin-right: 42%;
+}
+.hx-h,
+.hx-h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.03em;
 }
 .hx-h {
-  font-family: var(--display);
-  font-size: clamp(34px, 4.7vw, 80px);
-  font-weight: 400;
-  line-height: 0.96;
-  letter-spacing: -0.04em;
+  font-size: clamp(36px, 4.6vw, 74px);
+  line-height: 1;
 }
-.hx-p {
-  max-width: 30ch;
-  margin-top: 20px;
-  font-size: clamp(19px, 1.6vw, 25px);
-  line-height: 1.32;
-  letter-spacing: -0.015em;
-  text-wrap: pretty;
+.hx-h3 {
+  font-size: clamp(26px, 2.3vw, 36px);
+  line-height: 1.08;
+}
+.hx-mean .hx-p {
+  margin-top: 16px;
+}
+.hx-person {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(24px, 2.6vw, 44px);
+  align-items: end;
+}
+.hx-person .hx-p {
+  max-width: 26ch;
+  margin-top: 14px;
 }
 .hx-photo {
-  width: min(320px, 70vw);
-  margin: 0 var(--gutter);
+  max-width: 340px;
+  aspect-ratio: 4 / 5;
   overflow: clip;
   border-radius: 6px;
 }
 .hx-photo img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
 }
 .hx-facts {
   display: flex;
-  gap: clamp(18px, 2vw, 32px);
-  margin-top: 28px;
+  gap: clamp(20px, 2.2vw, 36px);
+  margin-block: 24px 28px;
 }
 .hx-facts div {
   display: flex;
@@ -127,43 +163,78 @@
 }
 .hx-facts dd {
   font-family: var(--display);
-  font-size: clamp(30px, 2.9vw, 46px);
+  font-size: clamp(28px, 2.5vw, 40px);
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 .hx-facts dt {
-  white-space: nowrap;
   margin-top: 6px;
   font-size: 15px;
-}
-.hx-door {
-  display: inline-block;
-}
-.hx-word[data-w="work"] {
-  position: static;
-  margin: 0 0 24px -0.04em;
-  font-size: min(var(--big), 30vw);
-}
-.hx-into .dl-btn {
-  margin-top: 20px;
-}
-.hx-talk {
-  padding-inline: 0;
-}
-.hx .dl-close {
-  padding-block: 0;
+  white-space: nowrap;
 }
 
 /* =========================================================================
-   With it: one screen that stays, and five things that happen on it
+   The door to the work, and how to reach him
+   ========================================================================= */
+.hx-into {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: clamp(32px, 6svh, 64px);
+}
+.hx-door {
+  display: block;
+  margin-left: -0.02em;
+}
+.hx-word[data-w="work"] {
+  font-size: min(19.4vw, 38svh);
+  letter-spacing: -0.03em;
+}
+.hx-into .hx-p {
+  max-width: 34ch;
+}
+.hx-talk {
+  display: grid;
+  align-content: center;
+}
+.hx-talk .dl-close {
+  padding-block: calc(var(--nav-h) + 24px) 64px;
+}
+.hx-talk .dl-wrap {
+  width: 100%;
+}
+.hx-talk .dl-close-line {
+  color: var(--fg);
+}
+
+/* =========================================================================
+   Over the scene, writing takes whichever of black and white its ground isn't
    ========================================================================= */
 @media (scripting: enabled) {
   .hx:not([data-gl="off"]) {
+    & :is(.hx-intro, .hx-ink, .hx-talk .dl-close) {
+      mix-blend-mode: difference;
+      color: #fff;
+      --fg: #fff;
+      --fg-2: #d4d4d4;
+      --rule-2: rgb(255 255 255 / 0.5);
+      --wash: rgb(255 255 255 / 0.14);
+      --loud: #fff;
+      --loud-hi: #dcdcdc;
+      --loud-ink: #000;
+    }
+    /* deep in the storm the ground is always black: plain white, with its soft greys */
+    & .hx-stage[data-storm] :is(.hx-intro, .hx-ink, .hx-talk .dl-close) {
+      mix-blend-mode: normal;
+      --fg: #eef4fb;
+      --fg-2: #b9c3cd;
+      color: var(--fg);
+    }
     & .dl-nav {
       mix-blend-mode: difference;
       color: #fff;
       --fg: #fff;
-      --fg-2: #cfcfcf;
+      --fg-2: #dedede;
       --wash: rgb(255 255 255 / 0.16);
       --loud: #fff;
     }
@@ -171,289 +242,122 @@
       background-color: transparent;
       border-color: transparent;
     }
-    & .hx-track {
-      height: 520svh;
-    }
-    & .hx-pin {
-      display: block;
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      min-height: 560px;
-      overflow: clip;
-      background: var(--bg);
-      touch-action: pan-y;
-      user-select: none;
-      -webkit-user-select: none;
-      isolation: isolate;
-    }
-    & .hx-still {
-      display: none;
-    }
-    & .hx-canvas {
-      position: absolute;
-      inset: 0;
-      display: block;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      transition: opacity 500ms var(--ease-out);
-    }
-    &[data-gl="on"] .hx-canvas {
-      opacity: 1;
-    }
-    & .hx-name {
-      position: absolute;
-      inset: 0;
-      height: auto;
-    }
-    /* the scene draws the words, so that the trident can stand in front of them */
-    & .hx-canvas {
-      z-index: 1;
-    }
-    & .hx-word[data-w="work"] {
-      color: transparent;
-    }
-
-    /* the writing takes whichever of black and white the ground under it isn't, pixel by pixel */
-    & .hx-over {
-      display: block;
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      mix-blend-mode: difference;
-      pointer-events: none;
-      color: #fff;
-      --fg: #fff;
-      --fg-2: #c4c4c4;
-      --rule-2: rgb(255 255 255 / 0.45);
-      --wash: rgb(255 255 255 / 0.14);
-      --loud: #fff;
-      --loud-hi: #dcdcdc;
-      --loud-ink: #000;
-    }
-    /* deep in the storm the ground is always black: plain white, with its soft greys */
-    & .hx-pin[data-storm] .hx-over {
-      mix-blend-mode: normal;
-      --fg: #eef4fb;
-      --fg-2: #aab4be;
-    }
-    & .hx-step {
-      position: absolute;
-      margin: 0;
-      padding: 0;
-      transition:
-        opacity 300ms var(--ease-out),
-        filter 300ms var(--ease-out),
-        transform 620ms var(--ease-out);
-    }
-    & .hx-step[data-on] :is(a, button) {
-      pointer-events: auto;
-    }
-    & .hx-step:not([data-on]) {
-      opacity: 0;
-      filter: blur(8px);
-      transform: translateY(28px);
-    }
-    & .hx-step[data-past]:not([data-on]) {
-      transform: translateY(-28px);
-    }
-    & .hx-hero {
-      inset: auto var(--gutter) max(4svh, 28px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 32px;
-    }
-    & .hx-hint {
-      display: block;
-      min-height: 48px;
-      padding: 0;
-      font-size: 15px;
-      text-align: right;
-      color: var(--fg-2);
-    }
-    & .hx-mean {
-      left: var(--gutter);
-      top: calc(var(--nav-h) + 2.5svh + var(--big) * 0.92);
-    }
-    & .hx-who {
-      left: calc(var(--gutter) + 46vw + min(25vw, 40svh) + 40px);
-      right: var(--gutter);
-      bottom: 24svh;
-    }
-    & .hx-who .hx-h {
-      font-size: clamp(30px, 3.5vw, 60px);
-    }
-    & .hx-photo {
-      position: absolute;
-      z-index: 2;
-      left: calc(var(--gutter) + 46vw);
-      bottom: 24svh;
-      width: min(25vw, 40svh);
-      margin: 0;
-      clip-path: inset(100% 0 0 0 round 6px);
-      transition: clip-path 900ms var(--ease-in-out);
-    }
-    & .hx-photo[data-past] {
-      clip-path: inset(0 0 100% 0 round 6px);
-    }
-    & .hx-photo[data-on] {
-      clip-path: inset(0 0 0 0 round 6px);
-    }
-    & .hx-photo img {
-      transform: scale(1.16);
-      transition: transform 1400ms var(--ease-out);
-    }
-    & .hx-photo[data-on] img {
-      transform: none;
-    }
-    & .hx-into {
-      inset: 0;
-    }
-    & .hx-into .hx-foot {
-      position: absolute;
-      inset: auto var(--gutter) max(4svh, 28px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 32px;
-    }
-    & .hx-into .dl-btn {
-      margin-top: 0;
-    }
-    & .hx-into .hx-p {
-      margin: 0;
-      max-width: 27ch;
-    }
-    & .hx-door {
-      position: absolute;
-      left: 0;
-      right: 0;
-      margin-inline: auto;
-      width: max-content;
-      top: calc(48% - min(47svh, 27.5vw) * 0.5);
-    }
-    & .hx-word[data-w="work"] {
-      margin: 0;
-      font-size: min(47svh, 27.5vw);
-    }
-    & .hx-talk {
-      left: 0;
-      top: 50%;
-      width: min(62vw, 900px);
-      translate: 0 -50%;
-    }
-    & .hx-talk .dl-wrap {
-      margin-left: var(--gutter);
-    }
-    & .hx-talk .dl-close-line {
-      color: var(--fg);
-    }
-
-    /* the ring that fills while you hold */
-    & .hx-ring {
-      position: absolute;
-      z-index: 3;
-      display: block;
-      left: -36px;
-      top: -36px;
-      width: 72px;
-      height: 72px;
-      opacity: 0;
-      pointer-events: none;
-      mix-blend-mode: difference;
-    }
   }
-  .hx[data-gl="on"] .hx-name .hx-word {
+  /* the scene draws the big words itself, so the trident can stand in front of them */
+  .hx[data-gl="on"] .hx-word {
     color: transparent;
     transition: color 1ms linear 450ms;
   }
 }
-.hx-ring circle {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+
+/* what arrives, arrives once */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .hx-name .hx-word {
+    animation: hx-up 900ms var(--ease-out) both;
+  }
+  .hx-name .hx-word[data-w="labs"] {
+    animation-delay: 90ms;
+  }
+  .hx-intro {
+    animation: hx-rise 700ms var(--ease-out) 240ms both;
+  }
+  .hx[data-js] .hx-who {
+    & .hx-photo {
+      transition: clip-path 1000ms var(--ease-in-out);
+    }
+    & .hx-photo img {
+      transition: transform 1500ms var(--ease-out);
+    }
+    &:not([data-seen]) .hx-photo {
+      clip-path: inset(100% 0 0 0 round 6px);
+    }
+    &:not([data-seen]) .hx-photo img {
+      transform: scale(1.16);
+    }
+  }
+}
+/* the name comes up from behind its own foot */
+@keyframes hx-up {
+  from {
+    clip-path: inset(-20% -5% 100% -5%);
+    transform: translateY(78%);
+  }
+  to {
+    clip-path: inset(-20% -5% -30% -5%);
+  }
+}
+@keyframes hx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
 }
 
 @media (max-width: 860px) {
   .hx {
-    --big: 33.5vw;
+    --big: min(34.5vw, 22svh);
   }
   .hx-word[data-w="daar"] {
-    top: calc(var(--nav-h) + 3svh);
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: max-content;
+    top: calc(var(--nav-h) + 12px);
   }
   .hx-word[data-w="labs"] {
-    top: calc(var(--nav-h) + 3svh + var(--big) * 0.86);
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: max-content;
+    top: auto;
+    bottom: calc(max(3svh, 20px) + 196px);
   }
-}
-@media (scripting: enabled) and (max-width: 860px) {
-  .hx:not([data-gl="off"]) {
-    & .hx-hero {
-      bottom: 24px;
-      display: block;
-    }
-    & .hx-hint {
-      margin-top: 4px;
-      min-height: 44px;
-      text-align: left;
-    }
-    & .hx-mean {
-      right: var(--gutter);
-      top: auto;
-      bottom: 10svh;
-    }
-    & .hx-photo {
-      left: var(--gutter);
-      bottom: auto;
-      top: calc(var(--nav-h) + 8px);
-      width: 40vw;
-    }
-    & .hx-who {
-      left: var(--gutter);
-      right: var(--gutter);
-      bottom: 28px;
-    }
-    & .hx-facts {
-      margin-top: 20px;
-    }
-    & .hx-into .hx-foot {
-      bottom: 24px;
-      display: block;
-    }
-    & .hx-into .hx-foot .dl-btn {
-      margin-top: 20px;
-    }
-    & .hx-door {
-      top: calc(var(--nav-h) + 16svh);
-    }
-    & .hx-word[data-w="work"] {
-      font-size: 31vw;
-    }
-    & .hx-talk {
-      top: auto;
-      bottom: 24px;
-      width: 100%;
-      translate: none;
-    }
-    & .hx-talk .dl-close-in {
-      gap: 12px;
-    }
+  .hx-still {
+    top: calc(var(--nav-h) + 40px);
+    height: 118svh;
+    mask-image: linear-gradient(#000 38%, transparent 43%);
   }
-}
-@media (scripting: enabled) and (prefers-reduced-motion: reduce) {
-  .hx:not([data-gl="off"]) {
-    & .hx-step,
-    & .hx-step:not([data-on]) {
-      transform: none;
-      filter: none;
-    }
-    & .hx-photo,
-    & .hx-photo img {
-      transition: none;
-      transform: none;
-    }
+  .hx-intro {
+    right: var(--edge);
+    bottom: max(3svh, 20px);
+    width: auto;
+  }
+  .hx-act {
+    margin-top: 18px;
+  }
+  .hx-who {
+    align-content: end;
+    padding-top: 54svh;
+  }
+  .hx-who > * {
+    margin-right: 0;
+  }
+  .hx-person {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+    gap: 20px;
+  }
+  .hx-person .hx-p {
+    font-size: 17px;
+  }
+  .hx-facts {
+    gap: 14px;
+  }
+  .hx-facts dt {
+    font-size: 14px;
+    letter-spacing: -0.02em;
+  }
+  .hx-into {
+    align-content: end;
+    padding-block: 60svh 64px;
+  }
+  .hx-word[data-w="work"] {
+    font-size: 29.5vw;
+  }
+  .hx-talk {
+    align-content: end;
+  }
+  .hx-talk .dl-close {
+    padding-top: 42svh;
   }
 }

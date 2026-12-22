@@ -34,3 +34,23 @@ export function useCopy(text: string, ms = 1800) {
   };
   return { copied, copy };
 }
+
+/** Marks an element the first time a good part of it is on screen, for things that arrive once. */
+export function useSeen<T extends HTMLElement>(share = 0.3) {
+  const ref = useRef<T | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        el.dataset.seen = "";
+        io.disconnect();
+      },
+      { threshold: share },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [share]);
+  return ref;
+}

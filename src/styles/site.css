@@ -419,6 +419,12 @@
   }
 }
 
+@media (max-width: 480px) {
+  .dl-close-links {
+    gap: 4px 20px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dl-nav {
     transition-property: background-color, border-color;

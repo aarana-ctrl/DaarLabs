@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type FocusEvent } from "react";
+import { useRef } from "react";
 import { useStage } from "@/components/site/useStage";
 import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
 import { siteHead } from "@/components/site/head";
-import { useScripted } from "@/components/site/hooks";
+import { useScripted, useSeen } from "@/components/site/hooks";
 import { liveProjects, word, Word } from "@/components/site/project";
 import { DESCRIPTION, FACTS, LEDE } from "@/components/site/studio";
 import type { HomeHandle, Pose } from "@/components/three/home-scene";
@@ -15,135 +15,57 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const STEPS = 5;
+/** Where the trident and the half ring stand on each of the four screens. */
+const pose = (
+  [x, y, size]: [number, number, number],
+  [lean, turn]: [number, number],
+  storm: 0 | 1,
+  [rx, ry, r, tilt]: [number, number, number, number],
+): Pose => ({ x, y, size, lean, turn, storm, ring: { x: rx, y: ry, r, arc: 1, lean: tilt } });
 
-/** Where the trident, the half ring and the words stand at each step. */
 const poses = (narrow: boolean): Pose[] =>
   narrow
     ? [
-        {
-          x: 0.5,
-          y: 0.45,
-          size: 1,
-          lean: 0,
-          turn: 0,
-          storm: 0,
-          words: [0, 0, 1],
-          ring: { x: 0.5, y: 0.42, r: 0.3, arc: 1, lean: 0 },
-        },
-        {
-          x: 0.6,
-          y: 0.45,
-          size: 1.08,
-          lean: -0.2,
-          turn: -0.2,
-          storm: 1,
-          words: [0, 1, 1],
-          ring: { x: 0.58, y: 0.45, r: 0.3, arc: 1, lean: -0.3 },
-        },
-        {
-          x: 0.74,
-          y: 0.36,
-          size: 0.9,
-          lean: -0.12,
-          turn: -0.2,
-          storm: 1,
-          words: [-1, 1, 1],
-          ring: { x: 0.74, y: 0.36, r: 0.27, arc: 0.9, lean: 0.4 },
-        },
-        {
-          x: 0.5,
-          y: 0.45,
-          size: 1,
-          lean: 0,
-          turn: 0,
-          storm: 1,
-          words: [-1, 1, 0],
-          ring: { x: 0.5, y: 0.42, r: 0.31, arc: 1, lean: 0 },
-        },
-        {
-          x: 0.62,
-          y: 0.31,
-          size: 0.74,
-          lean: -0.1,
-          turn: 0,
-          storm: 0,
-          words: [-1, 1, -1],
-          ring: { x: 0.62, y: 0.3, r: 0.23, arc: 1, lean: 0 },
-        },
+        pose([0.5, 0.38, 1], [0, 0], 0, [0.5, 0.36, 0.27, 0]),
+        pose([0.5, 0.3, 0.92], [0.1, 0.1], 1, [0.5, 0.29, 0.25, 0.2]),
+        pose([0.5, 0.29, 0.9], [-0.06, -0.1], 1, [0.5, 0.28, 0.24, -0.2]),
+        pose([0.79, 0.24, 0.56], [-0.1, 0], 0, [0.79, 0.23, 0.16, 0]),
       ]
     : [
-        {
-          x: 0.5,
-          y: 0.53,
-          size: 1,
-          lean: 0,
-          turn: 0,
-          storm: 0,
-          words: [0, 0, 1],
-          ring: { x: 0.5, y: 0.5, r: 0.41, arc: 1, lean: 0 },
-        },
-        {
-          x: 0.735,
-          y: 0.55,
-          size: 1.06,
-          lean: -0.2,
-          turn: -0.22,
-          storm: 1,
-          words: [0, 1, 1],
-          ring: { x: 0.735, y: 0.52, r: 0.42, arc: 1, lean: -0.36 },
-        },
-        {
-          x: 0.255,
-          y: 0.55,
-          size: 1.06,
-          lean: 0.2,
-          turn: 0.22,
-          storm: 1,
-          words: [-1, 1, 1],
-          ring: { x: 0.255, y: 0.52, r: 0.42, arc: 1, lean: 0.36 },
-        },
-        {
-          x: 0.5,
-          y: 0.53,
-          size: 0.96,
-          lean: 0,
-          turn: 0,
-          storm: 1,
-          words: [-1, 1, 0],
-          ring: { x: 0.5, y: 0.5, r: 0.41, arc: 1, lean: 0 },
-        },
-        {
-          x: 0.76,
-          y: 0.53,
-          size: 0.96,
-          lean: -0.1,
-          turn: -0.1,
-          storm: 0,
-          words: [-1, 1, -1],
-          ring: { x: 0.76, y: 0.5, r: 0.4, arc: 1, lean: -0.2 },
-        },
+        pose([0.494, 0.53, 1], [0, 0], 0, [0.494, 0.5, 0.41, 0]),
+        pose([0.79, 0.55, 1.04], [-0.16, -0.22], 1, [0.8, 0.5, 0.375, -0.34]),
+        pose([0.8, 0.54, 1], [-0.04, -0.08], 1, [0.8, 0.49, 0.375, -0.1]),
+        pose([0.77, 0.53, 0.96], [-0.1, -0.1], 0, [0.77, 0.5, 0.4, -0.2]),
       ];
 
 const smooth = (x: number) => ((t) => t * t * (3 - 2 * t))(Math.min(1, Math.max(0, x)));
 
 function Home() {
   const rootRef = useScripted<HTMLDivElement>();
-  const trackRef = useRef<HTMLElement>(null);
-  const pinRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<SVGSVGElement>(null);
-  const [step, setStep] = useState(0);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const whoRef = useSeen<HTMLElement>();
 
-  /** The step the page is on. It rests at each one and moves between them, so nothing stops half way. */
+  const topsOf = () =>
+    [...(stageRef.current?.querySelectorAll<HTMLElement>(":scope > section") ?? [])].map(
+      (s) => s.getBoundingClientRect().top,
+    );
+  /** The screen the page is on, with fractions between. The page only ever scrolls as pages do. */
   const at = () => {
-    const el = trackRef.current;
-    if (!el) return 0;
-    const b = el.getBoundingClientRect();
-    const run = b.height - window.innerHeight;
-    if (run < 1) return 0;
-    const k = Math.min(1, Math.max(0, -b.top / run)) * (STEPS - 1);
-    const i = Math.min(STEPS - 2, Math.floor(k));
-    return i + smooth((k - i - (i ? 0.2 : 0.03)) / (i ? 0.6 : 0.77));
+    const tops = topsOf();
+    for (let i = tops.length - 1; i > 0; i--) {
+      const gap = tops[i]! - tops[i - 1]!;
+      const k = 1 - tops[i]! / gap;
+      if (k > 0) return i - 1 + smooth((Math.min(1, k) - 0.12) / 0.7);
+    }
+    return 0;
+  };
+  /** 1 while a screen stands where it starts, 0 while it is on its way past. */
+  const rest = () => {
+    const tops = topsOf();
+    // the last one has nothing after it to make room for
+    if (tops[tops.length - 1]! <= 0) return 1;
+    const off = Math.min(...tops.map(Math.abs)) / window.innerHeight;
+    return 1 - smooth((off - 0.05) / 0.12);
   };
 
   const { canvasRef, gl, handle } = useStage<HomeHandle>(async (canvas, reduced) => {
@@ -151,55 +73,38 @@ function Home() {
       import("@/components/three/home-scene"),
       document.fonts?.load('200px "Special Gothic Expanded One"').catch(() => undefined),
     ]);
+    const stage = stageRef.current!;
+    const words = [...stage.querySelectorAll<HTMLElement>(".hx-word")];
     return mountHome({
       canvas,
       reduced,
-      stage: pinRef.current!,
-      ring: ringRef.current,
-      words: ["daar", "labs", "work"].map((w) =>
-        pinRef.current!.querySelector<HTMLElement>(`.hx-word[data-w="${w}"]`)!,
+      stage,
+      words,
+      door: words.find((w) => w.dataset.w === "work"),
+      alive: true,
+      settled: Promise.all(
+        words.flatMap((x) => x.getAnimations()).map((a) => a.finished.catch(() => undefined)),
       ),
       poses,
       at,
-      unit: (w, h) => (w > 860 ? Math.min(h * 0.6, w * 0.4) : Math.min(w * 0.66, h * 0.31)),
+      rest,
+      unit: (w, h) => (w > 860 ? Math.min(h * 0.6, w * 0.4) : Math.min(w * 0.72, h * 0.34)),
     });
   });
-
-  useEffect(() => {
-    const read = () => setStep(Math.round(at()));
-    read();
-    window.addEventListener("scroll", read, { passive: true });
-    window.addEventListener("resize", read);
-    return () => {
-      window.removeEventListener("scroll", read);
-      window.removeEventListener("resize", read);
-    };
-  }, []);
-
-  /** Focus moving into a step that isn't showing takes the page to it. */
-  const reveal = (i: number) => (e: FocusEvent) => {
-    const el = trackRef.current;
-    if (gl === "off" || !el || i === step || !(e.target as Element).matches(":focus-visible"))
-      return;
-    const run = el.offsetHeight - window.innerHeight;
-    window.scrollTo({
-      top: el.getBoundingClientRect().top + window.scrollY + (run * i) / (STEPS - 1),
-      behavior: "instant",
-    });
-  };
-  const is = (i: number) => ({
-    "data-on": step === i ? "" : undefined,
-    "data-past": step > i ? "" : undefined,
-  });
+  const strike = (on: boolean) => () => handle.current?.strike(on);
 
   return (
     <div className="dl hx" data-mood="calm" data-gl={gl} ref={rootRef}>
       <SiteNav />
       <main id="main" tabIndex={-1}>
-        <section className="hx-track" ref={trackRef} aria-label="DaarLabs">
-          <div className="hx-pin" ref={pinRef}>
+        <div className="hx-stage" ref={stageRef}>
+          <div className="hx-back" aria-hidden>
+            <canvas className="hx-canvas" ref={canvasRef} />
+          </div>
+
+          <section className="hx-hero" aria-labelledby="hx-name">
             <img className="hx-still" src="/trident/black.webp" alt="" />
-            <h1 className="hx-name">
+            <h1 id="hx-name" className="hx-name">
               <span className="dl-sr">DaarLabs</span>
               <span className="hx-word" data-w="daar" aria-hidden>
                 Daar
@@ -208,36 +113,38 @@ function Home() {
                 Labs
               </span>
             </h1>
-            <canvas className="hx-canvas" ref={canvasRef} aria-hidden />
-
-            <figure className="hx-photo" {...is(2)}>
-              <img src="/founders/aaditya-rana.jpg" alt="Aaditya Rana" width={1200} height={1500} />
-            </figure>
-
-            <div className="hx-over">
-              <div className="hx-step hx-hero" {...is(0)} onFocus={reveal(0)}>
-                <div>
-                  <p className="hx-lede">{LEDE}</p>
-                  <div className="hx-act">
-                    <Link to="/projects" viewTransition className="dl-btn dl-btn-primary">
-                      See the work
-                    </Link>
-                  </div>
-                </div>
-                <button type="button" className="hx-hint" onClick={() => handle.current?.charge()}>
-                  Press and hold anywhere, then let go
-                </button>
+            <div className="hx-intro">
+              <p className="hx-lede">{LEDE}</p>
+              <div className="hx-act">
+                <Link to="/projects" viewTransition className="dl-btn dl-btn-primary">
+                  See the work
+                </Link>
+                <Link to="/contact" viewTransition className="dl-btn">
+                  Get in touch
+                </Link>
               </div>
+            </div>
+          </section>
 
-              <div className="hx-step hx-mean" {...is(1)}>
-                <h2 className="hx-h">
-                  <span className="dl-sr">Daar </span>is Hindi for fear.
-                </h2>
-                <p className="hx-p">It was never the obstacle. It was the map.</p>
-              </div>
-
-              <div className="hx-step hx-who" {...is(2)} onFocus={reveal(2)}>
-                <h2 className="hx-h">Aaditya Rana</h2>
+          <section className="hx-who" ref={whoRef} aria-labelledby="hx-who">
+            <div className="hx-mean hx-ink">
+              <h2 id="hx-who" className="hx-h">
+                Daar is Hindi for fear.
+              </h2>
+              <p className="hx-p">It was never the obstacle. It was the map.</p>
+            </div>
+            <div className="hx-person">
+              <figure className="hx-photo">
+                <img
+                  src="/founders/aaditya-rana.jpg"
+                  alt="Aaditya Rana"
+                  width={1200}
+                  height={1500}
+                  loading="lazy"
+                />
+              </figure>
+              <div className="hx-ink">
+                <h3 className="hx-h3">Aaditya Rana</h3>
                 <p className="hx-p">
                   One person, building across iOS, the web, tooling and research.
                 </p>
@@ -249,56 +156,52 @@ function Home() {
                     </div>
                   ))}
                 </dl>
-                <div className="hx-act">
-                  <Link to="/founders" viewTransition className="dl-btn">
-                    About Aaditya
-                  </Link>
-                </div>
-              </div>
-
-              <div className="hx-step hx-into" {...is(3)} onFocus={reveal(3)}>
-                <h2>
-                  <Link
-                    to="/projects"
-                    viewTransition
-                    className="hx-door"
-                    onPointerEnter={() => handle.current?.strike(true)}
-                    onPointerLeave={() => handle.current?.strike(false)}
-                    onFocus={() => handle.current?.strike(true)}
-                    onBlur={() => handle.current?.strike(false)}
-                  >
-                    <span className="hx-word" data-w="work">
-                      Work
-                    </span>
-                  </Link>
-                </h2>
-                <div className="hx-foot">
-                  <p className="hx-p">
-                    {Word(projects.length)} products, {word(liveProjects.length)} of them live. Go
-                    through them one at a time.
-                  </p>
-                  <Link
-                    to="/projects"
-                    viewTransition
-                    className="dl-btn dl-btn-primary"
-                    onPointerEnter={() => handle.current?.strike(true)}
-                    onPointerLeave={() => handle.current?.strike(false)}
-                  >
-                    Step into the work
-                  </Link>
-                </div>
-              </div>
-
-              <div className="hx-step hx-talk" {...is(4)} onFocus={reveal(4)}>
-                <ContactClose />
+                <Link to="/founders" viewTransition className="dl-btn">
+                  About Aaditya
+                </Link>
               </div>
             </div>
+          </section>
 
-            <svg className="hx-ring" ref={ringRef} viewBox="0 0 72 72" aria-hidden>
-              <circle cx="36" cy="36" r="30" pathLength={1} transform="rotate(-90 36 36)" />
-            </svg>
-          </div>
-        </section>
+          <section className="hx-into" aria-labelledby="hx-work">
+            <h2 id="hx-work">
+              <Link
+                to="/projects"
+                viewTransition
+                className="hx-door"
+                onPointerEnter={strike(true)}
+                onPointerLeave={strike(false)}
+                onFocus={strike(true)}
+                onBlur={strike(false)}
+              >
+                <span className="hx-word" data-w="work">
+                  Work
+                </span>
+              </Link>
+            </h2>
+            <div className="hx-ink">
+              <p className="hx-p">
+                {Word(projects.length)} products, {word(liveProjects.length)} of them live. What
+                each one does, how it was built, and where to try it.
+              </p>
+              <div className="hx-act">
+                <Link
+                  to="/projects"
+                  viewTransition
+                  className="dl-btn dl-btn-primary"
+                  onPointerEnter={strike(true)}
+                  onPointerLeave={strike(false)}
+                >
+                  See the work
+                </Link>
+              </div>
+            </div>
+          </section>
+
+          <section className="hx-talk" aria-label="Contact">
+            <ContactClose />
+          </section>
+        </div>
       </main>
       <SiteFooter />
     </div>
