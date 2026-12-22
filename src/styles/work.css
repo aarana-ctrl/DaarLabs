@@ -1,0 +1,331 @@
+/* page: work · custom · genre atmospheric · signature: lightning leaves the trident for whatever you point at, and its light is what shows you the work */
+/* critique: one screen, one idea: six names round a live conductor; nothing else is lit until the current reaches it; black, white and one cold light */
+/* answered: the light holds steady under reduced motion and never strobes; every name is a link with its state beside it before any script runs */
+
+.wk .dl-nav[data-solid] {
+  background-color: transparent;
+  border-color: transparent;
+}
+.wk-stage {
+  position: relative;
+  height: 100svh;
+  min-height: 620px;
+  overflow: clip;
+  touch-action: pan-y;
+  user-select: none;
+}
+.wk-canvas,
+.wk-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wk-canvas {
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+}
+.wk-stage[data-gl="on"] .wk-canvas {
+  opacity: 1;
+}
+.wk-still {
+  object-fit: cover;
+  object-position: 50% 0;
+  inset: 10svh 0 auto;
+  margin-inline: auto;
+  width: auto;
+  height: 150svh;
+  display: none;
+}
+.dl:not([data-js]) .wk-still,
+.wk-stage[data-gl="off"] .wk-still {
+  display: block;
+}
+
+/* the six names, three a side */
+.dl .wk-names {
+  position: absolute;
+  inset: calc(var(--nav-h) + 9svh) var(--gutter) auto;
+  height: 52svh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  grid-auto-flow: column;
+  pointer-events: none;
+}
+.wk-names li {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+}
+.wk-names li:nth-child(n + 4) {
+  justify-items: end;
+  text-align: right;
+}
+.wk-name {
+  display: inline-grid;
+  gap: 4px;
+  padding: 16px 0;
+  pointer-events: auto;
+}
+.wk-word {
+  display: block;
+  font-size: clamp(34px, 4vw, 68px);
+  font-weight: 250;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.wk-word i {
+  display: inline-block;
+  font-style: normal;
+  font-variation-settings: "SHRP" 0;
+  transition:
+    font-variation-settings 420ms var(--ease-out),
+    text-shadow 420ms var(--ease-out),
+    color 300ms var(--ease-out);
+  transition-delay: calc(var(--i) * 22ms);
+}
+.wk-state {
+  font-size: 14px;
+  font-weight: 350;
+  color: var(--fg-3);
+  transition: color 300ms var(--ease-out);
+}
+.wk-names li {
+  transition:
+    opacity 320ms var(--ease-out),
+    transform 520ms var(--ease-out);
+}
+.wk-stage[data-aim] .wk-name:not([data-on]) .wk-word i {
+  color: var(--fg-3);
+}
+/* the far side clears for the product */
+@media (min-width: 861px) {
+  .wk-stage[data-aim="left"] .wk-names li:nth-child(n + 4) {
+    opacity: 0;
+    transform: translateX(32px);
+    pointer-events: none;
+  }
+  .wk-stage[data-aim="right"] .wk-names li:nth-child(-n + 3) {
+    opacity: 0;
+    transform: translateX(-32px);
+    pointer-events: none;
+  }
+}
+.wk-name[data-on] .wk-word i,
+.wk-stage[data-burst] .wk-name .wk-word i {
+  color: var(--fg);
+  font-variation-settings: "SHRP" 100;
+  text-shadow:
+    0 0 1px var(--fg),
+    0 0 28px var(--bolt-glow);
+}
+.wk-name[data-on] .wk-state {
+  color: var(--bolt);
+}
+
+/* what is said at the foot: the studio, or the product the light is on */
+.wk-foot {
+  position: absolute;
+  inset: auto var(--gutter) max(4svh, 28px);
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+  pointer-events: none;
+}
+.wk-foot > * {
+  pointer-events: auto;
+}
+.wk-say {
+  display: grid;
+  align-items: end;
+  width: min(340px, 100%);
+}
+.wk-say > * {
+  grid-area: 1 / 1;
+  font-size: clamp(18px, 1.45vw, 22px);
+  font-weight: 300;
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+  transition:
+    opacity 260ms var(--ease-out),
+    filter 260ms var(--ease-out),
+    transform 420ms var(--ease-out);
+}
+.wk-say > :not([data-on]) {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(8px);
+  pointer-events: none;
+}
+.wk-mail {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  font-size: 15px;
+  color: var(--fg-2);
+}
+.wk-mail .dl-link {
+  color: var(--fg);
+}
+
+/* the ring that fills while you hold */
+.wk-ring {
+  position: absolute;
+  left: -36px;
+  top: -36px;
+  width: 72px;
+  height: 72px;
+  pointer-events: none;
+  opacity: 0;
+}
+.wk-ring circle {
+  fill: none;
+  stroke: var(--bolt);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+@media (max-width: 860px) {
+  .dl .wk-names {
+    inset: auto var(--gutter) 128px;
+    height: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+  .wk-names li:nth-child(n) {
+    justify-items: stretch;
+    text-align: left;
+  }
+  .wk-name {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 7px 0;
+    min-height: 44px;
+  }
+  .wk-word {
+    font-size: 30px;
+  }
+  .wk-state {
+    font-size: 13px;
+  }
+  .wk-say > * {
+    font-size: 16px;
+  }
+  .wk-foot {
+    bottom: 20px;
+    align-items: start;
+    min-height: 96px;
+  }
+  /* the nav's Contact does this job on a phone */
+  .wk-mail {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wk-word i,
+  .wk-say > * {
+    transition-duration: 1ms;
+    transition-delay: 0s;
+  }
+  .wk-say > :not([data-on]) {
+    transform: none;
+    filter: none;
+  }
+}
+
+/* one screen that stays: the first stop is all six names, then each of them in turn */
+@media (scripting: enabled) {
+  .wk-track:not([data-gl="off"]) {
+    height: calc(100svh + var(--n) * 62svh);
+  }
+  .wk-track:not([data-gl="off"]) .wk-stage {
+    position: sticky;
+    top: 0;
+  }
+}
+.wk-side {
+  display: grid;
+  justify-items: end;
+  align-items: end;
+}
+.wk-side > * {
+  grid-area: 1 / 1;
+  transition: opacity 260ms var(--ease-out);
+}
+.wk-side > :not([data-on]) {
+  opacity: 0;
+  pointer-events: none;
+}
+.wk-rest {
+  display: grid;
+  justify-items: end;
+  font-size: 15px;
+  color: var(--fg-2);
+}
+.wk-acts {
+  display: flex;
+  gap: 10px;
+}
+/* where you are among them */
+.wk-ticks {
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--gutter) * 0.38);
+  top: 50%;
+  display: grid;
+  gap: 8px;
+  translate: 0 -50%;
+}
+.wk-ticks i {
+  width: 2px;
+  height: 22px;
+  background: var(--fg);
+  opacity: 0.22;
+  transform: scaleY(0.6);
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 420ms var(--ease-out);
+}
+.wk-ticks i[data-on] {
+  opacity: 1;
+  transform: none;
+}
+@media (max-width: 860px) {
+  .wk-side {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    justify-items: start;
+  }
+  .wk-rest {
+    justify-items: start;
+  }
+  .wk-rest > span {
+    display: none;
+  }
+  .wk-foot {
+    min-height: 148px;
+  }
+  .dl .wk-names {
+    bottom: 180px;
+  }
+  .wk-ticks {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .wk-acts .dl-btn {
+    padding-inline: 16px;
+  }
+  .wk-mouse {
+    display: none;
+  }
+}

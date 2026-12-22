@@ -1,0 +1,451 @@
+/* page: case study and archive · custom · genre atmospheric · signature: the product's own picture opens as you scroll into it, and the next product is always the way out */
+/* critique: a wide black name, one plain sentence, then the real screens as large as they go; the long write-up is a list you walk down with its headings held beside it */
+/* answered: every section reads without scripts; pictures open full size from the keyboard; missing screens are said, not faked */
+
+.cs {
+  overflow-x: clip;
+}
+.cs-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  padding-top: calc(var(--nav-h) + 7svh);
+}
+.cs-back {
+  justify-self: start;
+}
+.cs-name {
+  font-family: var(--display);
+  font-size: clamp(50px, 12.4vw, 196px);
+  font-weight: 400;
+  line-height: 0.84;
+  letter-spacing: -0.05em;
+  margin-left: -0.04em;
+  padding-bottom: 0.14em;
+}
+.cs-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 32px clamp(40px, 6vw, 112px);
+  align-items: end;
+}
+.cs-line {
+  max-width: 24ch;
+  font-size: clamp(24px, 2.7vw, 42px);
+  font-weight: 300;
+  line-height: 1.16;
+  letter-spacing: -0.028em;
+  text-wrap: pretty;
+}
+.cs-meta {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+.cs-state {
+  color: var(--fg-2);
+}
+.cs-state[data-live] {
+  color: var(--live);
+}
+.cs-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* the lead picture: it opens to the edges of the page as you scroll into it */
+.cs-lead {
+  width: min(100% - 2 * var(--gutter), var(--max));
+  margin: clamp(48px, 8svh, 88px) auto 0;
+}
+.cs-lead img {
+  width: 100%;
+  height: auto;
+}
+.cs-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: clip;
+  border-radius: 12px;
+  background: var(--bg-raised);
+  outline: 1px solid var(--rule);
+  outline-offset: -1px;
+  cursor: zoom-in;
+}
+.dl .cs-frame:focus-visible {
+  outline: 2px solid var(--loud);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+.cs-frame img {
+  width: 100%;
+  height: auto;
+  transition: transform 700ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cs-frame:hover img {
+    transform: scale(1.02);
+  }
+}
+.cs-cap {
+  max-width: 60ch;
+  margin-top: 12px;
+  color: var(--fg-3);
+  font-size: 15px;
+}
+
+.cs-sec {
+  padding-top: clamp(88px, 15svh, 160px);
+}
+.cs-h2 {
+  font-family: var(--display);
+  font-size: clamp(30px, 3.6vw, 56px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.cs-two {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 32px clamp(32px, 5vw, 88px);
+}
+.cs-prose {
+  max-width: 62ch;
+  font-size: clamp(18px, 1.35vw, 21px);
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+.cs-facts {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+.cs-facts dt {
+  color: var(--fg-3);
+  font-size: 15px;
+}
+.cs-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(24px, 3vw, 56px);
+  margin-top: 48px;
+}
+.cs-points li {
+  padding-block: 18px;
+  border-top: 1px solid var(--rule);
+  color: var(--fg-2);
+}
+
+/* what it does: the headings stay, the write-up walks past them */
+.cs-walk {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 0 clamp(32px, 5vw, 88px);
+  margin-top: clamp(36px, 6svh, 64px);
+}
+.cs-group {
+  padding-block: 0 clamp(56px, 9svh, 96px);
+  scroll-margin-top: calc(var(--nav-h) + 32px);
+}
+.cs-group:last-child {
+  padding-bottom: 0;
+}
+.cs-group h3 {
+  font-size: clamp(24px, 2.1vw, 32px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.cs-group > p {
+  max-width: 56ch;
+  margin-top: 14px;
+  font-size: 18px;
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
+.cs-group ul {
+  margin-top: 24px;
+}
+.cs-group li {
+  padding-block: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+/* the screens */
+.cs-shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px clamp(20px, 2.4vw, 40px);
+  margin-top: clamp(36px, 6svh, 64px);
+}
+.cs-shots > :nth-child(3n + 1) {
+  grid-column: 1 / -1;
+}
+.cs-phones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 56px clamp(24px, 5vw, 88px);
+  margin-top: clamp(36px, 6svh, 64px);
+}
+.cs-phones .cs-frame {
+  border-radius: clamp(24px, 3vw, 44px);
+}
+.cs-phones .cs-frame:focus-visible {
+  border-radius: clamp(24px, 3vw, 44px);
+}
+.cs-note {
+  max-width: 62ch;
+  margin-top: 40px;
+  color: var(--fg-3);
+}
+.cs-none {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: 8px;
+  width: min(100% - 2 * var(--gutter), var(--max));
+  min-height: 44svh;
+  margin: clamp(48px, 8svh, 88px) auto 0;
+  padding: clamp(24px, 3vw, 48px);
+  overflow: clip;
+  border-radius: 12px;
+  background: linear-gradient(200deg, #14222c, var(--bg-raised) 60%);
+}
+.cs-none img {
+  position: absolute;
+  right: 6%;
+  top: 8%;
+  height: 190%;
+  width: auto;
+  max-width: none;
+}
+.cs-none p {
+  position: relative;
+  max-width: 26ch;
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+/* the picture, full size */
+.cs-zoom {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  overflow: clip;
+}
+.cs-zoom::backdrop {
+  background: rgb(2 3 4 / 0.94);
+}
+.cs-zoom-in {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  padding: 20px var(--gutter);
+  gap: 12px;
+  cursor: zoom-out;
+}
+.cs-zoom img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.cs-zoom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cs-zoom[open] img {
+    animation: cs-zoom 360ms var(--ease-out) both;
+  }
+  .cs-zoom[open]::backdrop {
+    animation: dl-fade 200ms var(--ease-out) both;
+  }
+}
+@keyframes cs-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+/* the next one: as big as this one was */
+.cs-next {
+  display: block;
+  margin-top: clamp(96px, 16svh, 180px);
+  border-top: 1px solid var(--rule);
+  overflow: clip;
+}
+.cs-next-in {
+  position: relative;
+  display: grid;
+  gap: 20px;
+  padding-block: clamp(48px, 9svh, 104px);
+}
+.cs-next .cs-name {
+  font-size: clamp(46px, 10.6vw, 168px);
+  transition:
+    transform 700ms var(--ease-out),
+    color 300ms var(--ease-out);
+}
+.cs-next-pic {
+  position: absolute;
+  right: var(--edge);
+  top: 50%;
+  width: min(38vw, 540px);
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 10px;
+  translate: 0 -50%;
+  clip-path: inset(0 0 100% 0 round 10px);
+  transition: clip-path 620ms var(--ease-in-out);
+  pointer-events: none;
+}
+.cs-next p {
+  color: var(--fg-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cs-next:hover .cs-name {
+    transform: translateX(16px);
+  }
+  .cs-next:hover .cs-next-pic {
+    clip-path: inset(0 0 0 0 round 10px);
+  }
+}
+.cs-next:focus-visible .cs-next-pic {
+  clip-path: inset(0 0 0 0 round 10px);
+}
+
+/* =========================================================================
+   The archive: every product as a row, narrowed by what it runs on
+   ========================================================================= */
+.ar-head {
+  padding-top: calc(var(--nav-h) + 7svh);
+}
+.ar-head .cs-name {
+  font-size: clamp(50px, 9.6vw, 152px);
+}
+.ar-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 36px;
+}
+.ar-filter button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-2);
+  font-size: 15px;
+  transition:
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+.ar-filter button:active {
+  transform: scale(0.97);
+}
+.ar-filter button[aria-pressed="true"] {
+  background: var(--loud);
+  border-color: var(--loud);
+  color: var(--loud-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ar-filter button:not([aria-pressed="true"]):hover {
+    background: var(--wash);
+  }
+}
+@media (max-width: 860px) {
+  .cs-intro,
+  .cs-two,
+  .cs-walk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-points {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-shots {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .cs-phones {
+    display: flex;
+    gap: 16px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .cs-phones > * {
+    flex: 0 0 66vw;
+    scroll-snap-align: start;
+  }
+  .cs-next-pic {
+    display: none;
+  }
+  .cs-none img {
+    right: -12%;
+    opacity: 0.6;
+  }
+}
+
+/* the lead picture opens as it comes up the page, where the browser can tie the two together */
+@media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
+  @supports (animation-timeline: view()) {
+    .cs-lead .cs-frame {
+      animation: cs-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+  .cs-head .cs-name {
+    animation: cs-name 900ms var(--ease-out) both;
+  }
+  .cs-intro {
+    animation: cs-rise 700ms var(--ease-out) 90ms both;
+  }
+}
+@keyframes cs-open {
+  from {
+    clip-path: inset(12% 14% 0 14% round 28px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 12px);
+  }
+}
+@keyframes cs-name {
+  from {
+    clip-path: inset(-10% 100% -20% -4%);
+    transform: translateX(-24px);
+  }
+  to {
+    clip-path: inset(-10% -4% -20% -4%);
+  }
+}
+@keyframes cs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-frame img,
+  .cs-next .cs-name,
+  .cs-next-pic {
+    transition: none;
+  }
+}

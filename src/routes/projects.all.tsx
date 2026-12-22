@@ -1,84 +1,68 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { PageShell } from "@/components/SiteChrome";
-import { ProjectCard } from "@/components/ProjectCard";
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
+import { siteHead } from "@/components/site/head";
+import { useScripted } from "@/components/site/hooks";
+import { ProjectRows } from "@/components/site/ProjectRows";
 import { projects, type ProjectCategory } from "@/lib/projects-data";
+import caseCss from "@/styles/case.css?url";
+import rowsCss from "@/styles/rows.css?url";
 
 export const Route = createFileRoute("/projects/all")({
-  head: () => ({
-    meta: [
-      { title: "All Projects — DaarLabs" },
-      { name: "description", content: "Browse and filter every project built by DaarLabs." },
-      { property: "og:title", content: "All Projects — DaarLabs" },
-      {
-        property: "og:description",
-        content: "Browse and filter every project built by DaarLabs.",
-      },
-    ],
-  }),
-  component: AllProjects,
+  head: () =>
+    siteHead({
+      title: "All the work — DaarLabs",
+      description: "Every DaarLabs product as a list: what it is, and whether you can use it yet.",
+      css: [caseCss, rowsCss],
+    }),
+  component: Archive,
 });
 
-const filters: ("All" | ProjectCategory)[] = ["All", "iOS", "Web", "Tool", "Research"];
+type Filter = "All" | ProjectCategory;
+const LABEL: Record<Filter, string> = {
+  All: "Everything",
+  iOS: "iOS",
+  Web: "Web",
+  Tool: "Tools",
+  Research: "Research",
+};
+const filters = (Object.keys(LABEL) as Filter[]).filter(
+  (f) => f === "All" || projects.some((p) => p.category === f),
+);
 
-function AllProjects() {
-  const [active, setActive] = useState<"All" | ProjectCategory>("All");
-  const list = useMemo(
-    () => (active === "All" ? projects : projects.filter((p) => p.category === active)),
-    [active],
-  );
+function Archive() {
+  const rootRef = useScripted<HTMLDivElement>();
+  const [filter, setFilter] = useState<Filter>("All");
+  const list = filter === "All" ? projects : projects.filter((p) => p.category === filter);
 
   return (
-    <PageShell>
-      <section className="max-w-[100rem] mx-auto px-6 md:px-12 py-16">
-        <Link
-          to="/projects"
-          className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground hover:text-gold transition-colors"
-        >
-          ← Back to Showcase
-        </Link>
-        <p className="mt-10 text-[10px] tracking-[0.4em] uppercase text-gold mb-6">The Archive</p>
-        <h1 className="font-serif text-[clamp(2.5rem,6vw,5.5rem)] leading-[1.02] tracking-tight mb-6">
-          All Projects
-        </h1>
-        <p className="text-muted-foreground max-w-xl mb-12">
-          Every artifact — filter by discipline to venture through it more carefully.
-        </p>
-
-        <div className="flex flex-wrap gap-3 mb-16">
-          {filters.map((f) => {
-            const isActive = f === active;
-            return (
+    <div className="dl cs" ref={rootRef}>
+      <SiteNav />
+      <main id="main" tabIndex={-1}>
+        <section className="dl-wrap ar-head" aria-labelledby="ar-h">
+          <h1 id="ar-h" className="cs-name">
+            All of it
+          </h1>
+          <div className="ar-filter" role="group" aria-label="Show">
+            {filters.map((f) => (
               <button
                 key={f}
                 type="button"
-                onClick={() => setActive(f)}
-                className={`text-[10px] tracking-[0.3em] uppercase px-5 py-2.5 squircle border transition-colors ${
-                  isActive
-                    ? "border-gold text-gold bg-gold/10"
-                    : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/40"
-                }`}
+                aria-pressed={f === filter}
+                onClick={() => setFilter(f)}
               >
-                {f}
+                {LABEL[f]}
               </button>
-            );
-          })}
-        </div>
-
-        <div className="grid gap-8 lg:gap-10 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-          {list.map((p) => (
-            <ProjectCard
-              key={p.slug}
-              project={p}
-              index={projects.findIndex((x) => x.slug === p.slug)}
-            />
-          ))}
-        </div>
-
-        {list.length === 0 && (
-          <p className="text-muted-foreground text-sm mt-10">Nothing in this category yet.</p>
-        )}
-      </section>
-    </PageShell>
+            ))}
+          </div>
+          <p className="dl-sr" role="status">
+            {list.length} shown
+          </p>
+          <ProjectRows list={list} />
+        </section>
+        <ContactClose />
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
