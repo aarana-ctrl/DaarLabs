@@ -1,0 +1,47 @@
+/* component: a long page's headings, held beside it with the one you're in lit · shared by case studies and privacy */
+/* critique: it says where you are and nothing else; on a phone it gives its room to the text */
+
+.rm {
+  position: sticky;
+  top: calc(var(--nav-h) + 32px);
+  align-self: start;
+}
+.rm a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-left: 20px;
+  color: var(--fg-3);
+  transition:
+    color 220ms var(--ease-out),
+    transform 320ms var(--ease-out);
+}
+.rm a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: var(--bolt);
+  box-shadow: 0 0 14px var(--bolt-glow);
+  transform: scaleY(0);
+  transition: transform 320ms var(--ease-out);
+}
+.rm a[data-on] {
+  color: var(--fg);
+}
+.rm a[data-on]::before {
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rm a:hover {
+    color: var(--fg);
+  }
+}
+@media (max-width: 860px) {
+  .rm {
+    display: none;
+  }
+}

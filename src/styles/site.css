@@ -1,0 +1,429 @@
+/* site: DaarLabs · custom · genre atmospheric · signature: a pale calm page and the storm under it, with a black glass trident standing in both */
+/* critique: two moods and one system: people and paperwork are calm, the work is the storm; one display face, one text face, one colour, and that colour is lightning */
+/* answered: labels are the body face in sentence case; the nav steps aside on the way down and returns on the way up; focus rings appear at once */
+
+:root {
+  /* the storm: work, the archive, every case study */
+  --bg: #040506;
+  --bg-raised: #0b0e12;
+  --fg: #eef4fb;
+  --fg-2: #aab4be;
+  --fg-3: #7f8a94;
+  --rule: rgb(224 238 252 / 0.13);
+  --rule-2: rgb(224 238 252 / 0.28);
+  --wash: rgb(224 238 252 / 0.08);
+  /* the loud one is only the ground turned over: black says it on pale, white says it on black */
+  --loud: #eef4fb;
+  --loud-hi: #ffffff;
+  --loud-ink: #06080a;
+  --select: rgb(110 205 255 / 0.32);
+  /* the one colour in the house: the lightning */
+  --bolt: #8edcff;
+  --bolt-glow: rgb(88 196 255 / 0.5);
+  --live: var(--bolt);
+  --bad: #ff9d8a;
+  --shade: rgb(0 0 0 / 0.55);
+  --scrim-strong: rgb(4 5 6 / 0.72);
+  --display: "Special Gothic Expanded One", "Arial Black", system-ui, sans-serif;
+  --font: "Geologica", system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --gutter: clamp(20px, 3.4vw, 56px);
+  --max: 1360px;
+  /* The container's edge, for things positioned against a full-width box. */
+  --edge: max(var(--gutter), (100% - var(--max)) / 2);
+  --nav-h: 72px;
+}
+/* the calm: the home's surface, the founder, contact, privacy */
+:root:has(.dl[data-mood="calm"]) {
+  --bg: #eceef0;
+  --bg-raised: #e0e3e6;
+  --fg: #0a0b0d;
+  --fg-2: #3a3f45;
+  --fg-3: #565c63;
+  --rule: rgb(10 11 13 / 0.16);
+  --rule-2: rgb(10 11 13 / 0.36);
+  --wash: rgb(10 11 13 / 0.07);
+  --loud: #0a0b0d;
+  --loud-hi: #2a2e34;
+  --loud-ink: #f2f4f6;
+  --live: #0a5f8c;
+  --bad: #a32414;
+  --shade: rgb(10 16 24 / 0.24);
+  --scrim-strong: rgb(236 238 240 / 0.72);
+  color-scheme: light;
+}
+:root:has(.dl:not([data-mood="calm"])) {
+  color-scheme: dark;
+}
+:root:has(.dl) {
+  background-color: var(--bg);
+  overflow-x: clip;
+  scroll-padding-top: calc(var(--nav-h) + 16px);
+}
+:root:has(.dl) body {
+  background-color: var(--bg);
+  overflow-x: clip;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.dl) {
+    scroll-behavior: smooth;
+  }
+}
+
+.dl {
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 17px;
+  font-weight: 350;
+  line-height: 1.5;
+  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--loud);
+}
+.dl ::selection {
+  background: var(--select);
+  color: var(--fg);
+}
+:where(.dl) :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+:where(.dl) :where(ul, ol) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+:where(.dl) :where(h1, h2, h3, p, figure, dl, dd) {
+  margin: 0;
+}
+:where(.dl) :where(h1, h2, h3) {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+:where(.dl) :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+:where(.dl) :where(img) {
+  display: block;
+  max-width: 100%;
+}
+.dl :where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--loud);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.dl :where(main:focus) {
+  outline: none;
+}
+.dl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.dl-wrap {
+  width: min(100% - 2 * var(--gutter), var(--max));
+  margin-inline: auto;
+}
+
+/* =========================================================================
+   Skip link and nav
+   ========================================================================= */
+.dl-skip {
+  position: fixed;
+  z-index: 60;
+  left: var(--gutter);
+  top: 12px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--loud);
+  color: var(--loud-ink);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.dl-skip:focus-visible {
+  transform: none;
+}
+
+.dl-nav {
+  position: fixed;
+  z-index: 40;
+  inset: 0 0 auto;
+  border-bottom: 1px solid transparent;
+  transition:
+    transform 300ms var(--ease-out),
+    background-color 220ms var(--ease-out),
+    border-color 220ms var(--ease-out);
+}
+.dl-nav[data-solid] {
+  background-color: var(--bg);
+  border-bottom-color: var(--rule);
+}
+.dl-nav[data-hidden]:not(:focus-within) {
+  transform: translateY(-100%);
+}
+.dl-nav-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--nav-h);
+}
+.dl-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.dl-wordmark-mark {
+  width: 20px;
+  height: 24px;
+  color: currentColor;
+}
+.dl-nav ul {
+  display: flex;
+  gap: 2px;
+  margin-right: -12px; /* the last link's words sit on the container's edge */
+}
+.dl-nav ul a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--fg-2);
+  font-size: 15px;
+  transition:
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+.dl-nav ul a[aria-current="page"] {
+  color: var(--fg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .dl-nav ul a:hover {
+    background: var(--wash);
+    color: var(--fg);
+  }
+}
+
+/* =========================================================================
+   Controls: one button pair, one link
+   ========================================================================= */
+.dl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-2);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+}
+.dl-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.dl-btn-primary {
+  background: var(--loud);
+  border-color: var(--loud);
+  color: var(--loud-ink);
+}
+.dl-btn:active {
+  transform: scale(0.97);
+}
+.dl :where(.dl-btn, button):disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .dl-btn:hover {
+    border-color: var(--fg-2);
+    background: var(--wash);
+  }
+  .dl-btn-primary:hover {
+    background: var(--loud-hi);
+    border-color: var(--loud-hi);
+  }
+}
+
+.dl-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--fg-2);
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 10px) / 0 1px no-repeat;
+  transition:
+    color 160ms var(--ease-out),
+    background-size 260ms var(--ease-out);
+}
+.dl-link[aria-current="page"] {
+  color: var(--fg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .dl-link:hover {
+    color: var(--fg);
+    background-size: 100% 1px;
+  }
+}
+
+/* =========================================================================
+   The close and the footer
+   ========================================================================= */
+.dl-close {
+  padding-block: clamp(96px, 16vh, 180px);
+}
+.dl-close-in {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+}
+.dl-close-title {
+  max-width: 13ch;
+  font-family: var(--display);
+  font-size: clamp(38px, 5.2vw, 84px);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+}
+.dl-close-line {
+  color: var(--fg-2);
+  font-size: 19px;
+}
+.dl-copy {
+  position: relative;
+  display: inline-grid;
+  margin-top: 12px;
+  min-height: 56px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--loud);
+  color: var(--loud-ink);
+  font-weight: 600;
+  font-size: 18px;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+.dl-copy:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .dl-copy:hover {
+    background: var(--loud-hi);
+  }
+}
+.dl-copy-face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition:
+    opacity 200ms var(--ease-out),
+    filter 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+.dl-copy-face svg {
+  width: 18px;
+  height: 18px;
+}
+.dl:not([data-js]) .dl-copy-face[data-face="done"] {
+  display: none;
+}
+.dl[data-js] .dl-copy:not([data-copied]) .dl-copy-face[data-face="done"],
+.dl-copy[data-copied] .dl-copy-face[data-face="idle"] {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.96);
+}
+.dl-copy[data-copied] .dl-copy-face[data-face="done"] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+.dl-close-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: 8px;
+}
+
+.dl-foot {
+  border-top: 1px solid var(--rule);
+}
+.dl-foot-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding-block: 24px 40px;
+}
+.dl-foot ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+
+/* =========================================================================
+   Between pages: the old page lets go quickly, the new one settles in
+   ========================================================================= */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: dl-vt-out 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  ::view-transition-new(root) {
+    animation: dl-vt-in 420ms cubic-bezier(0.23, 1, 0.32, 1) 60ms both;
+  }
+}
+@keyframes dl-vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dl-vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes dl-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-nav {
+    transition-property: background-color, border-color;
+  }
+  .dl-nav[data-hidden]:not(:focus-within) {
+    transform: none;
+  }
+}
