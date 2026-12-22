@@ -1,0 +1,77 @@
+import * as THREE from "three";
+
+/** An element's words as the browser laid them out, letter by letter, on a plane in page pixels. */
+export function createWords(el: HTMLElement, color: string) {
+  const mat = new THREE.MeshBasicMaterial({
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+  mesh.frustumCulled = false;
+  const canvas = document.createElement("canvas");
+  let off = { x: 0, y: 0, w: 1, h: 1 };
+  let tex: THREE.CanvasTexture | null = null;
+  return {
+    mesh,
+    material: mat,
+    /** Read the layout again: after a resize, or once the face has loaded. */
+    draw(ratio: number, most = 4096) {
+      const b = el.getBoundingClientRect();
+      const st = getComputedStyle(el);
+      const size = parseFloat(st.fontSize);
+      const pad = size * 0.3;
+      off = { x: -pad, y: -pad, w: b.width + pad * 2, h: b.height + pad * 2 };
+      const k = Math.min(ratio, most / off.w, most / off.h);
+      canvas.width = Math.max(2, Math.round(off.w * k));
+      canvas.height = Math.max(2, Math.round(off.h * k));
+      const c = canvas.getContext("2d")!;
+      c.scale(k, k);
+      c.font = `${st.fontWeight} ${size}px ${st.fontFamily}`;
+      c.fillStyle = color;
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const text = n.textContent ?? "";
+        for (let i = 0; i < text.length; i++) {
+          range.setStart(n, i);
+          range.setEnd(n, i + 1);
+          const r = range.getClientRects()[0];
+          if (!r || !text[i]!.trim()) continue;
+          const m = c.measureText(text[i]!);
+          const asc = m.fontBoundingBoxAscent;
+          const box = asc + m.fontBoundingBoxDescent;
+          c.fillText(
+            text[i]!,
+            r.left - b.left + pad,
+            r.top - b.top + pad + (r.height - box) / 2 + asc,
+          );
+        }
+      }
+      tex?.dispose();
+      tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.NoColorSpace;
+      tex.generateMipmaps = true;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.anisotropy = 4;
+      mat.map = tex;
+      mat.needsUpdate = true;
+      mesh.scale.set(off.w, off.h, 1);
+    },
+    /** Put it where the page has it, for a camera whose origin is the canvas's top left. */
+    place(canvasBox: DOMRect) {
+      const b = el.getBoundingClientRect();
+      mesh.position.set(
+        b.left - canvasBox.left + off.x + off.w / 2,
+        -(b.top - canvasBox.top + off.y + off.h / 2),
+        0,
+      );
+    },
+    dispose() {
+      tex?.dispose();
+      mat.dispose();
+      mesh.geometry.dispose();
+    },
+  };
+}
