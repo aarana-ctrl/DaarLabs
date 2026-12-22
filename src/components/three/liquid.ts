@@ -49,10 +49,10 @@ export function createLiquid(
         p = max(p, smoothstep(r + 3., r - 3., length(d - ab * k)));
       }
       // the flood: a front that runs out from a point, uneven, dragging fingers of itself ahead
-      vec2 q = px - uFloodAt; float reach = length(uSize) * 1.25;
+      vec2 q = px - uFloodAt; float reach = length(uSize) * 1.25, big = min(1., reach / 2000.);
       float an = atan(q.y, q.x);
       float n = fbm(vec2(cos(an), sin(an)) * 2.6 + uTime * .05) - .47, n2 = fbm(px * .0065 + vec2(0., uTime * .22)) - .47;
-      float front = uFlood * reach - length(q) + (n * 460. + n2 * 190.) * smoothstep(0., .12, uFlood) * (1. - smoothstep(.72, 1., uFlood));
+      float front = uFlood * reach - length(q) + (n * 460. + n2 * 190.) * big * smoothstep(0., .12, uFlood) * (1. - smoothstep(.72, 1., uFlood));
       if (uFlood > .001) p = max(p, smoothstep(-5., 5., front));
       // and when it goes back, it takes what is behind it along
       p *= 1. - uDrain * smoothstep(0., 90., -front);
@@ -178,7 +178,7 @@ export function createLiquid(
 
 /**
  * Two pictures of the same place, and the liquid between them. Through it you see the under one, bent
- * by its thickness; its rim splits light the way a liquid crystal does; it throws a shadow on the top one.
+ * by its thickness, clear as water; it throws a shadow on the top one.
  */
 export const LIQUID_MIX = /* glsl */ `
 uniform sampler2D tTop, tUnder, tPhi, tBody; uniform vec2 uSize; uniform float uTime, uSheen, uPlain;

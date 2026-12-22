@@ -46,7 +46,6 @@ function Contact() {
       canvas,
       reduced,
       stage,
-      ring: null,
       words: [],
       at: () => 0,
       // the stage grows with the form, so heights are measured in screens and turned into its shares
@@ -62,7 +61,6 @@ function Contact() {
             lean: -0.1,
             turn: -0.1,
             storm: 0,
-            words: [0, 0, 0],
             ring: { x, y: y - 0.03 * k, r: narrow ? 0.2 : 0.4 * k, arc: 1, lean: -0.2 },
           },
         ];

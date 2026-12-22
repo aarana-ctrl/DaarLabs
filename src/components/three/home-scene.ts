@@ -18,9 +18,10 @@ import {
 import { createWords } from "./words";
 
 /*
- * Two worlds in one place. On top, the calm: a pale room, the name, the trident in black glass.
- * Under it, the storm: rain, half a ring of light, and the same trident awake. The pointer carries a
- * liquid that opens one onto the other; scrolling, or holding and letting go, floods the page with it.
+ * Two worlds in one place. On top, the calm: a pale room, the name, the trident in black steel.
+ * Under it, the storm: rain, half a ring of light, and the same trident awake. Nothing has to be
+ * found or held: the lightning strikes by itself and breaks the calm open for a moment, a liquid on
+ * the pointer does the same by hand, and scrolling floods the page with it.
  */
 
 const CALM = new THREE.Color().setRGB(0.925, 0.933, 0.941);
@@ -36,8 +37,6 @@ export type Pose = {
   ring: { x: number; y: number; r: number; arc: number; lean: number };
   /** 0 in the calm, 1 in the storm. */
   storm: number;
-  /** How far each word has gone, in screens across: 0 is where the page has it. */
-  words: [number, number, number];
 };
 
 export type HomeHandle = { charge: () => void; strike: (on: boolean) => void; destroy: () => void };
@@ -57,15 +56,21 @@ const mixPose = (a: Pose, b: Pose, k: number): Pose => ({
     lean: lerp(a.ring.lean, b.ring.lean, k),
   },
   storm: lerp(a.storm, b.storm, k),
-  words: a.words.map((w, i) => lerp(w, b.words[i]!, k)) as Pose["words"],
 });
 
 export async function mountHome(o: {
   canvas: HTMLCanvasElement;
   stage: HTMLElement;
-  /** The words that stand behind the trident: two for the name, one for the work. */
+  /** The words that stand behind the trident. They scroll with the page, a little slower than it. */
   words: HTMLElement[];
-  ring: SVGElement | null;
+  /** The one the lightning goes to when it is reached for. */
+  door?: HTMLElement | null;
+  /** Whether the storm breaks through by itself while the page rests in the calm. */
+  alive?: boolean;
+  /** 1 while a screen rests, 0 while its words are passing: on a phone they pass over the trident. */
+  rest?: () => number;
+  /** Done once the page's words have settled where they stand and can be measured. */
+  settled?: Promise<unknown>;
   poses: (narrow: boolean) => Pose[];
   /** Which step the page is on, with fractions between. */
   at: () => number;
@@ -81,7 +86,7 @@ export async function mountHome(o: {
   });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.autoClear = false;
-  const maps = await loadTrident(renderer);
+  const [maps] = await Promise.all([loadTrident(renderer), o.settled]);
   const glass = createTrident(maps, { depth: 0.085, frag: OBSIDIAN_FRAG });
   const metal = createTrident(maps, { depth: 0.085 });
   const shadow = createShadow(maps.color, glass.front.geometry);
@@ -128,14 +133,16 @@ export async function mountHome(o: {
   let narrow = false;
   let poses: Pose[] = o.poses(false);
   let s = o.at();
-  let hold = 0;
   let burst = -1;
+  /** A small opening: the storm shows round one point, then the calm closes over it. */
+  let gash = -1;
+  let gashDue = 1.25;
+  const gashAt: [number, number] = [0, 0];
   let flash = 0;
   let shake = 0;
   let called = 0;
   let struck = false;
   let lastStep = Math.round(s);
-  let wordHome: { x: number; y: number }[] = [];
   let calmOff = false;
   const burstAt: [number, number] = [0, 0];
   const last = { x: 0, y: 0, on: false };
@@ -161,29 +168,25 @@ export async function mountHome(o: {
     flash = reduced ? 0.4 : 1.4;
     shake = reduced ? 0 : 1;
   };
-  const onDown = (e: PointerEvent) => {
-    if ((e.target as Element).closest("a, button, input, textarea, label")) return;
-    if (e.pointerType !== "mouse" && e.clientY > window.innerHeight * 0.7) return;
-    hold = 0.001;
+  const crack = (x: number, y: number) => {
+    gash = 0;
+    gashAt[0] = x;
+    gashAt[1] = y;
+    flash = Math.max(flash, 0.75);
+    shake = Math.max(shake, 0.45);
   };
-  const onUp = (e: PointerEvent) => {
-    if (hold > 0.55 && e.type === "pointerup") {
-      const c = canvas.getBoundingClientRect();
-      setOff(e.clientX - c.left, e.clientY - c.top);
-    }
-    hold = 0;
+  // a click is answered where it lands
+  const onClick = (e: MouseEvent) => {
+    if (reduced || (e.target as Element).closest("a, button, input, textarea, label")) return;
+    const c = canvas.getBoundingClientRect();
+    crack(e.clientX - c.left, e.clientY - c.top);
   };
-  stage.addEventListener("pointerdown", onDown);
-  window.addEventListener("pointerup", onUp);
-  window.addEventListener("pointercancel", onUp);
+  stage.addEventListener("click", onClick);
 
   const readWords = (ratio: number) => {
-    const c = canvas.getBoundingClientRect();
-    wordHome = calmWords.map((x, i) => {
+    calmWords.forEach((x, i) => {
       x.draw(ratio);
       stormWords[i]!.draw(ratio);
-      x.place(c);
-      return { x: x.mesh.position.x, y: x.mesh.position.y };
     });
   };
 
@@ -219,7 +222,6 @@ export async function mountHome(o: {
         lastStep = step;
       }
 
-      if (hold > 0) hold = Math.min(1, hold + dt / 0.95);
       let wave = 0;
       if (burst >= 0) {
         burst += dt;
@@ -230,6 +232,24 @@ export async function mountHome(o: {
               ? 1
               : 1 - smooth((burst - 2.2) / 1.5);
         if (burst > 3.7) burst = -1;
+      }
+      // by itself: as the trident lands, then every so often
+      if (o.alive && !reduced && goal < 0.05 && t > gashDue) {
+        gashDue = t + 8.5;
+        const c = glass.screen("junction", camera, w, h);
+        crack(c.x, c.y);
+      }
+      let open = 0;
+      if (gash >= 0) {
+        gash += dt;
+        open =
+          (narrow ? 0.12 : 0.2) *
+          (gash < 0.5
+            ? 1 - Math.pow(1 - gash / 0.5, 3)
+            : gash < 1.5
+              ? 1
+              : 1 - smooth((gash - 1.5) / 1.1));
+        if (gash > 2.6) gash = -1;
       }
       flash = damp(flash, 0, 4, dt);
       shake = damp(shake, 0, 6, dt);
@@ -242,9 +262,8 @@ export async function mountHome(o: {
       const U = unit * P.size;
       const cx = P.x * w;
       const cy = P.y * h;
-      const j = hold > 0 && !reduced ? hold * hold * 1.4 : 0;
-      const sx = (Math.random() - 0.5) * (shake * 14 + j);
-      const sy = (Math.random() - 0.5) * (shake * 14 + j);
+      const sx = (Math.random() - 0.5) * shake * 14;
+      const sy = (Math.random() - 0.5) * shake * 14;
       const rise = reduced ? 0 : Math.pow(1 - clamp01(t / 1.5), 4);
       const rx = p.on > 0.05 && !reduced ? (p.y / h - 0.5) * 0.2 : 0;
       const ry = reduced ? 0 : p.on > 0.05 ? (p.x / w - 0.5) * 0.62 : Math.sin(t * 0.5) * 0.24;
@@ -268,13 +287,19 @@ export async function mountHome(o: {
       G.updateMatrixWorld();
       metal.group.updateMatrixWorld();
 
-      // the words, each in its place or on its way out
-      wordHome.forEach((b, k) => {
-        const off = P.words[k] ?? 0;
-        for (const x of [calmWords[k]!, stormWords[k]!]) {
-          x.mesh.visible = Math.abs(off) < 0.999;
-          x.mesh.position.set(b.x + off * w * 1.15, b.y, 0);
-          x.material.opacity = reduced ? 1 - Math.abs(off) : 1;
+      // the words go with the page, and fall a little behind it, being further back
+      const view = canvas.getBoundingClientRect();
+      calmWords.forEach((x, k) => {
+        x.place(view);
+        const y = x.mesh.position.y;
+        const off = -y - h / 2;
+        const lag = reduced
+          ? 0
+          : clamp01((Math.abs(off) - h * 0.32) / h) * Math.sign(off) * h * 0.1;
+        const here = Math.abs(off) < h * 1.1;
+        for (const m of [x, stormWords[k]!]) {
+          m.mesh.visible = here;
+          m.mesh.position.set(x.mesh.position.x, y + lag, 0);
         }
       });
 
@@ -286,14 +311,14 @@ export async function mountHome(o: {
         );
       bolts.begin();
       let power = 0;
-      const reach = Math.max(hold * 1.4, storm > 0.6 ? 0.85 : 0, wave);
+      const reach = Math.max(storm > 0.6 ? 0.85 : 0, wave);
       if (p.on > 0.05 && wake > 0.6 && reach > 0.05) {
         const from = near(p.x, p.y);
         const d = Math.hypot(from.x - p.x, from.y - p.y);
         power = p.on * Math.min(1, reach);
         const thin = 1 - 0.45 * clamp01(d / (w * 0.6));
         bolts.strike(from.x, from.y, p.x, p.y, tt, {
-          width: 2.3 * thin + hold * 3,
+          width: 2.3 * thin,
           jag: 0.09,
           forks: 4,
           seed: 1,
@@ -306,20 +331,35 @@ export async function mountHome(o: {
           seed: 17,
           power: power * 0.5,
         });
-        if (hold > 0.1)
-          for (const [n, a] of tips.entries())
-            bolts.strike(a.x, a.y, p.x, p.y, tt, {
-              width: 1 + hold * 2.4,
-              jag: 0.16,
-              forks: 3,
-              seed: 60 + n,
-              power: hold,
-            });
+      }
+      // the opening strikes out of the tines
+      if (gash >= 0 && gash < 0.7) {
+        const f = 1 - gash / 0.7;
+        const R = Math.hypot(w, h) * 0.2;
+        for (let n = 0; n < 5; n++) {
+          const from = tips[n % 3]!;
+          const a = (n / 5) * Math.PI * 2 + gashDue;
+          bolts.strike(
+            from.x,
+            from.y,
+            gashAt[0] + Math.cos(a) * R,
+            gashAt[1] + Math.sin(a) * R,
+            tt,
+            {
+              width: 3 * f + 0.6,
+              jag: 0.12,
+              forks: 4,
+              seed: 120 + n,
+              power: f,
+            },
+          );
+        }
+        power = Math.max(power, f);
       }
       const beat = Math.floor(t / 1.3);
       const phase = (t / 1.3) % 1;
       const pick = Math.abs(Math.sin(beat * 91.7)) % 1;
-      if (!reduced && wake > 0.9 && (phase < 0.22 + hold || pick > 0.72)) {
+      if (!reduced && wake > 0.9 && (phase < 0.22 || pick > 0.72)) {
         const [a, b] = pick > 0.5 ? [tips[1]!, tips[0]!] : [tips[0]!, tips[2]!];
         bolts.strike(a.x, a.y, b.x, b.y, t, {
           width: 1.3,
@@ -330,9 +370,9 @@ export async function mountHome(o: {
         });
       }
       // the way into the work: it strikes the word when you reach for it
-      if (called > 0.03) {
-        const b = o.words[2]!.getBoundingClientRect();
-        const c = canvas.getBoundingClientRect();
+      if (called > 0.03 && o.door) {
+        const b = o.door.getBoundingClientRect();
+        const c = view;
         const l = b.left - c.left;
         [
           [l + b.width * 0.1, 0.32],
@@ -388,8 +428,7 @@ export async function mountHome(o: {
         const vy = (ny - last.y) / dt;
         const sp = Math.hypot(vx, vy);
         const breath = 1 + Math.sin(t * 2.1) * 0.07 + Math.sin(t * 3.7 + 1) * 0.04;
-        const R =
-          (56 + Math.min(44, sp * 0.03) + hold * hold * 150) * K * breath * smooth((t - 0.9) / 0.9);
+        const R = (56 + Math.min(44, sp * 0.03)) * K * breath * smooth((t - 0.9) / 0.9);
         const head: Drop = { ax: last.x, ay: last.y, bx: nx, by: ny, r: R };
         drops.push(head);
         if (sp > 4) {
@@ -399,9 +438,8 @@ export async function mountHome(o: {
         Object.assign(last, { x: nx, y: ny });
         for (const b of beads) {
           if (!set) Object.assign(b, { x: nx, y: ny });
-          b.a += b.w * dt * (1 + hold * 5);
-          const orbit =
-            R * (1.1 + b.d * (0.8 + 0.5 * Math.sin(t * 0.9 + b.d * 9))) * (1 - hold * 0.25);
+          b.a += b.w * dt;
+          const orbit = R * (1.1 + b.d * (0.8 + 0.5 * Math.sin(t * 0.9 + b.d * 9)));
           const gx = nx + Math.cos(b.a) * orbit * 1.25;
           const gy = ny + Math.sin(b.a) * orbit;
           b.vx += ((gx - b.x) * b.k - b.vx * b.c) * dt;
@@ -413,31 +451,24 @@ export async function mountHome(o: {
           b.y = y;
         }
         set = true;
-        if (hold > 0.12) {
-          // holding draws it out along the strike, from the tines to the hand
-          tips.forEach((a) => {
-            const k = clamp01((hold - 0.12) * 2.2);
-            drops.push({
-              ax: a.x,
-              ay: a.y,
-              bx: a.x + (p.x - a.x) * k,
-              by: a.y + (p.y - a.y) * k,
-              r: (10 + hold * 46) * K,
-            });
-          });
-        }
         const flood =
           wave > storm
             ? { at: burstAt, reach: wave }
-            : { at: [cx, cy - U * 0.1] as [number, number], reach: storm };
-        liquid.step(dt, drops, flood, hold > 0 ? 0.02 : 0.27);
+            : open > storm
+              ? { at: gashAt, reach: open }
+              : { at: [cx, cy - U * 0.1] as [number, number], reach: storm };
+        liquid.step(dt, drops, flood, 0.27);
       }
       mu.tPhi.value = liquid.field;
       mu.tBody.value = liquid.body;
       mu.uPlain.value = plain;
       mu.uTime.value = tt;
 
+      // on a phone it dims for the words that pass over it
+      const seen = narrow && o.rest ? 0.16 + 0.84 * o.rest() : 1;
+      shadow.uniforms.uAlpha.value = 0.3 * seen;
       for (const u of [g, m]) {
+        u.uAlpha.value = seen;
         u.uTime.value = tt;
         u.uUnit.value = U;
         u.uCam.value.copy(camera.position);
@@ -445,11 +476,10 @@ export async function mountHome(o: {
         u.uPos.value.set(p.x - w / 2, h / 2 - p.y, U * 0.42);
       }
       g.uPosCol.value.setScalar(0.9 * p.on);
-      g.uCharge.value = 0.42 + hold * 1.4;
-      m.uCharge.value = (0.85 + 0.3 * power + hold * 1.6 + called * 0.5) * wake + flash * 0.6;
+      g.uCharge.value = 0.42 + flash * 0.8;
+      m.uCharge.value = (0.85 + 0.3 * power + called * 0.5) * wake + flash * 0.6;
       m.uFlash.value = flash * 0.7;
-      const pb =
-        Math.max(power, p.on * 0.5) * (2.2 + (reduced ? 0 : Math.sin(t * 41) * 0.3)) + hold * 4;
+      const pb = Math.max(power, p.on * 0.5) * (2.2 + (reduced ? 0 : Math.sin(t * 41) * 0.3));
       m.uPosCol.value.set(pb * 0.55, pb * 0.88, pb * 1.05);
       // the half ring lights it from above and behind
       const arc = P.ring.arc;
@@ -471,6 +501,7 @@ export async function mountHome(o: {
         P.ring.lean + (reduced ? 0 : Math.sin(t * 0.3) * 0.02),
         wake *
           lit *
+          seen *
           (1 + flash * 0.5) *
           (reduced ? 1 : 0.96 + 0.04 * Math.sin(t * 23) * Math.sin(t * 3.1)),
       );
@@ -478,12 +509,6 @@ export async function mountHome(o: {
       S.uHit.value.set(p.x, p.y);
       S.uHitOn.value = power;
       S.uRain.value = reduced ? 0 : 1;
-
-      if (o.ring) {
-        o.ring.style.opacity = String(Math.min(1, hold * 4));
-        o.ring.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
-        (o.ring.firstElementChild as SVGElement).style.strokeDashoffset = String(1 - hold / 0.55);
-      }
 
       const needCalm = plain < 0.999;
       if (needCalm) {
@@ -526,9 +551,7 @@ export async function mountHome(o: {
     destroy() {
       gone = true;
       loop.stop();
-      stage.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
+      stage.removeEventListener("click", onClick);
       [...calmWords, ...stormWords].forEach((x) => x.dispose());
       rCalm.dispose();
       rStorm.dispose();
