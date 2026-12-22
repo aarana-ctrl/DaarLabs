@@ -1,0 +1,459 @@
+/* page: home · custom · genre atmospheric · signature: a liquid on the pointer opens the calm page onto the storm under it; scroll, or hold and let go, and the storm floods the page */
+/* critique: one object, one name, one sentence on the first screen; no product is shown here, the last step is a door to them */
+/* answered: every word is in the page and in order before the scene loads, and stays there without it; holding has a button that does the same; reduced motion trades the liquid for a plain change of light */
+
+/* =========================================================================
+   Without the scene: the same page, read top to bottom
+   ========================================================================= */
+.hx-pin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+/* read in order: the portrait stands with the person, not with the first screen */
+.hx-over {
+  display: contents;
+}
+.hx-photo,
+.hx-who {
+  order: 1;
+}
+.hx-into {
+  order: 2;
+}
+.hx-talk {
+  order: 3;
+}
+.hx-canvas,
+.hx-ring {
+  display: none;
+}
+.hx-still {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--nav-h) - 24px);
+  left: 50%;
+  height: min(186svh, 210vw);
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  mask-image: linear-gradient(#000 40%, transparent 50%);
+}
+.hx-name {
+  position: relative;
+  height: 100svh;
+}
+.hx-word {
+  position: absolute;
+  display: block;
+  font-family: var(--display);
+  font-size: var(--big);
+  font-weight: 400;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.hx {
+  --big: min(41svh, 28vw);
+}
+.hx-word[data-w="daar"] {
+  left: calc(var(--gutter) - 0.05em);
+  top: calc(var(--nav-h) + 2.5svh);
+}
+.hx-word[data-w="labs"] {
+  right: calc(var(--gutter) - 0.02em);
+  top: calc(var(--nav-h) + 2.5svh + var(--big) * 0.8);
+}
+.hx-step {
+  position: relative;
+  padding: 12svh var(--gutter);
+}
+.hx-hero {
+  padding: 0 var(--gutter) 40px;
+  margin-top: -160px;
+  z-index: 2;
+}
+.hx-lede {
+  max-width: 25ch;
+  font-size: clamp(19px, 1.6vw, 25px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+}
+.hx-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 20px;
+}
+.hx-hint {
+  display: none;
+}
+.hx-h {
+  font-family: var(--display);
+  font-size: clamp(34px, 4.7vw, 80px);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+.hx-p {
+  max-width: 30ch;
+  margin-top: 20px;
+  font-size: clamp(19px, 1.6vw, 25px);
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.hx-photo {
+  width: min(320px, 70vw);
+  margin: 0 var(--gutter);
+  overflow: clip;
+  border-radius: 6px;
+}
+.hx-photo img {
+  width: 100%;
+  height: auto;
+}
+.hx-facts {
+  display: flex;
+  gap: clamp(18px, 2vw, 32px);
+  margin-top: 28px;
+}
+.hx-facts div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.hx-facts dd {
+  font-family: var(--display);
+  font-size: clamp(30px, 2.9vw, 46px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.hx-facts dt {
+  white-space: nowrap;
+  margin-top: 6px;
+  font-size: 15px;
+}
+.hx-door {
+  display: inline-block;
+}
+.hx-word[data-w="work"] {
+  position: static;
+  margin: 0 0 24px -0.04em;
+  font-size: min(var(--big), 30vw);
+}
+.hx-into .dl-btn {
+  margin-top: 20px;
+}
+.hx-talk {
+  padding-inline: 0;
+}
+.hx .dl-close {
+  padding-block: 0;
+}
+
+/* =========================================================================
+   With it: one screen that stays, and five things that happen on it
+   ========================================================================= */
+@media (scripting: enabled) {
+  .hx:not([data-gl="off"]) {
+    & .dl-nav {
+      mix-blend-mode: difference;
+      color: #fff;
+      --fg: #fff;
+      --fg-2: #cfcfcf;
+      --wash: rgb(255 255 255 / 0.16);
+      --loud: #fff;
+    }
+    & .dl-nav[data-solid] {
+      background-color: transparent;
+      border-color: transparent;
+    }
+    & .hx-track {
+      height: 520svh;
+    }
+    & .hx-pin {
+      display: block;
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      min-height: 560px;
+      overflow: clip;
+      background: var(--bg);
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      isolation: isolate;
+    }
+    & .hx-still {
+      display: none;
+    }
+    & .hx-canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 500ms var(--ease-out);
+    }
+    &[data-gl="on"] .hx-canvas {
+      opacity: 1;
+    }
+    & .hx-name {
+      position: absolute;
+      inset: 0;
+      height: auto;
+    }
+    /* the scene draws the words, so that the trident can stand in front of them */
+    & .hx-canvas {
+      z-index: 1;
+    }
+    & .hx-word[data-w="work"] {
+      color: transparent;
+    }
+
+    /* the writing takes whichever of black and white the ground under it isn't, pixel by pixel */
+    & .hx-over {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      mix-blend-mode: difference;
+      pointer-events: none;
+      color: #fff;
+      --fg: #fff;
+      --fg-2: #c4c4c4;
+      --rule-2: rgb(255 255 255 / 0.45);
+      --wash: rgb(255 255 255 / 0.14);
+      --loud: #fff;
+      --loud-hi: #dcdcdc;
+      --loud-ink: #000;
+    }
+    /* deep in the storm the ground is always black: plain white, with its soft greys */
+    & .hx-pin[data-storm] .hx-over {
+      mix-blend-mode: normal;
+      --fg: #eef4fb;
+      --fg-2: #aab4be;
+    }
+    & .hx-step {
+      position: absolute;
+      margin: 0;
+      padding: 0;
+      transition:
+        opacity 300ms var(--ease-out),
+        filter 300ms var(--ease-out),
+        transform 620ms var(--ease-out);
+    }
+    & .hx-step[data-on] :is(a, button) {
+      pointer-events: auto;
+    }
+    & .hx-step:not([data-on]) {
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(28px);
+    }
+    & .hx-step[data-past]:not([data-on]) {
+      transform: translateY(-28px);
+    }
+    & .hx-hero {
+      inset: auto var(--gutter) max(4svh, 28px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    & .hx-hint {
+      display: block;
+      min-height: 48px;
+      padding: 0;
+      font-size: 15px;
+      text-align: right;
+      color: var(--fg-2);
+    }
+    & .hx-mean {
+      left: var(--gutter);
+      top: calc(var(--nav-h) + 2.5svh + var(--big) * 0.92);
+    }
+    & .hx-who {
+      left: calc(var(--gutter) + 46vw + min(25vw, 40svh) + 40px);
+      right: var(--gutter);
+      bottom: 24svh;
+    }
+    & .hx-who .hx-h {
+      font-size: clamp(30px, 3.5vw, 60px);
+    }
+    & .hx-photo {
+      position: absolute;
+      z-index: 2;
+      left: calc(var(--gutter) + 46vw);
+      bottom: 24svh;
+      width: min(25vw, 40svh);
+      margin: 0;
+      clip-path: inset(100% 0 0 0 round 6px);
+      transition: clip-path 900ms var(--ease-in-out);
+    }
+    & .hx-photo[data-past] {
+      clip-path: inset(0 0 100% 0 round 6px);
+    }
+    & .hx-photo[data-on] {
+      clip-path: inset(0 0 0 0 round 6px);
+    }
+    & .hx-photo img {
+      transform: scale(1.16);
+      transition: transform 1400ms var(--ease-out);
+    }
+    & .hx-photo[data-on] img {
+      transform: none;
+    }
+    & .hx-into {
+      inset: 0;
+    }
+    & .hx-into .hx-foot {
+      position: absolute;
+      inset: auto var(--gutter) max(4svh, 28px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    & .hx-into .dl-btn {
+      margin-top: 0;
+    }
+    & .hx-into .hx-p {
+      margin: 0;
+      max-width: 27ch;
+    }
+    & .hx-door {
+      position: absolute;
+      left: 0;
+      right: 0;
+      margin-inline: auto;
+      width: max-content;
+      top: calc(48% - min(47svh, 27.5vw) * 0.5);
+    }
+    & .hx-word[data-w="work"] {
+      margin: 0;
+      font-size: min(47svh, 27.5vw);
+    }
+    & .hx-talk {
+      left: 0;
+      top: 50%;
+      width: min(62vw, 900px);
+      translate: 0 -50%;
+    }
+    & .hx-talk .dl-wrap {
+      margin-left: var(--gutter);
+    }
+    & .hx-talk .dl-close-line {
+      color: var(--fg);
+    }
+
+    /* the ring that fills while you hold */
+    & .hx-ring {
+      position: absolute;
+      z-index: 3;
+      display: block;
+      left: -36px;
+      top: -36px;
+      width: 72px;
+      height: 72px;
+      opacity: 0;
+      pointer-events: none;
+      mix-blend-mode: difference;
+    }
+  }
+  .hx[data-gl="on"] .hx-name .hx-word {
+    color: transparent;
+    transition: color 1ms linear 450ms;
+  }
+}
+.hx-ring circle {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+@media (max-width: 860px) {
+  .hx {
+    --big: 33.5vw;
+  }
+  .hx-word[data-w="daar"] {
+    top: calc(var(--nav-h) + 3svh);
+  }
+  .hx-word[data-w="labs"] {
+    top: calc(var(--nav-h) + 3svh + var(--big) * 0.86);
+  }
+}
+@media (scripting: enabled) and (max-width: 860px) {
+  .hx:not([data-gl="off"]) {
+    & .hx-hero {
+      bottom: 24px;
+      display: block;
+    }
+    & .hx-hint {
+      margin-top: 4px;
+      min-height: 44px;
+      text-align: left;
+    }
+    & .hx-mean {
+      right: var(--gutter);
+      top: auto;
+      bottom: 10svh;
+    }
+    & .hx-photo {
+      left: var(--gutter);
+      bottom: auto;
+      top: calc(var(--nav-h) + 8px);
+      width: 40vw;
+    }
+    & .hx-who {
+      left: var(--gutter);
+      right: var(--gutter);
+      bottom: 28px;
+    }
+    & .hx-facts {
+      margin-top: 20px;
+    }
+    & .hx-into .hx-foot {
+      bottom: 24px;
+      display: block;
+    }
+    & .hx-into .hx-foot .dl-btn {
+      margin-top: 20px;
+    }
+    & .hx-door {
+      top: calc(var(--nav-h) + 16svh);
+    }
+    & .hx-word[data-w="work"] {
+      font-size: 31vw;
+    }
+    & .hx-talk {
+      top: auto;
+      bottom: 24px;
+      width: 100%;
+      translate: none;
+    }
+    & .hx-talk .dl-close-in {
+      gap: 12px;
+    }
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: reduce) {
+  .hx:not([data-gl="off"]) {
+    & .hx-step,
+    & .hx-step:not([data-on]) {
+      transform: none;
+      filter: none;
+    }
+    & .hx-photo,
+    & .hx-photo img {
+      transition: none;
+      transform: none;
+    }
+  }
+}
