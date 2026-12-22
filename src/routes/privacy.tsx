@@ -12,6 +12,7 @@ export const Route = createFileRoute("/privacy")({
   head: () => {
     const head = siteHead({
       title: "Privacy Policy — DaarLabs",
+      path: "/privacy",
       description: "How DaarLabs handles your data.",
       css: [calmCss, mapCss],
     });

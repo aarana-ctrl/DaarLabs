@@ -13,6 +13,7 @@ export const Route = createFileRoute("/founders")({
     siteHead({
       title: "Founder — DaarLabs",
       description: "Aaditya Rana, founder of DaarLabs.",
+      path: "/founders",
       css: [calmCss, rowsCss],
     }),
   component: Founder,

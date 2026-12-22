@@ -9,20 +9,39 @@ export const SITE_FONT = '"Geologica", system-ui, sans-serif';
 export const FONTS =
   "https://fonts.googleapis.com/css2?family=Geologica:wght,CRSV,SHRP@100..900,0,0..100&family=Special+Gothic+Expanded+One&display=swap";
 
+/** Where the site lives. Set VITE_SITE_URL when it gets its own domain. */
+export const SITE_URL = (
+  (import.meta.env.VITE_SITE_URL as string | undefined) ?? "https://daar-labs.vercel.app"
+).replace(/\/$/, "");
+
 /** Head tags for a page in the new design: its title, description, the face and the site's styles. */
 export function siteHead({
   title,
   description,
+  path,
+  image = "/share.jpg",
   css = [],
-  fonts = [],
+  data,
 }: {
   title: string;
+  /** The page's address, for its canonical link and for shares. */
+  path?: string;
+  /** The picture a shared link shows. */
+  image?: string;
   description?: string;
   css?: string[];
-  /** Extra font stylesheets, for a page with a display face of its own. */
-  fonts?: string[];
+  /** What the page is about, for search engines (schema.org). */
+  data?: Record<string, unknown>;
 }) {
-  const meta: Record<string, string>[] = [{ title }, { property: "og:title", content: title }];
+  const picture = SITE_URL + image;
+  const meta: Record<string, string>[] = [
+    { title },
+    { property: "og:title", content: title },
+    { property: "og:site_name", content: "DaarLabs" },
+    { property: "og:image", content: picture },
+    { name: "twitter:image", content: picture },
+  ];
+  if (path) meta.push({ property: "og:url", content: SITE_URL + path });
   if (description) {
     meta.push(
       { name: "description", content: description },
@@ -33,9 +52,17 @@ export function siteHead({
     meta,
     links: [
       { rel: "stylesheet", href: FONTS },
-      ...fonts.map((href) => ({ rel: "stylesheet", href })),
       { rel: "stylesheet", href: siteCss },
       ...css.map((href) => ({ rel: "stylesheet", href })),
+      ...(path ? [{ rel: "canonical", href: SITE_URL + path }] : []),
     ],
+    scripts: data
+      ? [
+          {
+            type: "application/ld+json",
+            children: JSON.stringify({ "@context": "https://schema.org", ...data }),
+          },
+        ]
+      : [],
   };
 }
