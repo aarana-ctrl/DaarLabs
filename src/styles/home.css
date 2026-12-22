@@ -3,7 +3,7 @@
 /* every word is in the page and in order before the scene loads, and stays there without it */
 
 .hx {
-  --big: min(12.9vw, 25svh);
+  --big: min(12vw, 24svh);
 }
 .hx-stage {
   position: relative;
@@ -59,11 +59,12 @@
   position: absolute;
 }
 .hx-word[data-w="daar"] {
-  left: calc(var(--edge) - 0.04em);
+  /* on a wide screen it hangs outside the column, far enough to clear the trident */
+  left: calc(max(var(--gutter), min(var(--edge), 50vw - 25svh - 2.66em)) - 0.04em);
   top: 23svh;
 }
 .hx-word[data-w="labs"] {
-  right: calc(var(--edge) - 0.01em);
+  right: calc(max(var(--gutter), min(var(--edge), 50vw - 23.5svh - 2.72em)) - 0.01em);
   top: 47svh;
 }
 .hx-still {
