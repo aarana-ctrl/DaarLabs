@@ -1,166 +1,196 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
-import { PageShell } from "@/components/SiteChrome";
+import { useRef, useState, type FormEvent } from "react";
+import { useStage } from "@/components/site/useStage";
+import { GITHUB, LINKEDIN, SiteFooter, SiteNav } from "@/components/site/Chrome";
+import { siteHead } from "@/components/site/head";
+import { useScripted } from "@/components/site/hooks";
+import type { HomeHandle, Pose } from "@/components/three/home-scene";
+import { CONTACT_EMAIL, validateContact, type ContactResult } from "@/lib/contact-shared";
 import { sendMessage } from "@/lib/send-message";
-import { CONTACT_EMAIL, type ContactResult } from "@/lib/contact-shared";
+import calmCss from "@/styles/calm.css?url";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Contact — DaarLabs" },
-      { name: "description", content: "Get in touch with DaarLabs." },
-      { property: "og:title", content: "Contact — DaarLabs" },
-      { property: "og:description", content: "Get in touch with DaarLabs." },
-    ],
-  }),
+  head: () =>
+    siteHead({
+      title: "Contact — DaarLabs",
+      description: "Get in touch with DaarLabs.",
+      css: [calmCss],
+    }),
   component: Contact,
 });
 
 type Status = "idle" | "sending" | "sent" | "error";
+type Field = "name" | "email" | "message";
+const FIELDS: Field[] = ["name", "email", "message"];
+
+/** The first field that needs fixing, and what is wrong with it. Same rules as the server's. */
+const firstProblem = (v: Record<Field, string>): { field: Field; text: string } | null => {
+  const fine = { name: "a", email: "a@a.aa", message: "a" };
+  for (const field of FIELDS) {
+    const text = validateContact({ ...fine, [field]: v[field] });
+    if (text) return { field, text };
+  }
+  return null;
+};
 
 function Contact() {
+  const rootRef = useScripted<HTMLDivElement>();
+  const stageRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>("idle");
-  const [error, setError] = useState("");
+  const [error, setError] = useState<{ field?: Field; text: string } | null>(null);
+
+  const { canvasRef, gl, handle } = useStage<HomeHandle>(async (canvas, reduced) => {
+    const { mountHome } = await import("@/components/three/home-scene");
+    const stage = stageRef.current!;
+    return mountHome({
+      canvas,
+      reduced,
+      stage,
+      ring: null,
+      words: [],
+      at: () => 0,
+      // the stage grows with the form, so heights are measured in screens and turned into its shares
+      poses: (narrow): Pose[] => {
+        const k = window.innerHeight / stage.offsetHeight;
+        const x = narrow ? 0.56 : 0.77;
+        const y = (narrow ? 0.27 : 0.53) * k;
+        return [
+          {
+            x,
+            y,
+            size: 1,
+            lean: -0.1,
+            turn: -0.1,
+            storm: 0,
+            words: [0, 0, 0],
+            ring: { x, y: y - 0.03 * k, r: narrow ? 0.2 : 0.4 * k, arc: 1, lean: -0.2 },
+          },
+        ];
+      },
+      unit: (w) => {
+        const h = window.innerHeight;
+        return w > 860 ? Math.min(h * 0.57, w * 0.34) : Math.min(w * 0.5, h * 0.22);
+      },
+    });
+  });
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const fd = new FormData(form);
-
+    const text = (k: string) => String(fd.get(k) ?? "");
+    const values = { name: text("name"), email: text("email"), message: text("message") };
+    const bad = firstProblem(values);
+    if (bad) {
+      setStatus("error");
+      setError(bad);
+      form.querySelector<HTMLElement>(`[name="${bad.field}"]`)?.focus();
+      return;
+    }
     setStatus("sending");
-    setError("");
-
+    setError(null);
     try {
       const result: ContactResult = await sendMessage({
-        data: {
-          name: String(fd.get("name") ?? ""),
-          email: String(fd.get("email") ?? ""),
-          message: String(fd.get("message") ?? ""),
-          company: String(fd.get("company") ?? ""),
-        },
+        data: { ...values, company: text("company") },
       });
-
       if (result.ok) {
         setStatus("sent");
         form.reset();
+        handle.current?.charge();
       } else {
         setStatus("error");
-        setError(result.error);
+        setError({ text: result.error });
       }
     } catch {
       setStatus("error");
-      setError("Something went wrong on our end. Please try again.");
+      setError({ text: "Something went wrong on our end. Please try again." });
     }
   }
 
   const busy = status === "sending";
+  /** Everything a field's control needs to be named, checked and described. */
+  const field = (name: Field) => {
+    const wrong = error?.field === name;
+    return {
+      id: `co-${name}`,
+      name,
+      required: true,
+      disabled: busy,
+      "aria-invalid": wrong || undefined,
+      "aria-describedby": wrong ? `co-${name}-err` : undefined,
+      onInput: () => wrong && setError(null),
+    };
+  };
+  const problem = (name: Field) =>
+    error?.field === name && (
+      <p className="co-err" id={`co-${name}-err`} role="alert">
+        {error.text}
+      </p>
+    );
 
   return (
-    <PageShell>
-      <section className="max-w-[90rem] mx-auto px-6 md:px-12 py-16">
-        <p className="text-[10px] tracking-[0.4em] uppercase text-gold mb-6">Get in Touch</p>
-        <h1 className="font-serif text-[clamp(2.5rem,6vw,5.5rem)] leading-[1.02] tracking-tight mb-6">
-          Reach us.
-        </h1>
-        <p className="text-muted-foreground max-w-xl mb-16 leading-relaxed">
-          Project inquiries, collaborations, or just a hello — the storm has a way of carrying
-          signal further than you'd think.
-        </p>
-
-        <form className="grid gap-7 max-w-2xl" onSubmit={onSubmit} noValidate>
-          <label className="block">
-            <span className="block text-[10px] tracking-[0.3em] uppercase text-muted-foreground mb-2">
-              Name
-            </span>
-            <input
-              name="name"
-              type="text"
-              required
-              autoComplete="name"
-              disabled={busy}
-              className="w-full bg-transparent border-b border-border focus:border-gold outline-none py-3 text-foreground transition-colors disabled:opacity-50"
-            />
-          </label>
-
-          <label className="block">
-            <span className="block text-[10px] tracking-[0.3em] uppercase text-muted-foreground mb-2">
-              Email
-            </span>
-            <input
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              disabled={busy}
-              className="w-full bg-transparent border-b border-border focus:border-gold outline-none py-3 text-foreground transition-colors disabled:opacity-50"
-            />
-          </label>
-
-          <label className="block">
-            <span className="block text-[10px] tracking-[0.3em] uppercase text-muted-foreground mb-2">
-              Message
-            </span>
-            <textarea
-              name="message"
-              rows={5}
-              required
-              disabled={busy}
-              className="w-full bg-transparent border-b border-border focus:border-gold outline-none py-3 text-foreground transition-colors resize-none disabled:opacity-50"
-            />
-          </label>
-
-          {/* honeypot — hidden from people, catches bots */}
-          <input
-            name="company"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden
-            className="hidden"
-          />
-
-          <div className="mt-6 flex flex-wrap items-center gap-6">
-            <button
-              type="submit"
-              disabled={busy}
-              className="px-8 py-3 bg-gold text-primary-foreground text-[11px] tracking-[0.3em] uppercase rounded-sm hover:bg-transparent hover:text-gold border border-gold transition-colors disabled:opacity-60"
-            >
-              {busy ? "Sending…" : "Send Signal"}
-            </button>
-
-            {status === "sent" && (
-              <p role="status" className="text-sm text-gold">
-                Signal received — we'll be in touch.
-              </p>
-            )}
-            {status === "error" && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
-          </div>
-        </form>
-
-        <div className="mt-24 pt-12 border-t border-border grid sm:grid-cols-2 lg:grid-cols-3 gap-10">
-          <div>
-            <p className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground mb-2">
-              Email
-            </p>
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="font-serif text-xl hover:text-gold transition-colors break-all"
-            >
-              {CONTACT_EMAIL}
-            </a>
-          </div>
-          <div>
-            <p className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground mb-2">
-              Location
-            </p>
-            <p className="font-serif text-xl">Somewhere in the storm.</p>
+    <div className="dl co" data-mood="calm" data-gl={gl} ref={rootRef}>
+      <SiteNav />
+      <main id="main" tabIndex={-1}>
+        <div className="co-stage" ref={stageRef} data-gl={gl}>
+          <img className="co-still" src="/trident/black.webp" alt="" />
+          <canvas className="co-canvas" ref={canvasRef} aria-hidden />
+          <div className="dl-wrap co-in">
+            <h1 className="co-h">Write to me</h1>
+            <p className="co-line">A role, a project, or just a hello.</p>
+            <form className="co-form" method="post" onSubmit={onSubmit} noValidate>
+              <div className="co-field">
+                <label htmlFor="co-name">Your name</label>
+                <input type="text" autoComplete="name" {...field("name")} />
+                {problem("name")}
+              </div>
+              <div className="co-field">
+                <label htmlFor="co-email">Your email</label>
+                <input type="email" autoComplete="email" {...field("email")} />
+                {problem("email")}
+              </div>
+              <div className="co-field co-wide">
+                <label htmlFor="co-message">Message</label>
+                <textarea rows={4} {...field("message")} />
+                {problem("message")}
+              </div>
+              {/* honeypot: hidden from people, catches bots */}
+              <div className="co-trap" aria-hidden>
+                <input name="company" type="text" tabIndex={-1} autoComplete="off" />
+              </div>
+              <div className="co-send co-wide">
+                <button type="submit" className="dl-btn dl-btn-primary" disabled={busy}>
+                  {busy ? "Sending" : "Send it"}
+                </button>
+                <p role="status">{status === "sent" ? "Got it. I’ll be in touch." : ""}</p>
+                {error && !error.field && (
+                  <p className="co-err" role="alert">
+                    {error.text}
+                  </p>
+                )}
+              </div>
+            </form>
+            <ul className="co-else">
+              <li>
+                <a className="dl-link" href={`mailto:${CONTACT_EMAIL}`}>
+                  {CONTACT_EMAIL}
+                </a>
+              </li>
+              <li>
+                <a className="dl-link" href={GITHUB} target="_blank" rel="noreferrer noopener">
+                  GitHub
+                </a>
+              </li>
+              <li>
+                <a className="dl-link" href={LINKEDIN} target="_blank" rel="noreferrer noopener">
+                  LinkedIn
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
-      </section>
-    </PageShell>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

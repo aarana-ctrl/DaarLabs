@@ -1,0 +1,430 @@
+/* pages: founder, contact, privacy, not found · custom · genre atmospheric · signature: the calm side of the house; on contact the black trident answers the message with the storm */
+/* critique: each page is one subject at full size: a person, a form, a document; nothing decorates them */
+/* answered: the form says what is wrong beside the field; sent and failed are announced; the policy text is untouched and its map follows the reader */
+
+/* =========================================================================
+   Founder
+   ========================================================================= */
+.fo-head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 0 clamp(32px, 5vw, 88px);
+  padding-top: calc(var(--nav-h) + 4svh);
+}
+.fo-name {
+  grid-column: 1 / -1;
+  font-family: var(--display);
+  font-size: min(18.6vw, 292px);
+  font-weight: 400;
+  line-height: 0.82;
+  letter-spacing: -0.055em;
+  margin-left: -0.03em;
+}
+.fo-name span {
+  display: block;
+}
+/* the second line shares its row with the portrait */
+.fo-photo {
+  grid-column: 2;
+  margin-top: calc(min(18.6vw, 292px) * -0.6);
+  overflow: clip;
+  border-radius: 8px;
+  aspect-ratio: 4 / 5;
+}
+.fo-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fo-intro {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  display: grid;
+  gap: 28px;
+  padding-top: clamp(28px, 6svh, 72px);
+  justify-items: start;
+}
+.fo-role {
+  max-width: 22ch;
+  font-size: clamp(24px, 2.5vw, 38px);
+  font-weight: 350;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+.fo-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+/* two long thoughts, lit as you read them */
+.fo-say {
+  display: grid;
+  gap: 0.9em;
+  max-width: 26ch;
+  padding-block: clamp(110px, 20svh, 220px);
+  font-size: clamp(30px, 4.5vw, 72px);
+  font-weight: 350;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.dl[data-js] .fo-say i {
+  font-style: normal;
+  opacity: clamp(0.42, calc(0.42 + (var(--k, 0) - var(--i)) * 0.2), 1);
+}
+.fo-say i {
+  font-style: normal;
+}
+.fo-built h2 {
+  font-family: var(--display);
+  font-size: clamp(38px, 5.2vw, 84px);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+}
+@media (max-width: 860px) {
+  .fo-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .fo-name {
+    font-size: 20.6vw;
+  }
+  .fo-photo,
+  .fo-intro {
+    padding-top: 0;
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fo-name span {
+    animation: fo-name 900ms var(--ease-out) both;
+  }
+  .fo-name span:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .fo-photo {
+    animation: fo-open 1000ms var(--ease-in-out) 120ms both;
+  }
+  .fo-photo img {
+    animation: fo-settle 1500ms var(--ease-out) 120ms both;
+  }
+  .fo-intro {
+    animation: fo-rise 700ms var(--ease-out) 260ms both;
+  }
+}
+@keyframes fo-name {
+  from {
+    clip-path: inset(-10% 100% -20% -4%);
+    transform: translateX(-28px);
+  }
+  to {
+    clip-path: inset(-10% -4% -20% -4%);
+  }
+}
+@keyframes fo-open {
+  from {
+    clip-path: inset(100% 0 0 0 round 8px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 8px);
+  }
+}
+@keyframes fo-settle {
+  from {
+    transform: scale(1.14);
+  }
+}
+@keyframes fo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* =========================================================================
+   Contact
+   ========================================================================= */
+.co-stage {
+  position: relative;
+  min-height: 100svh;
+  overflow: clip;
+  background: var(--bg);
+  isolation: isolate;
+}
+.co-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
+}
+.co-stage[data-gl="on"] .co-canvas {
+  opacity: 1;
+}
+.co-still {
+  position: absolute;
+  z-index: 0;
+  right: 9%;
+  top: calc(var(--nav-h) + 2svh);
+  height: 150svh;
+  width: auto;
+  max-width: none;
+}
+.co-stage[data-gl="on"] .co-still,
+.dl[data-js] .co-stage[data-gl="wait"] .co-still {
+  display: none;
+}
+.co-in {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  padding-block: calc(var(--nav-h) + 24px) 48px;
+  pointer-events: none;
+}
+.co-in > * {
+  width: min(100%, 600px);
+}
+.co-in :is(a, button, input, textarea, label) {
+  pointer-events: auto;
+}
+.co-h {
+  font-family: var(--display);
+  font-size: clamp(46px, 6.6vw, 108px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  width: max-content;
+  max-width: 100%;
+}
+.co-line {
+  margin-top: 18px;
+  font-size: 20px;
+}
+.co-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px 28px;
+  margin-top: clamp(28px, 5svh, 52px);
+}
+.co-field {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+.co-wide {
+  grid-column: 1 / -1;
+}
+.co-field label {
+  font-size: 15px;
+}
+.co-field :is(input, textarea) {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule-2);
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 19px;
+  resize: none;
+}
+.co-field :is(input, textarea):focus-visible {
+  outline: none;
+  border-bottom-color: var(--fg);
+  box-shadow: 0 2px 0 var(--fg);
+}
+.co-field :is(input, textarea)[aria-invalid="true"] {
+  border-bottom-color: var(--bad);
+  box-shadow: 0 1px 0 var(--bad);
+}
+.co-field :is(input, textarea):disabled {
+  opacity: 0.55;
+}
+.co-field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--fg);
+  transition: background-color 99999s;
+}
+.co-err {
+  margin-top: 6px;
+  color: var(--bad);
+  font-size: 15px;
+  font-weight: 500;
+}
+.co-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.co-send .dl-btn {
+  min-width: 148px;
+  justify-content: center;
+}
+.co-trap {
+  position: absolute;
+  left: -9999px;
+}
+.co-else {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  margin-top: clamp(24px, 4svh, 40px);
+}
+@media (scripting: enabled) {
+  /* what's written takes whichever of black and white the ground isn't, for when the storm goes by */
+  .co-stage:not([data-gl="off"]) .co-in {
+    mix-blend-mode: difference;
+    color: #fff;
+    --fg: #fff;
+    --fg-2: #cfcfcf;
+    --rule-2: rgb(255 255 255 / 0.5);
+    --loud: #fff;
+    --loud-hi: #dcdcdc;
+    --loud-ink: #000;
+    --bad: #fff;
+  }
+  /* once it has the whole page, plain white */
+  .co-stage[data-gl="on"][data-storm] .co-in {
+    mix-blend-mode: normal;
+    --loud-ink: #06080a;
+  }
+  .co:not([data-gl="off"]) .dl-nav:not([data-solid]) {
+    mix-blend-mode: difference;
+    --fg: #fff;
+    --fg-2: #cfcfcf;
+    color: #fff;
+  }
+}
+@media (max-width: 860px) {
+  .co-in {
+    align-content: start;
+    padding-top: calc(var(--nav-h) + 40svh);
+  }
+  .co-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .co-still {
+    right: auto;
+    left: 28%;
+    height: 78svh;
+  }
+}
+
+/* =========================================================================
+   Privacy
+   ========================================================================= */
+.pv-head {
+  padding-top: calc(var(--nav-h) + 9svh);
+}
+.pv-head h1 {
+  font-family: var(--display);
+  font-size: clamp(50px, 9.6vw, 152px);
+  font-weight: 400;
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+  margin-left: -0.03em;
+}
+.pv-head p {
+  margin-top: 28px;
+  color: var(--fg-2);
+}
+.pv-body {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 0 clamp(32px, 5vw, 88px);
+  margin-top: clamp(56px, 9svh, 96px);
+  padding-bottom: clamp(96px, 16svh, 180px);
+}
+.pv-sec {
+  max-width: 66ch;
+  padding-bottom: 56px;
+  scroll-margin-top: calc(var(--nav-h) + 24px);
+}
+.pv-sec h2 {
+  font-size: clamp(24px, 2.1vw, 32px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.pv-sec > div {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.pv-sec strong {
+  font-weight: 600;
+}
+.pv-sec li {
+  padding-block: 12px;
+  border-top: 1px solid var(--rule);
+}
+.pv-sec a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 860px) {
+  .pv-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* =========================================================================
+   Nothing here, and something broke
+   ========================================================================= */
+.nf {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: 100svh;
+  overflow: clip;
+}
+.nf-still {
+  position: absolute;
+  left: 50%;
+  top: 7svh;
+  height: 150svh;
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  /* the shaft goes dark before it reaches the words */
+  mask-image: linear-gradient(#000 36%, transparent 50%);
+}
+.nf-in {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  padding-block: 0 max(5svh, 32px);
+}
+.nf-in h1 {
+  max-width: 9ch;
+  font-family: var(--display);
+  font-size: clamp(42px, 6.6vw, 108px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+.nf-in p {
+  max-width: 30ch;
+  margin-top: 16px;
+  font-size: 19px;
+}
+.nf-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
