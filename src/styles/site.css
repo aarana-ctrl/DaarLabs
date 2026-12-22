@@ -1,6 +1,5 @@
-/* site: DaarLabs · custom · genre atmospheric · signature: a pale calm page and the storm under it, with a black glass trident standing in both */
-/* critique: two moods and one system: people and paperwork are calm, the work is the storm; one display face, one text face, one colour, and that colour is lightning */
-/* answered: labels are the body face in sentence case; the nav steps aside on the way down and returns on the way up; focus rings appear at once */
+/* The whole site's tokens, controls, nav, close and footer. Two moods, one system: people and
+   paperwork are calm, the work is the storm. One display face, one text face, one colour: lightning. */
 
 :root {
   /* the storm: work, the archive, every case study */
@@ -216,6 +215,9 @@
 }
 .dl-nav ul a[aria-current="page"] {
   color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
 }
 @media (hover: hover) and (pointer: fine) {
   .dl-nav ul a:hover {
@@ -378,17 +380,32 @@
   border-top: 1px solid var(--rule);
 }
 .dl-foot-in {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 32px;
-  padding-block: 24px 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) repeat(2, minmax(0, 2fr)) minmax(0, 3fr);
+  gap: 32px clamp(24px, 3vw, 56px);
+  padding-block: 48px 56px;
 }
-.dl-foot ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 28px;
+.dl-foot-who p {
+  max-width: 30ch;
+  margin-top: 8px;
+  color: var(--fg-2);
+}
+.dl-foot .dl-link {
+  min-height: 36px;
+  background-position: 0 calc(100% - 6px);
+}
+@media (max-width: 860px) {
+  .dl-foot-in {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dl-foot-who,
+  .dl-foot-in > ul {
+    grid-column: 1 / -1;
+  }
+  .dl-foot .dl-link {
+    min-height: 44px;
+    background-position: 0 calc(100% - 10px);
+  }
 }
 
 /* =========================================================================
@@ -419,6 +436,20 @@
   }
 }
 
+@media (max-width: 360px) {
+  .dl-wordmark {
+    gap: 6px;
+    font-size: 14px;
+  }
+  .dl-nav ul a {
+    padding: 0 7px;
+    font-size: 14px;
+  }
+  .dl-nav ul {
+    gap: 0;
+    margin-right: -7px;
+  }
+}
 @media (max-width: 480px) {
   .dl-close-links {
     gap: 4px 20px;

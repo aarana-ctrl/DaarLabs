@@ -1,9 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { SiteFooter, SiteNav } from "@/components/site/Chrome";
-import { siteHead } from "@/components/site/head";
+import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
+import { SITE_URL, siteHead } from "@/components/site/head";
 import { useScripted } from "@/components/site/hooks";
-import { platformOf, stateOf } from "@/components/site/project";
+import { platformOf, stateOf, vtName } from "@/components/site/project";
 import { idOf, ReadingMap } from "@/components/site/ReadingMap";
 import { ZoomShot } from "@/components/site/Zoom";
 import { getProject, projects, type FeatureGroup, type Project } from "@/lib/projects-data";
@@ -21,7 +21,16 @@ export const Route = createFileRoute("/projects/$slug")({
     return siteHead({
       title: p ? `${p.name} — DaarLabs` : "Work — DaarLabs",
       description: p?.line ?? "A DaarLabs product.",
+      path: p ? `/projects/${p.slug}` : undefined,
+      image: p?.cover,
       css: [caseCss, mapCss],
+      data: p && {
+        "@type": "SoftwareApplication",
+        name: p.name,
+        description: p.line,
+        url: p.liveUrl ?? `${SITE_URL}/projects/${p.slug}`,
+        author: { "@type": "Person", name: "Aaditya Rana" },
+      },
     });
   },
   component: CaseStudy,
@@ -45,13 +54,12 @@ function CaseStudy() {
           <Link to="/projects" viewTransition className="dl-link cs-back">
             All the work
           </Link>
-          <h1 className="cs-name">{p.name}</h1>
+          <h1 className="cs-name">
+            <span style={{ viewTransitionName: vtName(p) }}>{p.name}</span>
+          </h1>
           <div className="cs-intro">
-            <p className="cs-line">{p.line}</p>
             <div className="cs-meta">
-              <p className="cs-state" data-live={p.liveUrl ? "" : undefined}>
-                {stateOf(p)}
-              </p>
+              <p className="cs-line">{p.line}</p>
               <div className="cs-act">
                 {p.liveUrl && (
                   <a
@@ -72,6 +80,34 @@ function CaseStudy() {
                 )}
               </div>
             </div>
+            <dl className="cs-facts">
+              <div>
+                <dt>Status</dt>
+                <dd className="cs-state" data-live={p.liveUrl ? "" : undefined}>
+                  {stateOf(p)}
+                </dd>
+              </div>
+              <div>
+                <dt>Built in</dt>
+                <dd>{p.stack.join(", ")}</dd>
+              </div>
+              {!p.liveUrl && (
+                <div>
+                  <dt>Runs on</dt>
+                  <dd>{platform.charAt(0).toUpperCase() + platform.slice(1)}</dd>
+                </div>
+              )}
+              {!p.url && (
+                <div>
+                  <dt>Source</dt>
+                  <dd>Private for now</dd>
+                </div>
+              )}
+              <div>
+                <dt>Year</dt>
+                <dd>{p.year}</dd>
+              </div>
+            </dl>
           </div>
         </header>
 
@@ -105,34 +141,6 @@ function CaseStudy() {
                 ))}
               </ul>
             </div>
-          </div>
-        </section>
-
-        <section className="dl-wrap cs-sec" aria-labelledby="cs-made">
-          <div className="cs-two">
-            <h2 id="cs-made" className="cs-h2">
-              Made with
-            </h2>
-            <dl className="cs-facts">
-              <div>
-                <dt>Built in</dt>
-                <dd className="cs-line">{p.stack.join(", ")}</dd>
-              </div>
-              <div>
-                <dt>Runs on</dt>
-                <dd>{platform.charAt(0).toUpperCase() + platform.slice(1)}</dd>
-              </div>
-              <div>
-                <dt>Year</dt>
-                <dd>{p.year}</dd>
-              </div>
-              {!p.url && (
-                <div>
-                  <dt>Source</dt>
-                  <dd>Private for now</dd>
-                </div>
-              )}
-            </dl>
           </div>
         </section>
 
@@ -173,10 +181,13 @@ function CaseStudy() {
         >
           <div className="dl-wrap cs-next-in">
             <p>Next</p>
-            <span className="cs-name">{next.name}</span>
+            <span className="cs-name">
+              <span style={{ viewTransitionName: vtName(next) }}>{next.name}</span>
+            </span>
           </div>
           {next.cover && <img className="cs-next-pic" src={next.cover} alt="" loading="lazy" />}
         </Link>
+        <ContactClose />
       </main>
       <SiteFooter />
     </div>

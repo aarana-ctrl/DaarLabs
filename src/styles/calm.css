@@ -63,15 +63,15 @@
   display: grid;
   gap: 0.9em;
   max-width: 26ch;
-  padding-block: clamp(110px, 20svh, 220px);
-  font-size: clamp(30px, 4.5vw, 72px);
+  padding-block: clamp(88px, 14svh, 150px);
+  font-size: clamp(28px, 3.7vw, 58px);
   font-weight: 350;
-  line-height: 1.1;
+  line-height: 1.14;
   letter-spacing: -0.035em;
 }
 .dl[data-js] .fo-say i {
   font-style: normal;
-  opacity: clamp(0.42, calc(0.42 + (var(--k, 0) - var(--i)) * 0.2), 1);
+  opacity: clamp(0.68, calc(0.68 + (var(--k, 0) - var(--i)) * 0.12), 1);
 }
 .fo-say i {
   font-style: normal;
@@ -259,6 +259,10 @@
   color: var(--bad);
   font-size: 15px;
   font-weight: 500;
+}
+.co-mail {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .co-send {
   display: flex;

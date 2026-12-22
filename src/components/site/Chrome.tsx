@@ -3,7 +3,9 @@ import { Check, Copy } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Trident } from "@/components/Trident";
 import { CONTACT_EMAIL } from "@/lib/contact-shared";
+import { projects } from "@/lib/projects-data";
 import { useCopy } from "./hooks";
+import { DESCRIPTION } from "./studio";
 
 /* The site's chrome in the new design: nav, footer, and the close every page can end on. */
 
@@ -23,7 +25,7 @@ export function Wordmark() {
  * Fixed at the top. Clear over the page's first screen, it takes a veil once the page moves, steps
  * out of the way on the way down and comes back on the way up. Focus inside it always shows it.
  */
-export function SiteNav({ workHref }: { workHref?: string }) {
+export function SiteNav() {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -62,13 +64,9 @@ export function SiteNav({ workHref }: { workHref?: string }) {
           <nav aria-label="Main">
             <ul>
               <li>
-                {workHref ? (
-                  <a href={workHref}>Work</a>
-                ) : (
-                  <Link to="/projects" viewTransition>
-                    Work
-                  </Link>
-                )}
+                <Link to="/projects" viewTransition>
+                  Work
+                </Link>
               </li>
               <li>
                 <Link to="/founders" viewTransition>
@@ -88,35 +86,65 @@ export function SiteNav({ workHref }: { workHref?: string }) {
   );
 }
 
+const PAGES = [
+  { to: "/projects", label: "Work" },
+  { to: "/founders", label: "Founder" },
+  { to: "/contact", label: "Contact" },
+  { to: "/privacy", label: "Privacy" },
+] as const;
+
 export function SiteFooter() {
   return (
     <footer className="dl-foot">
       <div className="dl-wrap dl-foot-in">
-        <Wordmark />
-        <nav aria-label="Footer">
+        <div className="dl-foot-who">
+          <Wordmark />
+          <p>{DESCRIPTION}</p>
+        </div>
+        <nav aria-label="Pages">
           <ul>
-            <li>
-              <Link to="/projects" viewTransition className="dl-link">
-                Work
-              </Link>
-            </li>
-            <li>
-              <Link to="/founders" viewTransition className="dl-link">
-                Founder
-              </Link>
-            </li>
-            <li>
-              <Link to="/contact" viewTransition className="dl-link">
-                Contact
-              </Link>
-            </li>
-            <li>
-              <Link to="/privacy" viewTransition className="dl-link">
-                Privacy
-              </Link>
-            </li>
+            {PAGES.map((p) => (
+              <li key={p.to}>
+                <Link to={p.to} viewTransition className="dl-link">
+                  {p.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
+        <nav aria-label="Products">
+          <ul>
+            {projects.map((p) => (
+              <li key={p.slug}>
+                <Link
+                  to="/projects/$slug"
+                  params={{ slug: p.slug }}
+                  viewTransition
+                  className="dl-link"
+                >
+                  {p.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <ul>
+          <li>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="dl-link">
+              {CONTACT_EMAIL}
+            </a>
+          </li>
+          <li>
+            <a href={GITHUB} target="_blank" rel="noreferrer noopener" className="dl-link">
+              GitHub
+            </a>
+          </li>
+          <li>
+            <a href={LINKEDIN} target="_blank" rel="noreferrer noopener" className="dl-link">
+              LinkedIn
+            </a>
+          </li>
+        </ul>
       </div>
     </footer>
   );

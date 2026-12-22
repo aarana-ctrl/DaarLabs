@@ -1,6 +1,4 @@
-/* page: case study and archive · custom · genre atmospheric · signature: the product's own picture opens as you scroll into it, and the next product is always the way out */
-/* critique: a wide black name, one plain sentence, then the real screens as large as they go; the long write-up is a list you walk down with its headings held beside it */
-/* answered: every section reads without scripts; pictures open full size from the keyboard; missing screens are said, not faked */
+/* page: case study · the line, the ways in and the facts on the first screen, then the real screens as large as they go */
 
 .cs {
   overflow-x: clip;
@@ -26,12 +24,12 @@
 .cs-intro {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 32px clamp(40px, 6vw, 112px);
-  align-items: end;
+  gap: 40px clamp(40px, 6vw, 112px);
+  align-items: start;
 }
 .cs-line {
-  max-width: 24ch;
-  font-size: clamp(24px, 2.7vw, 42px);
+  max-width: 26ch;
+  font-size: clamp(24px, 2.5vw, 38px);
   font-weight: 300;
   line-height: 1.16;
   letter-spacing: -0.028em;
@@ -39,7 +37,7 @@
 }
 .cs-meta {
   display: grid;
-  gap: 20px;
+  gap: 32px;
   justify-items: start;
 }
 .cs-state {
@@ -93,7 +91,7 @@
 .cs-cap {
   max-width: 60ch;
   margin-top: 12px;
-  color: var(--fg-3);
+  color: var(--fg-2);
   font-size: 15px;
 }
 
@@ -118,14 +116,18 @@
   line-height: 1.58;
   text-wrap: pretty;
 }
-.cs-facts {
+.cs-facts > div {
   display: grid;
-  gap: 18px;
-  align-content: start;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 13px;
+  border-top: 1px solid var(--rule);
 }
 .cs-facts dt {
-  color: var(--fg-3);
-  font-size: 15px;
+  color: var(--fg-2);
+}
+.cs-name > span {
+  display: inline-block;
 }
 .cs-points {
   display: grid;
@@ -136,7 +138,6 @@
 .cs-points li {
   padding-block: 18px;
   border-top: 1px solid var(--rule);
-  color: var(--fg-2);
 }
 
 /* what it does: the headings stay, the write-up walks past them */
@@ -199,7 +200,7 @@
 .cs-note {
   max-width: 62ch;
   margin-top: 40px;
-  color: var(--fg-3);
+  color: var(--fg-2);
 }
 .cs-none {
   position: relative;
@@ -294,7 +295,7 @@
   padding-block: clamp(48px, 9svh, 104px);
 }
 .cs-next .cs-name {
-  font-size: clamp(46px, 10.6vw, 168px);
+  font-size: clamp(46px, 8vw, 124px);
   transition:
     transform 700ms var(--ease-out),
     color 300ms var(--ease-out);
@@ -309,8 +310,10 @@
   object-position: top;
   border-radius: 10px;
   translate: 0 -50%;
-  clip-path: inset(0 0 100% 0 round 10px);
-  transition: clip-path 620ms var(--ease-in-out);
+  opacity: 0.55;
+  transition:
+    opacity 320ms var(--ease-out),
+    transform 700ms var(--ease-out);
   pointer-events: none;
 }
 .cs-next p {
@@ -321,52 +324,14 @@
     transform: translateX(16px);
   }
   .cs-next:hover .cs-next-pic {
-    clip-path: inset(0 0 0 0 round 10px);
+    opacity: 1;
+    transform: scale(1.02);
   }
 }
 .cs-next:focus-visible .cs-next-pic {
-  clip-path: inset(0 0 0 0 round 10px);
+  opacity: 1;
 }
 
-/* =========================================================================
-   The archive: every product as a row, narrowed by what it runs on
-   ========================================================================= */
-.ar-head {
-  padding-top: calc(var(--nav-h) + 7svh);
-}
-.ar-head .cs-name {
-  font-size: clamp(50px, 9.6vw, 152px);
-}
-.ar-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 36px;
-}
-.ar-filter button {
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 1px solid var(--rule-2);
-  font-size: 15px;
-  transition:
-    background-color 180ms var(--ease-out),
-    color 180ms var(--ease-out),
-    transform 160ms var(--ease-out);
-}
-.ar-filter button:active {
-  transform: scale(0.97);
-}
-.ar-filter button[aria-pressed="true"] {
-  background: var(--loud);
-  border-color: var(--loud);
-  color: var(--loud-ink);
-}
-@media (hover: hover) and (pointer: fine) {
-  .ar-filter button:not([aria-pressed="true"]):hover {
-    background: var(--wash);
-  }
-}
 @media (max-width: 860px) {
   .cs-intro,
   .cs-two,
@@ -448,4 +413,8 @@
   .cs-next-pic {
     transition: none;
   }
+}
+/* the next product's name sits over its picture without touching it */
+.cs-next {
+  position: relative;
 }
