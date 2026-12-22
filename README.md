@@ -1,102 +1,91 @@
 # DaarLabs
 
-Studio site — TanStack Start (React 19 + Vite 8) with Tailwind v4 and shadcn/ui.
+The site of DaarLabs, the studio of Aaditya Rana. Live at [daar-labs.vercel.app](https://daar-labs.vercel.app).
 
-## Run
+Two worlds share every page: a pale, quiet one for the person, and a storm for the work. The same
+trident stands in both, drawn live in WebGL from one piece of artwork: black steel on the surface,
+lightning underneath.
+
+## Run it
 
 ```bash
 npm install
-npm run dev      # http://localhost:8080
+cp .env.example .env   # only needed for the contact form
+npm run dev            # http://localhost:8080
 ```
 
-Other scripts: `npm run build`, `npm run preview`, `npm run lint`, `npm run format`.
+| Script | What it does |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` | Production build |
+| `npm run preview` | Serve the build |
+| `npm run lint` | ESLint |
+| `npx tsc --noEmit` | Types |
 
-## Structure
+## Built with
+
+TanStack Start (React 19, server rendering, file routes), TypeScript, Vite, three.js with hand-written
+GLSL, plain CSS. Messages go out through Resend. Hosted on Vercel.
+
+## Pages
+
+| Address | What it is |
+|---|---|
+| `/` | The name, the person, the way into the work, contact |
+| `/projects` | All the products: one live scene, then each in full, with filters |
+| `/projects/:slug` | A case study: facts first, then screens and how it works |
+| `/founders` | About Aaditya |
+| `/contact` | The contact form |
+| `/privacy` | Privacy policy |
+| `/sitemap.xml`, `/robots.txt` | Written by the server from the project data |
+
+## Where things are
 
 ```
 src/
-  routes/           file-based routes (TanStack Router)
-    __root.tsx      html shell, fonts, meta, 404 + error boundaries
-    index.tsx       home — hero video, wordmark, studio statement, pillars
-    founders.tsx    founder profile
-    projects.tsx    horizontal showcase rail
-    projects.all.tsx    filterable archive (All / iOS / Web / Tool / Research)
-    projects.$slug.tsx  project detail — overview, highlights, screens, next
-    contact.tsx     contact form + details
-    privacy.tsx     privacy policy
-  components/
-    SiteChrome.tsx  Nav, Footer, LightningLayer, PageShell
-    ui/             shadcn/ui primitives (46 components)
   lib/
-    projects-data.ts    single source of truth for all projects
-    utils.ts            cn() helper
-    error-capture.ts, error-page.ts, lovable-error-reporting.ts
-  hooks/use-mobile.ts
-  styles.css        design tokens (oklch), fonts, keyframes, utilities
-  router.tsx, server.ts, start.ts
-public/
-  storm-hero.mp4    hero film
-  favicon.ico
+    projects-data.ts     every product; the pages, footer, counts and sitemap all read from it
+    contact-shared.ts    the form's rules, used by the browser and the server
+    send-message.ts      the server function the form calls
+    contact.ts           delivery through Resend
+    rate-limit.ts        a few messages per visitor every ten minutes
+  routes/                one file per page
+  components/
+    site/                navigation, footer, lists, head tags, hooks
+    three/               the live scenes
+      trident-live.ts    raises the artwork into a lit, moving solid
+      obsidian.ts        the black steel version
+      home-scene.ts      home and contact: calm on top, storm under it
+      work-scene.ts      the work page
+      liquid.ts fluid.ts the liquid that opens one world onto the other
+      bolts.ts sky.ts    lightning, rain, the half ring
+  styles/                site.css holds the tokens; the rest is one file per page
+public/trident/          the artwork, split into metal, relief and lightning
 ```
 
-## Content
+## Adding a product
 
-Add or edit projects in `src/lib/projects-data.ts` — the showcase, archive, detail pages
-and their filters all read from that one array. A new entry appears everywhere automatically;
-`slug` becomes the URL at `/projects/<slug>`.
+Add an entry to `src/lib/projects-data.ts`. It appears on the work page, gets its own case study and
+address, joins the footer and the sitemap, and every count in the copy updates.
 
-## Hero video
+## How it behaves
 
-`public/storm-hero.mp4`, referenced through `src/assets/storm-hero.mp4.asset.json`.
-`LOOP_START_SECONDS` in `src/routes/index.tsx` (currently `4.0`) is where the loop restarts
-after the first playthrough, so the trident lands once and the storm continues.
+- **Without WebGL or scripts**, every page still has its words, pictures and links.
+- **With reduced motion** set, the storm holds still and nothing moves by itself.
+- **On a slow machine**, scenes drop pixels before they drop frames, and stop when off screen.
 
-## Design tokens
+## Contact form
 
-Defined in `src/styles.css` as oklch values: `--background` `oklch(0.12 0.01 240)`,
-`--gold` `oklch(0.78 0.13 82)`, plus card/muted/border/ring. Fonts are Cormorant Garamond
-(serif display) and Inter (sans). Custom utilities: `wordmark-in`, `lightning`, `flicker`,
-`drift`, `intro-glow`, `squircle`, `no-scrollbar`.
+Set `RESEND_API_KEY` and `CONTACT_FROM` (see `.env.example`), locally in `.env` and on Vercel under
+Settings, Environment Variables. The key stays on the server. If a message can't be sent, the visitor
+is told so and can send the same text from their own email.
 
-## Build config
+## Deploying
 
-`vite.config.ts` uses `@lovable.dev/vite-tanstack-config`, which wires TanStack Start,
-React, Tailwind v4 and tsconfig paths together. Don't hand-roll these plugins — the
-wrapper keeps dev-server CSS serving and SSR asset routing correct.
+See [DEPLOY.md](DEPLOY.md). When the site gets its own domain, set `VITE_SITE_URL` so shared links and
+the sitemap use it.
 
-## Deploy
+## Styles
 
-`npm run build` emits a Nitro bundle in `.output/` (`.output/public` static, `.output/server` SSR).
-Nitro auto-detects the target — pushing to Vercel or Netlify just works. To pin one,
-set `nitro: { preset: "vercel" }` in `vite.config.ts`.
-
-## Troubleshooting
-
-### Unstyled page / missing utilities
-
-Tailwind's content scanner finds no source files on some machines — a parent
-`.gitignore`, a protected or cloud-synced folder, or a symlinked path will do it.
-Tailwind then emits base + theme and **no utilities**, so the app renders as plain
-HTML on a black background.
-
-The safelist block in `src/styles.css` makes utility generation independent of
-scanning, and `npm run dev` / `npm run build` regenerate it automatically. After
-adding classes in a new file you can also refresh it manually:
-
-```bash
-npm run safelist
-```
-
-To check whether scanning is the underlying problem:
-
-```bash
-# compiled stylesheet size — healthy is ~100 KB, scanner-broken is ~9 KB
-curl -s -H "Accept: text/css" http://localhost:8080/src/styles.css | wc -c
-
-# is something upstream git-ignoring the source?
-git check-ignore -v src/routes/index.tsx
-```
-
-If `git check-ignore` prints a rule, that's the cause — the safelist covers it, but
-moving the project out of the ignored path restores normal scanning and lets you
-drop the safelist entirely.
+The site is plain CSS. The unused shadcn/ui primitives in `src/components/ui` still use Tailwind, whose
+classes are collected by `npm run safelist` (run automatically by `dev` and `build`).

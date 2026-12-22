@@ -1,56 +1,20 @@
 # Deploying DaarLabs
 
-Two steps: put the code on GitHub, then point Vercel at it. ~10 minutes total.
+The repo is on GitHub and Vercel deploys from it. Steps 2 onward are only for setting it up again.
 
 ---
 
-## 1. Create the GitHub repo
+## 1. The repo
 
-From the `Daar` folder:
-
-```bash
-git init
-git add .
-git commit -m "DaarLabs studio site"
-git branch -M main
-```
-
-Then create the remote. **With the GitHub CLI** (easiest — it creates the repo and pushes):
-
-```bash
-gh repo create daarlabs-web --private --source=. --remote=origin --push
-```
-
-No `gh`? Create it in the browser instead:
-
-1. Go to <https://github.com/new>
-2. Repository name: `daarlabs-web`
-3. Choose **Private** (or Public — your call)
-4. **Do not** tick "Add a README", `.gitignore`, or a licence — the folder already has them, and pre-filled files cause a push conflict
-5. Click **Create repository**, then run:
-
-```bash
-git remote add origin https://github.com/aarana-ctrl/daarlabs-web.git
-git push -u origin main
-```
-
-### Note on the hero video
-
-`public/storm-hero.mp4` is ~9.9 MB. That's fine for git (the limit is 100 MB per file),
-but it does make clones heavier. If you later add more videos, consider Git LFS:
-
-```bash
-git lfs install
-git lfs track "*.mp4"
-git add .gitattributes
-```
+The code lives at <https://github.com/aarana-ctrl/DaarLabs>. Vercel deploys `main` to production, and
+gives every other branch and pull request a preview address of its own.
 
 ---
 
 ## 2. Deploy on Vercel
 
 1. Go to <https://vercel.com/new> and sign in with GitHub
-2. **Import** the `daarlabs-web` repository
+2. **Import** the `DaarLabs` repository
 3. Set the project settings to:
 
    | Setting | Value |
@@ -71,6 +35,7 @@ git add .gitattributes
    |---|---|
    | `RESEND_API_KEY` | your key from <https://resend.com/api-keys> |
    | `CONTACT_FROM` | `DaarLabs <onboarding@resend.dev>` to start |
+   | `VITE_SITE_URL` | the site's own domain, once it has one |
 
 5. Click **Deploy**
 
@@ -88,8 +53,7 @@ from `onboarding@resend.dev`; once `daarlabs.com` DNS is verified in Resend, swi
 Without a key the form shows a clear error rather than silently dropping messages,
 and the key stays server-side — it's never included in the browser bundle.
 
-You'll get a `daarlabs-web.vercel.app` URL. Every push to `main` redeploys automatically,
-and pull requests get their own preview URLs.
+Every push to `main` redeploys automatically, and pull requests get their own preview URLs.
 
 ### Custom domain
 
