@@ -49,7 +49,7 @@ export function createLiquid(
         p = max(p, smoothstep(r + 3., r - 3., length(d - ab * k)));
       }
       // the flood: a front that runs out from a point, uneven, dragging fingers of itself ahead
-      vec2 q = px - uFloodAt; float reach = length(uSize) * 1.25, big = min(1., reach / 2000.);
+      vec2 q = px - uFloodAt; float reach = length(uSize) * 1.25, big = min(1., pow(reach / 2100., 1.6));
       float an = atan(q.y, q.x);
       float n = fbm(vec2(cos(an), sin(an)) * 2.6 + uTime * .05) - .47, n2 = fbm(px * .0065 + vec2(0., uTime * .22)) - .47;
       float front = uFlood * reach - length(q) + (n * 460. + n2 * 190.) * big * smoothstep(0., .12, uFlood) * (1. - smoothstep(.72, 1., uFlood));

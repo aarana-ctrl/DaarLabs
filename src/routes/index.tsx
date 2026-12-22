@@ -1,17 +1,32 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef } from "react";
 import { useStage } from "@/components/site/useStage";
-import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
-import { siteHead } from "@/components/site/head";
+import { ContactClose, GITHUB, LINKEDIN, SiteFooter, SiteNav } from "@/components/site/Chrome";
+import { SITE_URL, siteHead } from "@/components/site/head";
 import { useScripted, useSeen } from "@/components/site/hooks";
 import { liveProjects, word, Word } from "@/components/site/project";
 import { DESCRIPTION, FACTS, LEDE } from "@/components/site/studio";
 import type { HomeHandle, Pose } from "@/components/three/home-scene";
+import { CONTACT_EMAIL } from "@/lib/contact-shared";
 import { projects } from "@/lib/projects-data";
 import homeCss from "@/styles/home.css?url";
 
 export const Route = createFileRoute("/")({
-  head: () => siteHead({ title: "DaarLabs", description: DESCRIPTION, css: [homeCss] }),
+  head: () =>
+    siteHead({
+      title: "DaarLabs",
+      description: DESCRIPTION,
+      path: "/",
+      css: [homeCss],
+      data: {
+        "@type": "Organization",
+        name: "DaarLabs",
+        url: SITE_URL,
+        logo: `${SITE_URL}/apple-touch-icon.png`,
+        email: CONTACT_EMAIL,
+        founder: { "@type": "Person", name: "Aaditya Rana", sameAs: [LINKEDIN, GITHUB] },
+      },
+    }),
   component: Home,
 });
 
@@ -98,8 +113,10 @@ function Home() {
       <SiteNav />
       <main id="main" tabIndex={-1}>
         <div className="hx-stage" ref={stageRef}>
-          <div className="hx-back" aria-hidden>
-            <canvas className="hx-canvas" ref={canvasRef} />
+          <div className="hx-behind" aria-hidden>
+            <div className="hx-back">
+              <canvas className="hx-canvas" ref={canvasRef} />
+            </div>
           </div>
 
           <section className="hx-hero" aria-labelledby="hx-name">

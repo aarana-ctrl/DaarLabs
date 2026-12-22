@@ -16,12 +16,16 @@
 }
 
 /* the scene stays on the screen behind the page while the page goes by */
+/* and leaves with the last section, so the footer is never under it */
+.hx-behind {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
 .hx-back {
   position: sticky;
-  z-index: -1;
   top: 0;
   height: 100svh;
-  margin-bottom: -100svh;
   overflow: clip;
   background: var(--bg);
 }
@@ -359,5 +363,10 @@
   }
   .hx-talk .dl-close {
     padding-top: 42svh;
+  }
+}
+@media (max-width: 360px) {
+  .hx-facts {
+    flex-wrap: wrap;
   }
 }

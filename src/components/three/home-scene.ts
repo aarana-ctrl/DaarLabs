@@ -182,6 +182,21 @@ export async function mountHome(o: {
     crack(e.clientX - c.left, e.clientY - c.top);
   };
   stage.addEventListener("click", onClick);
+  // the liquid keeps off anything being used or filled in, and goes back to the trident meanwhile
+  let busy = false;
+  let grip = 0;
+  const onMove = (e: PointerEvent) => {
+    // the gaps between a form's fields let the pointer through, so its whole box counts
+    const f = stage.querySelector("form")?.getBoundingClientRect();
+    busy =
+      !!(e.target as Element).closest("a, button") ||
+      (!!f &&
+        e.clientX > f.left - 40 &&
+        e.clientX < f.right + 40 &&
+        e.clientY > f.top - 40 &&
+        e.clientY < f.bottom + 40);
+  };
+  stage.addEventListener("pointermove", onMove);
 
   const readWords = (ratio: number) => {
     calmWords.forEach((x, i) => {
@@ -239,11 +254,13 @@ export async function mountHome(o: {
         const c = glass.screen("junction", camera, w, h);
         crack(c.x, c.y);
       }
+      // as wide as the trident, whatever the screen
+      const gape = ((narrow ? 0.62 : 0.8) * unit) / (Math.hypot(w, h) * 1.25);
       let open = 0;
       if (gash >= 0) {
         gash += dt;
         open =
-          (narrow ? 0.12 : 0.2) *
+          gape *
           (gash < 0.5
             ? 1 - Math.pow(1 - gash / 0.5, 3)
             : gash < 1.5
@@ -415,13 +432,14 @@ export async function mountHome(o: {
       if (wet) {
         const drops: Drop[] = [];
         const K = narrow ? 0.62 : 1;
-        const led = p.on > 0.3 && (p.mouse || p.down);
+        const led = !busy && p.on > 0.3 && (p.mouse || p.down);
+        grip = led ? Math.min(1, grip + dt * 2.2) : 0;
         const roam = t * 0.62;
         const hx = led ? p.x : cx + Math.sin(roam) * U * 0.5;
         const hy = led ? p.y : cy - U * 0.12 + Math.sin(roam * 1.7 + 0.6) * U * 0.44;
         if (!last.on) Object.assign(last, { x: hx, y: hy, on: true });
         // it goes from where it is to where it is wanted, never by a jump
-        const kk = led ? 1 : 1 - Math.exp(-dt * 3);
+        const kk = led ? Math.max(grip ** 3, 1 - Math.exp(-dt * 9)) : 1 - Math.exp(-dt * 3);
         const nx = last.x + (hx - last.x) * kk;
         const ny = last.y + (hy - last.y) * kk;
         const vx = (nx - last.x) / dt;
@@ -552,6 +570,7 @@ export async function mountHome(o: {
       gone = true;
       loop.stop();
       stage.removeEventListener("click", onClick);
+      stage.removeEventListener("pointermove", onMove);
       [...calmWords, ...stormWords].forEach((x) => x.dispose());
       rCalm.dispose();
       rStorm.dispose();
