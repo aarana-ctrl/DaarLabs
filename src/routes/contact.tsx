@@ -5,7 +5,7 @@ import { GITHUB, LINKEDIN, SiteFooter, SiteNav } from "@/components/site/Chrome"
 import { siteHead } from "@/components/site/head";
 import { useScripted } from "@/components/site/hooks";
 import type { HomeHandle, Pose } from "@/components/three/home-scene";
-import { CONTACT_EMAIL, validateContact, type ContactResult } from "@/lib/contact-shared";
+import { CONTACT_EMAIL, LIMITS, validateContact, type ContactResult } from "@/lib/contact-shared";
 import { sendMessage } from "@/lib/send-message";
 import calmCss from "@/styles/calm.css?url";
 
@@ -14,6 +14,7 @@ export const Route = createFileRoute("/contact")({
     siteHead({
       title: "Contact — DaarLabs",
       description: "Get in touch with DaarLabs.",
+      path: "/contact",
       css: [calmCss],
     }),
   component: Contact,
@@ -33,11 +34,15 @@ const firstProblem = (v: Record<Field, string>): { field: Field; text: string } 
   return null;
 };
 
+/** The same message as an email, so nothing written is lost when the form can't send it. */
+const mailOf = (v: Record<Field, string>) =>
+  `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Message from ${v.name.trim()}`)}&body=${encodeURIComponent(v.message.trim())}`;
+
 function Contact() {
   const rootRef = useScripted<HTMLDivElement>();
   const stageRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>("idle");
-  const [error, setError] = useState<{ field?: Field; text: string } | null>(null);
+  const [error, setError] = useState<{ field?: Field; text: string; mail?: string } | null>(null);
 
   const { canvasRef, gl, handle } = useStage<HomeHandle>(async (canvas, reduced) => {
     const { mountHome } = await import("@/components/three/home-scene");
@@ -97,11 +102,11 @@ function Contact() {
         handle.current?.charge();
       } else {
         setStatus("error");
-        setError({ text: result.error });
+        setError({ text: result.error, mail: mailOf(values) });
       }
     } catch {
       setStatus("error");
-      setError({ text: "Something went wrong on our end. Please try again." });
+      setError({ text: "That didn’t send. Please try again.", mail: mailOf(values) });
     }
   }
 
@@ -113,6 +118,7 @@ function Contact() {
       id: `co-${name}`,
       name,
       required: true,
+      maxLength: LIMITS[name],
       disabled: busy,
       "aria-invalid": wrong || undefined,
       "aria-describedby": wrong ? `co-${name}-err` : undefined,
@@ -163,7 +169,12 @@ function Contact() {
                 <p role="status">{status === "sent" ? "Got it. I’ll be in touch." : ""}</p>
                 {error && !error.field && (
                   <p className="co-err" role="alert">
-                    {error.text}
+                    {error.text}{" "}
+                    {error.mail && (
+                      <a className="co-mail" href={error.mail}>
+                        Send it from your email
+                      </a>
+                    )}
                   </p>
                 )}
               </div>

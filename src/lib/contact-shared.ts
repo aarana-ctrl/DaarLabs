@@ -18,13 +18,30 @@ export type ContactResult = { ok: true } | { ok: false; error: string };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Longest a field may be. The form sets the same limits. */
+export const LIMITS = { name: 120, email: 200, message: 5000 } as const;
+
+/** Whatever was posted, as the four strings a message is made of. The server trusts nothing else. */
+export function readContact(input: unknown): ContactPayload {
+  const o = (typeof input === "object" && input !== null ? input : {}) as Record<string, unknown>;
+  const text = (k: string) => (typeof o[k] === "string" ? o[k] : "");
+  return {
+    name: text("name").replace(/\s+/g, " ").trim(),
+    email: text("email").trim(),
+    message: text("message").trim(),
+    company: text("company"),
+  };
+}
+
 /** Returns an error message, or null when the payload is good. */
 export function validateContact(input: ContactPayload): string | null {
-  if (input.company) return "Rejected."; // bot tripped the honeypot
+  if (input.company) return "That didn't go through. Please email us instead."; // bot tripped the honeypot
   if (!input.name?.trim()) return "Please add your name.";
+  if (input.name.length > LIMITS.name) return "That name is a little too long.";
   if (!EMAIL_RE.test(input.email?.trim() ?? "")) return "That email address doesn't look right.";
+  if (input.email.length > LIMITS.email) return "That email address is a little too long.";
   if (!input.message?.trim()) return "Please add a message.";
-  if (input.message.length > 5000) return "That message is a little too long.";
+  if (input.message.length > LIMITS.message) return "That message is a little too long.";
   return null;
 }
 

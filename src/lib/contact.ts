@@ -87,7 +87,7 @@ export async function deliverMessage(
     );
     return {
       ok: false,
-      error: "Email isn't configured on the server yet. Please write to us directly.",
+      error: "The form can't send right now. Please email us instead.",
     };
   }
 
@@ -112,22 +112,21 @@ export async function deliverMessage(
           `<p><strong>From:</strong> ${escapeHtml(name)} &lt;${escapeHtml(email)}&gt;</p>` +
           `<hr /><p style="white-space:pre-wrap">${escapeHtml(message)}</p>`,
       }),
+      signal: AbortSignal.timeout(10_000),
     });
 
     if (!res.ok) {
       const detail = await res.text();
       console.error("[contact] Resend rejected the message", res.status, detail);
-      // surface the real reason — a bad key or unverified sender is fixable
-      const hint =
-        res.status === 401 || res.status === 403
-          ? "The email API key was rejected. Check RESEND_API_KEY."
-          : "We couldn't send that just now. Please try again shortly.";
-      return { ok: false, error: hint };
+      // the reason is for the log; the visitor only needs to know it didn't go and what to do
+      if (res.status === 401 || res.status === 403)
+        console.error("[contact] check RESEND_API_KEY and that CONTACT_FROM is a verified sender");
+      return { ok: false, error: "That didn't send. Please try again, or email us instead." };
     }
 
     return { ok: true };
   } catch (err) {
     console.error("[contact] send failed", err);
-    return { ok: false, error: "We couldn't send that just now. Please try again shortly." };
+    return { ok: false, error: "That didn't send. Please try again, or email us instead." };
   }
 }

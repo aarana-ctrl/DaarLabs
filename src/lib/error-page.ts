@@ -6,14 +6,13 @@ export function renderErrorPage(): string {
     <title>This page didn't load</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
-      body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
-      .card { max-width: 28rem; width: 100%; text-align: center; padding: 2rem; }
-      h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
-      p { color: #4b5563; margin: 0 0 1.5rem; }
-      .actions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
-      a, button { padding: 0.5rem 1rem; border-radius: 0.375rem; font: inherit; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
-      .primary { background: #111; color: #fff; }
-      .secondary { background: #fff; color: #111; border-color: #d1d5db; }
+      :root { color-scheme: dark; }
+      body { font: 17px/1.5 system-ui, -apple-system, sans-serif; background: #040506; color: #eef4fb; display: grid; align-content: end; min-height: 100vh; min-height: 100svh; margin: 0; padding: clamp(20px, 3.4vw, 56px); box-sizing: border-box; }
+      h1 { font: 900 clamp(42px, 6.6vw, 108px)/.95 "Arial Black", system-ui, sans-serif; letter-spacing: -.045em; max-width: 9ch; margin: 0 0 16px; }
+      p { max-width: 34ch; color: #b9c3cd; margin: 0 0 28px; }
+      .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+      a, button { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 999px; font: 600 15px system-ui, sans-serif; cursor: pointer; text-decoration: none; border: 1px solid rgb(224 238 252 / .28); background: none; color: inherit; }
+      .primary { background: #eef4fb; color: #06080a; }
     </style>
   </head>
   <body>
