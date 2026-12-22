@@ -13,6 +13,12 @@ export type Project = {
   screenshots: Shot[];
   /** Grouped feature write-up, rendered as sections on the detail page. */
   features?: FeatureGroup[];
+  /** One sentence in plain words: what it is and the problem it answers. Used in lists and on the home ring. */
+  line: string;
+  /** The desktop picture that best shows it working: the home ring's screen and the index preview. */
+  cover?: string;
+  /** For a phone-only product, the screens shown side by side in place of a cover. */
+  coverPhones?: string[];
   /** Card thumbnail. A light-toned image reads best against the dark cards. */
   thumbnail?: string;
   /** Shown under the gallery when captures have redactions. */
@@ -176,6 +182,8 @@ export const projects: Project[] = [
     thumbnail: "/projects/liquid/plan-timeline-tea.jpg",
     mobileStatus:
       "Liquid is built for the desktop web — planning a degree needs the room — so there's no mobile app for this one.",
+    line: "Planning a UW degree took four windows and twelve tabs. Liquid folds them into one planner.",
+    cover: "/projects/liquid/plan-timeline-goa.jpg",
     stack: ["React 18", "Vite", "Node.js", "Express", "Firestore", "Chrome MV3", "JWT"],
     url: "https://github.com/aarana-ctrl/Liquid",
     liveUrl: "https://liquid-rouge.vercel.app",
@@ -327,6 +335,8 @@ export const projects: Project[] = [
     thumbnail: "/projects/tabs/table-light.png",
     imageNote:
       "Player names, table names, and reference codes have been redacted in these captures for privacy.",
+    line: "A running ledger for a friend group's poker nights, live on iPhone and the web. The night only closes once it nets to zero.",
+    cover: "/projects/tabs/table-dark.png",
     stack: ["SwiftUI", "React 18", "TypeScript", "Vite", "Tailwind CSS", "Firebase", "Recharts"],
     url: "https://github.com/aarana-ctrl/Tabs",
     liveUrl: "https://tabs-web.vercel.app",
@@ -435,6 +445,8 @@ export const projects: Project[] = [
     thumbnail: "/projects/taskflow/today-light.png",
     mobileStatus:
       "Screenshots of the mobile app aren't available yet — it's still under development.",
+    line: "Canvas, Gradescope and course sites in one list, plus tasks typed the way you'd say them.",
+    cover: "/projects/taskflow/today-light.png",
     stack: ["React", "Firebase Auth", "Firestore", "Vercel Functions", "iCal"],
     url: "https://github.com/aarana-ctrl/TaskFlow",
     liveUrl: "https://taskflow-deploy-lilac.vercel.app",
@@ -491,6 +503,12 @@ export const projects: Project[] = [
       },
     ],
     thumbnail: "/projects/ridepool/home-feed.png",
+    line: "Carpooling for a school's students and staff, organised around the events they already share.",
+    coverPhones: [
+      "/projects/ridepool/home-feed.png",
+      "/projects/ridepool/event-rides.png",
+      "/projects/ridepool/my-rides.png",
+    ],
     stack: ["SwiftUI", "iOS 17+", "Firebase Auth", "Cloud Firestore"],
     url: "https://github.com/aarana-ctrl/RidePool",
     year: "2026",
@@ -582,6 +600,8 @@ export const projects: Project[] = [
       },
     ],
     thumbnail: "/projects/daarforce/scan-hero.jpg",
+    line: "Security scanning for sites shipped fast: it looks for the holes before attackers do.",
+    cover: "/projects/daarforce/scan-hero.jpg",
     stack: [
       "Next.js",
       "React",
@@ -671,6 +691,7 @@ export const projects: Project[] = [
       },
     ],
     screenshots: [],
+    line: "Clear, cited answers to immigration, tax and everyday legal questions.",
     stack: [
       "HTML/CSS/JS",
       "Vercel",
