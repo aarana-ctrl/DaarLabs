@@ -14,6 +14,9 @@ export const platformOf = (p: Project) => {
 /** "Live on the web", "In development". */
 export const stateOf = (p: Project) => (p.liveUrl ? `Live on ${platformOf(p)}` : p.note);
 
+/** A product's name is one object across pages: it moves from the list into its case study. */
+export const vtName = (p: Project) => `name-${p.slug}`;
+
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 export const word = (n: number) => WORDS[n] ?? String(n);
 export const Word = (n: number) => word(n).charAt(0).toUpperCase() + word(n).slice(1);

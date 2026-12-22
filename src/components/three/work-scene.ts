@@ -15,9 +15,8 @@ import {
 } from "./trident-live";
 
 /*
- * The work. The trident is a live conductor. Its lightning goes to the pointer, or to the product
- * the page is on, and where it lands is the only light in the room: that light shows the product.
- * Press and hold to charge it; let go and it strikes all six at once.
+ * The work. The trident is a live conductor. Left alone, its lightning calls the products out one
+ * after another. Point at one and it lands there and stays: that light shows you the product.
  */
 
 const INK: CardInk = {
@@ -66,18 +65,20 @@ void main() {
   gl_FragColor = vec4(lit, 1.);
 }`;
 
-export type WorkHandle = { aim: (i: number | null) => void; destroy: () => void };
+export type WorkHandle = {
+  /** Strike a product's name; with its picture, or only the name. */
+  aim: (i: number | null, picture?: boolean) => void;
+  destroy: () => void;
+};
 
 export async function mountWork(o: {
   canvas: HTMLCanvasElement;
-  stage: HTMLElement;
   names: () => HTMLElement[];
-  ring: SVGElement | null;
   cards: WorkCard[];
   font: string;
   reduced: boolean;
 }): Promise<WorkHandle> {
-  const { canvas, stage, reduced } = o;
+  const { canvas, reduced } = o;
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
@@ -141,8 +142,7 @@ export async function mountWork(o: {
   let show = 0;
   let flash = 0;
   let shake = 0;
-  let hold = 0;
-  let burst = -1;
+  let pictured = true;
   let reach = 0;
   const spot = new THREE.Vector3();
 
@@ -163,34 +163,17 @@ export async function mountWork(o: {
       far: narrow ? b.left - c.left : left ? b.left - c.left : b.right - c.left,
     };
   };
-  const aim = (i: number | null) => {
-    if (i === target) return;
+  const aim = (i: number | null, picture = true) => {
+    const same = i === target;
+    pictured = picture;
+    if (same) return;
     target = i;
     reach = 0;
-    if (i !== null) flash = Math.max(flash, 0.4);
-  };
-
-  const onDown = (e: PointerEvent) => {
-    if (
-      (e.target as Element).closest("a, button") ||
-      (e.pointerType !== "mouse" && e.clientY > window.innerHeight * 0.6)
-    )
-      return;
-    hold = 0.001;
-  };
-  const onUp = () => {
-    if (hold > 0.55) {
-      burst = 0;
-      flash = reduced ? 0.4 : 1.5;
-      shake = reduced ? 0 : 1;
-      stage.dataset.burst = "";
-      window.setTimeout(() => delete stage.dataset.burst, 1100);
+    if (i !== null) {
+      flash = Math.max(flash, 0.4);
+      if (!reduced) shake = Math.max(shake, 0.18);
     }
-    hold = 0;
   };
-  stage.addEventListener("pointerdown", onDown);
-  window.addEventListener("pointerup", onUp);
-  window.addEventListener("pointercancel", onUp);
 
   const loop = live(renderer, canvas, {
     resize(w, h, ratio) {
@@ -209,8 +192,6 @@ export async function mountWork(o: {
     frame({ dt, t, w, h, p }) {
       const tt = reduced ? 2.2 : t;
       const wake = reduced ? 1 : smooth((t - 0.25) / 1.6);
-      if (hold > 0) hold = Math.min(1, hold + dt / 0.95);
-      if (burst >= 0) burst = burst + dt > 1 ? -1 : burst + dt;
       reach = Math.min(1, reach + dt / 0.11);
       flash = damp(flash, 0, 4.2, dt);
       shake = damp(shake, 0, 6, dt);
@@ -219,9 +200,9 @@ export async function mountWork(o: {
       const box = target === null ? null : boxOf(target);
       const lookX = box ? box.x : p.on > 0.2 ? p.x : cx + Math.sin(t * 0.5) * w * 0.16;
       const lookY = box ? box.y : p.on > 0.2 ? p.y : h * 0.4;
-      const side = target === null || narrow ? 0 : target < 3 ? -1 : 1;
+      const side = target === null || !pictured || narrow ? 0 : target < 3 ? -1 : 1;
       cx = damp(cx, home + side * w * 0.095, 5, dt);
-      const lift = narrow && target !== null;
+      const lift = narrow && target !== null && pictured;
       cy = damp(cy, lift ? low - 40 : low, 6, dt);
       if (narrow) {
         const cut = tri.uniforms.uCut.value;
@@ -231,9 +212,8 @@ export async function mountWork(o: {
       const g = tri.group;
       g.rotation.y = damp(g.rotation.y, clamp01((lookX - cx) / w + 0.5) * 0.9 - 0.45, 4.5, dt);
       g.rotation.x = damp(g.rotation.x, (clamp01(lookY / h) - 0.45) * 0.22, 4.5, dt);
-      const j = hold > 0 && !reduced ? hold * hold * 1.6 : 0;
-      const sx = (Math.random() - 0.5) * (shake * 16 + j);
-      const sy = (Math.random() - 0.5) * (shake * 16 + j);
+      const sx = (Math.random() - 0.5) * shake * 16;
+      const sy = (Math.random() - 0.5) * shake * 16;
       g.scale.setScalar(unit);
       g.position.set(cx - w / 2 + sx, h / 2 - cy + sy + (reduced ? 0 : Math.sin(t * 0.9) * 4), 0);
       g.updateMatrixWorld();
@@ -286,10 +266,10 @@ export async function mountWork(o: {
       } else if (p.on > 0.05 && wake > 0.6) {
         const from = near(p.x, p.y);
         const d = Math.hypot(from.x - p.x, from.y - p.y);
-        const pw = p.on * (0.75 + hold * 0.5);
+        const pw = p.on * 0.75;
         const thin = 1 - 0.45 * clamp01(d / (w * 0.6));
         bolts.strike(from.x, from.y, p.x, p.y, tt, {
-          width: 2.5 * thin + hold * 3,
+          width: 2.5 * thin,
           jag: 0.09,
           forks: 4,
           seed: 1,
@@ -302,15 +282,6 @@ export async function mountWork(o: {
           seed: 17,
           power: pw * 0.5,
         });
-        if (hold > 0.1)
-          for (const [i, a] of tips.entries())
-            bolts.strike(a.x, a.y, p.x, p.y, tt, {
-              width: 1 + hold * 2.4,
-              jag: 0.16,
-              forks: 3,
-              seed: 60 + i,
-              power: hold,
-            });
         lx = p.x;
         ly = p.y;
         power = p.on;
@@ -319,7 +290,7 @@ export async function mountWork(o: {
       const beat = Math.floor(t / 1.3);
       const phase = (t / 1.3) % 1;
       const pick = Math.abs(Math.sin(beat * 91.7)) % 1;
-      if (!reduced && wake > 0.9 && (phase < 0.2 + hold || pick > 0.72)) {
+      if (!reduced && wake > 0.9 && (phase < 0.2 || pick > 0.72)) {
         const [a, b] = pick > 0.5 ? [tips[1]!, tips[0]!] : [tips[0]!, tips[2]!];
         bolts.strike(a.x, a.y, b.x, b.y, t, {
           width: 1.3,
@@ -329,25 +300,8 @@ export async function mountWork(o: {
           power: 0.7 * (1 - phase * 0.6),
         });
       }
-      if (burst >= 0) {
-        const f = 1 - burst;
-        o.cards.forEach((_, i) => {
-          const b = boxOf(i);
-          if (!b) return;
-          const from = near(b.x, b.y);
-          bolts.strike(from.x, from.y, b.x, b.y, tt, {
-            width: 5 * f + 1,
-            jag: 0.1,
-            forks: 7,
-            seed: 80 + i,
-            power: f,
-          });
-        });
-      }
-      if (hold > 0 || burst >= 0) power = Math.max(power, 1);
-
       // the room, and the product struck into the clear side of it
-      const want = target !== null && pics[target] ? target : null;
+      const want = target !== null && pictured && pics[target] ? target : null;
       if (want !== null && want !== shown) {
         ru.tB.value = ru.tA.value;
         ru.uBoxB.value.copy(ru.uBox.value);
@@ -367,9 +321,9 @@ export async function mountWork(o: {
         );
       }
       mix = Math.min(1, mix + dt / (reduced ? 0.01 : 0.62));
-      if (target === null) show = damp(show, 0, 7, dt);
-      if (show < 0.02 && target === null) shown = null;
-      if (shown !== null && target !== null && mix < 1 && !reduced) {
+      if (want === null) show = damp(show, 0, 7, dt);
+      if (show < 0.02 && want === null) shown = null;
+      if (shown !== null && want !== null && mix < 1 && !reduced) {
         const b = ru.uBox.value;
         const right = b.x + b.z / 2 > cx;
         const x = right ? b.x : b.x + b.z;
@@ -400,7 +354,7 @@ export async function mountWork(o: {
       ru.uShow.value = show;
       ru.uTime.value = tt;
       ru.uFlash.value = flash;
-      ru.uGlow.value = wake * (0.9 + 0.2 * Math.sin(tt * 1.7)) + hold * 2.4;
+      ru.uGlow.value = wake * (0.9 + 0.2 * Math.sin(tt * 1.7));
       ru.uHit.value.set(lx, ly);
       ru.uAxis.value.set(cx, cy);
 
@@ -408,21 +362,15 @@ export async function mountWork(o: {
       u.uUnit.value = unit;
       u.uCam.value.copy(camera.position);
       u.uRun.value = reduced ? 2 : 0.02 + smooth((t - 0.35) / 1.5) * 1.3;
-      u.uCharge.value = (0.8 + 0.35 * power + hold * 1.6) * wake + flash * 0.6;
+      u.uCharge.value = (0.8 + 0.35 * power) * wake + flash * 0.6;
       u.uFlash.value = flash * 0.9;
       const px = spot.set(lx - w / 2, h / 2 - ly, unit * 0.34);
       // the light on the metal comes from the arc's side, near enough to rake it
       px.x = cx - w / 2 + THREE.MathUtils.clamp(px.x - cx + w / 2, -unit * 0.75, unit * 0.75);
       px.y = h / 2 - cy + THREE.MathUtils.clamp(px.y - h / 2 + cy, -unit * 1.1, unit * 0.9);
       u.uPos.value.lerp(px, 1 - Math.exp(-dt * 12));
-      const b = power * (2.4 + (reduced ? 0 : Math.sin(t * 41) * 0.35)) + hold * 4;
+      const b = power * (2.4 + (reduced ? 0 : Math.sin(t * 41) * 0.35));
       u.uPosCol.value.set(b * 0.55, b * 0.88, b * 1.05);
-
-      if (o.ring) {
-        o.ring.style.opacity = String(Math.min(1, hold * 4));
-        o.ring.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
-        (o.ring.firstElementChild as SVGElement).style.strokeDashoffset = String(1 - hold / 0.55);
-      }
 
       renderer.setRenderTarget(null);
       renderer.clear();
@@ -436,9 +384,6 @@ export async function mountWork(o: {
     aim,
     destroy() {
       loop.stop();
-      stage.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
       pics.forEach((x) => x?.dispose());
       blank.dispose();
       room.dispose();

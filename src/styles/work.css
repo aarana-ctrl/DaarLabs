@@ -1,6 +1,5 @@
-/* page: work · custom · genre atmospheric · signature: lightning leaves the trident for whatever you point at, and its light is what shows you the work */
-/* critique: one screen, one idea: six names round a live conductor; nothing else is lit until the current reaches it; black, white and one cold light */
-/* answered: the light holds steady under reduced motion and never strobes; every name is a link with its state beside it before any script runs */
+/* page: work · signature: lightning leaves the trident for a name, and its light is what shows you the work */
+/* one screen with all six names on it, then all six in full: picture, what it is, what it's built in, ways in */
 
 .wk .dl-nav[data-solid] {
   background-color: transparent;
@@ -42,6 +41,15 @@
   display: block;
 }
 
+/* the scene runs out into the page under it, with no seam */
+.wk-stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 14svh;
+  background: linear-gradient(transparent, var(--bg));
+  pointer-events: none;
+}
 /* the six names, three a side */
 .dl .wk-names {
   position: absolute;
@@ -113,8 +121,7 @@
     pointer-events: none;
   }
 }
-.wk-name[data-on] .wk-word i,
-.wk-stage[data-burst] .wk-name .wk-word i {
+.wk-name[data-on] .wk-word i {
   color: var(--fg);
   font-variation-settings: "SHRP" 100;
   text-shadow:
@@ -128,6 +135,7 @@
 /* what is said at the foot: the studio, or the product the light is on */
 .wk-foot {
   position: absolute;
+  z-index: 1;
   inset: auto var(--gutter) max(4svh, 28px);
   display: flex;
   align-items: end;
@@ -161,38 +169,10 @@
   transform: translateY(8px);
   pointer-events: none;
 }
-.wk-mail {
-  display: grid;
-  justify-items: end;
-  gap: 2px;
-  font-size: 15px;
-  color: var(--fg-2);
-}
-.wk-mail .dl-link {
-  color: var(--fg);
-}
-
-/* the ring that fills while you hold */
-.wk-ring {
-  position: absolute;
-  left: -36px;
-  top: -36px;
-  width: 72px;
-  height: 72px;
-  pointer-events: none;
-  opacity: 0;
-}
-.wk-ring circle {
-  fill: none;
-  stroke: var(--bolt);
-  stroke-width: 1.5;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
 
 @media (max-width: 860px) {
   .dl .wk-names {
-    inset: auto var(--gutter) 128px;
+    inset: auto var(--gutter) 184px;
     height: auto;
     grid-template-columns: 1fr;
     grid-template-rows: none;
@@ -219,13 +199,10 @@
     font-size: 16px;
   }
   .wk-foot {
-    bottom: 20px;
+    bottom: 24px;
+    flex-direction: column;
     align-items: start;
-    min-height: 96px;
-  }
-  /* the nav's Contact does this job on a phone */
-  .wk-mail {
-    display: none;
+    gap: 14px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -240,92 +217,184 @@
   }
 }
 
-/* one screen that stays: the first stop is all six names, then each of them in turn */
-@media (scripting: enabled) {
-  .wk-track:not([data-gl="off"]) {
-    height: calc(100svh + var(--n) * 62svh);
-  }
-  .wk-track:not([data-gl="off"]) .wk-stage {
-    position: sticky;
-    top: 0;
-  }
+/* =========================================================================
+   All of them, in full
+   ========================================================================= */
+.wl {
+  padding-top: clamp(72px, 12svh, 128px);
 }
-.wk-side {
-  display: grid;
-  justify-items: end;
+.wl-head {
+  display: flex;
+  flex-wrap: wrap;
   align-items: end;
+  justify-content: space-between;
+  gap: 24px 48px;
 }
-.wk-side > * {
-  grid-area: 1 / 1;
-  transition: opacity 260ms var(--ease-out);
+.wl-title {
+  font-family: var(--display);
+  font-size: clamp(44px, 6.4vw, 100px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  margin-left: -0.03em;
 }
-.wk-side > :not([data-on]) {
-  opacity: 0;
-  pointer-events: none;
+.wl-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.wk-rest {
+.wl-filter button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-2);
+  font-size: 15px;
+  transition:
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+.wl-filter button:active {
+  transform: scale(0.97);
+}
+.wl-filter button[aria-pressed="true"] {
+  background: var(--loud);
+  border-color: var(--loud);
+  color: var(--loud-ink);
+}
+.wl-items {
+  margin-top: clamp(36px, 6svh, 64px);
+}
+.wl-item {
   display: grid;
-  justify-items: end;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 28px clamp(32px, 4.4vw, 80px);
+  align-items: center;
+  padding-block: clamp(32px, 5svh, 56px);
+  border-top: 1px solid var(--rule);
+}
+.wl-pic {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: clip;
+  border-radius: 10px;
+  background: var(--bg-raised);
+}
+/* a hairline over the picture, so a dark screen still has an edge on a dark page */
+.wl-pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--rule);
+  border-radius: inherit;
+}
+.wl-pic > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 700ms var(--ease-out);
+}
+.wl-phones {
+  display: flex;
+  align-items: start;
+  justify-content: center;
+  gap: 5%;
+  height: 100%;
+  padding: 6% 9% 0;
+  background: linear-gradient(180deg, #16252f, #0a0f14);
+}
+.wl-phones img {
+  width: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 200px;
+  height: auto;
+  border-radius: clamp(12px, 1.5vw, 22px);
+  box-shadow: 0 18px 40px var(--shade);
+  transition: transform 700ms var(--ease-out);
+}
+.wl-phones img:nth-child(2) {
+  margin-top: 5%;
+}
+.wl-none {
+  position: relative;
+  display: flex;
+  align-items: end;
+  height: 100%;
+  padding: 5%;
+  color: var(--fg-2);
+  background: linear-gradient(200deg, #14222c, var(--bg-raised) 60%);
+}
+.wl-none img {
+  position: absolute;
+  top: 9%;
+  right: 10%;
+  height: 250%;
+  width: auto;
+  max-width: none;
+}
+.wl-text {
+  display: grid;
+  justify-items: start;
+}
+.wl-state {
   font-size: 15px;
   color: var(--fg-2);
 }
-.wk-acts {
+.wl-state[data-live] {
+  color: var(--live);
+}
+.wl-name {
+  margin-top: 10px;
+  font-family: var(--display);
+  font-size: clamp(34px, 3.9vw, 62px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.wl-name span {
+  display: inline-block;
+}
+.wl-line {
+  max-width: 40ch;
+  margin-top: 16px;
+  font-size: clamp(18px, 1.4vw, 21px);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.wl-stack {
+  max-width: 44ch;
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
+.wl-act {
   display: flex;
-  gap: 10px;
-}
-/* where you are among them */
-.wk-ticks {
-  position: absolute;
-  z-index: 2;
-  right: calc(var(--gutter) * 0.38);
-  top: 50%;
-  display: grid;
+  flex-wrap: wrap;
   gap: 8px;
-  translate: 0 -50%;
+  margin-top: 26px;
 }
-.wk-ticks i {
-  width: 2px;
-  height: 22px;
-  background: var(--fg);
-  opacity: 0.22;
-  transform: scaleY(0.6);
-  transition:
-    opacity 240ms var(--ease-out),
-    transform 420ms var(--ease-out);
-}
-.wk-ticks i[data-on] {
-  opacity: 1;
-  transform: none;
-}
-@media (max-width: 860px) {
-  .wk-side {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    justify-items: start;
+@media (hover: hover) and (pointer: fine) {
+  .wl-filter button:not([aria-pressed="true"]):hover {
+    background: var(--wash);
   }
-  .wk-rest {
-    justify-items: start;
+  .wl-pic:hover > img {
+    transform: scale(1.025);
   }
-  .wk-rest > span {
-    display: none;
-  }
-  .wk-foot {
-    min-height: 148px;
-  }
-  .dl .wk-names {
-    bottom: 180px;
-  }
-  .wk-ticks {
-    display: none;
+  .wl-pic:hover .wl-phones img {
+    transform: translateY(-8px);
   }
 }
 @media (max-width: 860px) {
-  .wk-acts .dl-btn {
-    padding-inline: 16px;
+  .wl-item {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .wk-mouse {
-    display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-pic img {
+    transition: none;
   }
 }

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Trident } from "@/components/Trident";
 import { projects, type Project } from "@/lib/projects-data";
 import { reducedMotion } from "./hooks";
-import { stateOf } from "./project";
+import { stateOf, vtName } from "./project";
 
 /** Products as wide rows, with the picture of the one under the pointer. Styles: rows.css. */
 export function ProjectRows({ list = projects }: { list?: Project[] }) {
@@ -72,7 +72,9 @@ export function ProjectRows({ list = projects }: { list?: Project[] }) {
               }}
               onPointerLeave={() => setOn(null)}
             >
-              <span className="ar-row-name">{p.name}</span>
+              <span className="ar-row-name" style={{ viewTransitionName: vtName(p) }}>
+                {p.name}
+              </span>
               <span className="ar-row-line">{p.line}</span>
               <span className="ar-row-state" data-live={p.liveUrl ? "" : undefined}>
                 {stateOf(p)}

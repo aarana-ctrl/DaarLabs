@@ -148,26 +148,6 @@
 .ar-pic-type p:last-of-type {
   color: var(--fg-2);
 }
-
-@media (max-width: 1000px) {
-  .wi-index-in {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .wi-peek {
-    display: none;
-  }
-  .wi-row[data-on] .wi-row-name {
-    color: inherit;
-  }
-  .wi-row[data-on] .wi-row-go {
-    color: var(--fg-3);
-  }
-}
-@media (max-width: 760px) {
-  .wi-row-name {
-    font-size: 24px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .ar-pic {
     transform: none;
