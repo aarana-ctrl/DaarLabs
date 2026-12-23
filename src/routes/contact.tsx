@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent } from "react";
 import { Poster } from "@/components/site/Poster";
-import { early, useStage } from "@/components/site/useStage";
+import { early, landed, useStage } from "@/components/site/useStage";
 import { GITHUB, LINKEDIN, SiteFooter, SiteNav } from "@/components/site/Chrome";
 import { siteHead } from "@/components/site/head";
 import { useScripted } from "@/components/site/hooks";
@@ -55,6 +55,7 @@ function Contact() {
       reduced,
       stage,
       words: [],
+      settled: landed(),
       at: () => 0,
       // the stage grows with the form, so heights are measured in screens and turned into its shares
       poses: (narrow): Pose[] => {

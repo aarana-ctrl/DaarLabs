@@ -78,6 +78,8 @@ export async function mountWork(o: {
   names: () => HTMLElement[];
   cards: WorkCard[];
   font: string;
+  /** Done once the page has finished arriving. */
+  settled?: Promise<unknown>;
   reduced: boolean;
 }): Promise<WorkHandle> {
   const { canvas, reduced } = o;
@@ -123,7 +125,11 @@ export async function mountWork(o: {
     uAxis: { value: new THREE.Vector2(0.5, 0.6) },
   };
   const room = pass(ROOM, ru);
-  await Promise.all([renderer.compileAsync(scene, camera), screen.ready(renderer, room)]);
+  await Promise.all([
+    renderer.compileAsync(scene, camera),
+    screen.ready(renderer, room),
+    o.settled,
+  ]);
   const u = tri.uniforms;
   u.uKey.value.set(0.9, 1, 1.05);
   u.uRimL.value.set(0.5, 0.8, 1);

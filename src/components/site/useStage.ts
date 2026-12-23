@@ -11,6 +11,14 @@ export function early<T>(load: () => Promise<T>) {
   return () => first ?? load();
 }
 
+/** Done once the page's arrival has landed (Poster.tsx), so a scene can take over from where it rests. */
+export const landed = () =>
+  Promise.all(
+    [...document.querySelectorAll(".dl-poster > *, .hx-name .hx-word")]
+      .flatMap((x) => x.getAnimations())
+      .map((a) => a.finished.catch(() => undefined)),
+  );
+
 /**
  * Mounts a live scene on a canvas once its code and pictures are in. "wait" until then, "on" while
  * it runs, "off" when the device can't run it: the page underneath is complete either way.

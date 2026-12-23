@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Poster } from "@/components/site/Poster";
-import { early, useStage } from "@/components/site/useStage";
+import { early, landed, useStage } from "@/components/site/useStage";
 import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
 import { SITE_FONT, siteHead } from "@/components/site/head";
 import { reducedMotion, useScripted } from "@/components/site/hooks";
@@ -43,6 +43,7 @@ function Work() {
     return mountWork({
       canvas,
       reduced,
+      settled: landed(),
       names: () => [...(listRef.current?.querySelectorAll<HTMLElement>(".wk-name") ?? [])],
       cards: projects.map(cardOf),
       font: SITE_FONT,

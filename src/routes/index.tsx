@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef } from "react";
 import { Pic } from "@/components/site/Pic";
 import { Poster } from "@/components/site/Poster";
-import { early, useStage } from "@/components/site/useStage";
+import { early, landed, useStage } from "@/components/site/useStage";
 import { ContactClose, GITHUB, LINKEDIN, SiteFooter, SiteNav } from "@/components/site/Chrome";
 import { SITE_URL, siteHead } from "@/components/site/head";
 import { useScripted, useSeen } from "@/components/site/hooks";
@@ -118,9 +118,7 @@ function Home() {
       reduced,
       stage,
       words,
-      settled: Promise.all(
-        words.flatMap((x) => x.getAnimations()).map((a) => a.finished.catch(() => undefined)),
-      ),
+      settled: landed(),
       poses,
       at,
       rest,
@@ -143,14 +141,14 @@ function Home() {
             <Poster gl={gl} />
             <h1 id="hx-name" className="hx-name">
               <span className="dl-sr">DaarLabs</span>
-              <span className="hx-word" data-w="daar" aria-hidden>
+              <span className="hx-word" data-w="daar" data-arrive aria-hidden>
                 Daar
               </span>
-              <span className="hx-word" data-w="labs" aria-hidden>
+              <span className="hx-word" data-w="labs" data-arrive aria-hidden>
                 Labs
               </span>
             </h1>
-            <div className="hx-intro">
+            <div className="hx-intro" data-arrive>
               <p className="hx-lede">{LEDE}</p>
               <div className="hx-act">
                 <Link to="/projects" viewTransition className="dl-btn dl-btn-primary" data-strike>

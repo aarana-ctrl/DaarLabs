@@ -216,13 +216,13 @@
 /* what arrives, arrives once */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .hx-name .hx-word {
-    animation: hx-up 700ms var(--ease-out) both;
+    animation: hx-up 1100ms var(--ease-out) both;
   }
   .hx-name .hx-word[data-w="labs"] {
     animation-delay: 60ms;
   }
   .hx-intro {
-    animation: hx-rise 700ms var(--ease-out) 240ms both;
+    animation: hx-rise 900ms var(--ease-out) 160ms both;
   }
   .hx[data-js] .hx-who {
     & .hx-photo {
@@ -242,7 +242,7 @@
 /* the name comes up from behind its own foot */
 @keyframes hx-up {
   from {
-    clip-path: inset(-20% -5% 100% -5%);
+    clip-path: inset(-20% -5% 121% -5%);
     transform: translateY(78%);
   }
   to {

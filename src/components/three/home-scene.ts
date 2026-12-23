@@ -120,7 +120,7 @@ export async function mountHome(o: {
   let burst = -1;
   /** A strike out of the sky onto the middle prong: once as it lands, then every so often. */
   let bolt = -1;
-  let boltDue = 0.45;
+  let boltDue = 0.05;
   /** How far a fresh charge has run out along the lightning since the last strike. */
   let run = 2;
   let flash = 0;

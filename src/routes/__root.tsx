@@ -63,7 +63,8 @@ export const Route = createRootRoute({
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // Poster.tsx marks it while the first page arrives
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
