@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Trident } from "@/components/Trident";
 import { projects, type Project } from "@/lib/projects-data";
+import { Pic } from "./Pic";
 import { reducedMotion } from "./hooks";
 import { stateOf, vtName } from "./project";
 
@@ -98,7 +99,7 @@ function Peek({ p, on }: { p: Project; on: boolean }) {
   if (p.cover) {
     return (
       <div className="ar-pic" data-on={flag}>
-        <img className="ar-pic-shot" src={p.cover} alt="" loading="lazy" decoding="async" />
+        <Pic className="ar-pic-shot" src={p.cover} alt="" sizes="440px" />
       </div>
     );
   }
@@ -106,7 +107,7 @@ function Peek({ p, on }: { p: Project; on: boolean }) {
     return (
       <div className="ar-pic ar-pic-phones" data-on={flag}>
         {p.coverPhones.map((src) => (
-          <img key={src} src={src} alt="" loading="lazy" decoding="async" />
+          <Pic key={src} src={src} alt="" sizes="160px" />
         ))}
       </div>
     );

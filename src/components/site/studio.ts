@@ -1,5 +1,6 @@
 import type { WorkCard } from "@/components/three/cards";
 import { projects, type Project } from "@/lib/projects-data";
+import { pictureAt } from "./Pic";
 import { liveProjects, platformOf, word, Word } from "./project";
 
 /* Everything said about the studio is counted from the data, so the words can't drift from it. */
@@ -21,7 +22,7 @@ export const FACTS = [
 
 /** What a scene draws on a product's surface. */
 export const cardOf = (p: Project): WorkCard => {
-  if (p.cover) return { kind: "shot", image: p.cover };
-  if (p.coverPhones) return { kind: "phones", images: p.coverPhones };
+  if (p.cover) return { kind: "shot", image: pictureAt(p.cover, 1600) };
+  if (p.coverPhones) return { kind: "phones", images: p.coverPhones.map((x) => pictureAt(x, 600)) };
   return { kind: "type", title: p.name, line: p.line };
 };

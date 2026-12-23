@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { useStage } from "@/components/site/useStage";
+import { Poster } from "@/components/site/Poster";
+import { early, useStage } from "@/components/site/useStage";
 import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
 import { SITE_FONT, siteHead } from "@/components/site/head";
 import { reducedMotion, useScripted } from "@/components/site/hooks";
@@ -24,6 +25,8 @@ export const Route = createFileRoute("/projects/")({
   component: Work,
 });
 
+const scene = early(() => import("@/components/three/work-scene"));
+
 function Work() {
   const rootRef = useScripted<HTMLDivElement>();
   const listRef = useRef<HTMLUListElement>(null);
@@ -34,7 +37,7 @@ function Work() {
   const on = hover ?? called;
   const { canvasRef, gl, handle } = useStage<WorkHandle>(async (canvas, reduced) => {
     const [{ mountWork }] = await Promise.all([
-      import("@/components/three/work-scene"),
+      scene(),
       document.fonts?.load("800 150px Geologica").catch(() => undefined),
     ]);
     return mountWork({
@@ -84,8 +87,8 @@ function Work() {
           data-aim={hover === null ? undefined : hover < 3 ? "left" : "right"}
           aria-labelledby="wk-h"
         >
-          <img className="wk-still" src="/trident/still.webp" alt="" />
           <canvas className="wk-canvas" ref={canvasRef} aria-hidden />
+          <Poster gl={gl} ring={false} />
           <ul className="wk-names" ref={listRef}>
             {projects.map((p, i) => {
               const letters = [...p.name];

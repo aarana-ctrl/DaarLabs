@@ -3,6 +3,7 @@ import { createBolts } from "./bolts";
 import { createPass, live, pass } from "./live";
 import { createSky } from "./sky";
 import {
+  ART,
   clamp01,
   createTrident,
   cutFor,
@@ -10,10 +11,10 @@ import {
   fitPixelCamera,
   loadTrident,
   pixelCamera,
-  smooth,
   type Place,
 } from "./trident-live";
 import { createWords } from "./words";
+import { createZap } from "./zap";
 
 /*
  * The storm: rain, half a ring of light, and the trident awake in it. All of it is there from the
@@ -83,8 +84,8 @@ export async function mountHome(o: {
   });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.autoClear = false;
-  const [maps] = await Promise.all([loadTrident(renderer), o.settled]);
-  const metal = createTrident(maps, { depth: 0.085 });
+  const maps = await loadTrident(renderer);
+  const metal = createTrident(maps, { depth: 0.075 });
   const camera = pixelCamera(1, 1);
   const flat = new THREE.OrthographicCamera(0, 1, 0, -1, -10, 10);
   const solid = new THREE.Scene().add(metal.group);
@@ -103,10 +104,14 @@ export async function mountHome(o: {
     { tDrawn: { value: drawn.texture } },
   );
 
+  await Promise.all([
+    renderer.compileAsync(solid, camera),
+    screen.ready(renderer, sky.material),
+    o.settled,
+  ]);
+
   const m = metal.uniforms;
-  m.uAmb.value.set(0.05, 0.065, 0.08);
   m.uKeyDir.value.set(-0.2, 0.9, 0.45);
-  m.uRough.value = 0.44;
 
   let unit = 1;
   let narrow = false;
@@ -115,7 +120,9 @@ export async function mountHome(o: {
   let burst = -1;
   /** A strike out of the sky onto the middle prong: once as it lands, then every so often. */
   let bolt = -1;
-  let boltDue = 1.05;
+  let boltDue = 0.45;
+  /** How far a fresh charge has run out along the lightning since the last strike. */
+  let run = 2;
   let flash = 0;
   let shake = 0;
   let lastStep = Math.round(s);
@@ -143,6 +150,11 @@ export async function mountHome(o: {
   stage.addEventListener("focusin", onFocus);
   stage.addEventListener("focusout", onAway);
   const form = stage.querySelector("form");
+  const zap = createZap(stage, canvas, () => {
+    run = -0.05;
+    flash = Math.max(flash, reduced ? 0.15 : 0.8);
+    if (!reduced) shake = Math.max(shake, 0.4);
+  });
 
   const readWords = (ratio: number) => words.forEach((x) => x.draw(ratio));
 
@@ -161,6 +173,7 @@ export async function mountHome(o: {
       poses = o.poses(narrow);
       unit = o.unit(w, h, narrow);
       cutFor(narrow, m.uCut.value);
+      maps.sharpen(unit * ART.w * ratio);
       readWords(ratio);
     },
     frame({ dt, t, w, h, p }) {
@@ -185,6 +198,7 @@ export async function mountHome(o: {
         boltDue = t + 7.5;
         if (!form?.contains(document.activeElement)) {
           bolt = 0;
+          run = -0.05;
           flash = Math.max(flash, 0.75);
           shake = Math.max(shake, 0.35);
         }
@@ -193,30 +207,25 @@ export async function mountHome(o: {
         bolt += dt;
         if (bolt > 0.6) bolt = -1;
       }
+      run = Math.min(2, run + dt * 0.95);
       flash = damp(flash, 0, 4, dt);
       shake = damp(shake, 0, 6, dt);
       called = damp(called, wanted ? 1 : 0, 9, dt);
-      const wake = reduced ? 1 : smooth((t - 0.2) / 1.5);
 
       const U = unit * P.size;
       const cx = P.x * w;
       const cy = P.y * h;
       const sx = (Math.random() - 0.5) * shake * 14;
       const sy = (Math.random() - 0.5) * shake * 14;
-      const rise = reduced ? 0 : Math.pow(1 - clamp01(t / 1.5), 4);
       const rx = p.on > 0.05 && !reduced ? (p.y / h - 0.5) * 0.2 : 0;
       const ry = reduced ? 0 : p.on > 0.05 ? (p.x / w - 0.5) * 0.62 : Math.sin(t * 0.5) * 0.24;
       const G = metal.group;
       G.rotation.order = "ZYX";
       G.rotation.x = damp(G.rotation.x, rx, 5, dt);
       G.rotation.y = damp(G.rotation.y, ry + P.turn, 5, dt);
-      G.rotation.z = P.lean + (reduced ? 0 : Math.sin(t * 0.62) * 0.008) + rise * 0.1;
+      G.rotation.z = P.lean + (reduced ? 0 : Math.sin(t * 0.62) * 0.008);
       G.scale.setScalar(U);
-      G.position.set(
-        cx - w / 2 + sx,
-        h / 2 - cy + sy + (reduced ? 0 : Math.sin(t * 0.85) * 5) - rise * h * 0.62,
-        0,
-      );
+      G.position.set(cx - w / 2 + sx, h / 2 - cy + sy + (reduced ? 0 : Math.sin(t * 0.85) * 5), 0);
       G.updateMatrixWorld();
 
       // the words go with the page, and fall a little behind it, being further back
@@ -259,10 +268,11 @@ export async function mountHome(o: {
         );
         power = f;
       }
+      power = Math.max(power, zap.draw(bolts, tips, tt, dt));
       const beat = Math.floor(t / 1.3);
       const phase = (t / 1.3) % 1;
       const pick = Math.abs(Math.sin(beat * 91.7)) % 1;
-      if (!reduced && wake > 0.9 && (phase < 0.22 || pick > 0.72)) {
+      if (!reduced && t > 1.4 && (phase < 0.22 || pick > 0.72)) {
         const [a, b] = pick > 0.5 ? [tips[1]!, tips[0]!] : [tips[0]!, tips[2]!];
         bolts.strike(a.x, a.y, b.x, b.y, t, {
           width: 1.3,
@@ -346,19 +356,18 @@ export async function mountHome(o: {
       m.uTime.value = tt;
       m.uUnit.value = U;
       m.uCam.value.copy(camera.position);
-      m.uRun.value = reduced ? 2 : 0.02 + smooth((t - 0.9) / 1.6) * 1.3;
-      m.uCharge.value = (0.85 + 0.3 * power) * wake + flash * 0.6;
+      m.uRun.value = reduced ? 2 : run;
+      m.uCharge.value = 1 + 0.35 * power + flash * 0.9;
       m.uFlash.value = flash * 0.7;
       // the light in the hand: close to the metal, so the carving throws its own shadows
       m.uPos.value.set(p.x - w / 2, h / 2 - p.y, U * 0.42);
       const hand = p.on * 3.4;
       m.uPosCol.value.set(hand * 0.62, hand * 0.88, hand);
       // the half ring lights it from above and behind
-      // drawn out from its middle once the first strike has landed
-      const arc = P.ring.arc * (reduced ? 1 : 1 - Math.pow(1 - clamp01((t - 1.05) / 1.1), 3));
-      m.uKey.value.set(0.55, 0.72, 0.9).multiplyScalar(0.55 + arc * 0.75);
-      m.uRimL.value.set(0.95, 1.2, 1.5).multiplyScalar(0.5 + arc * 0.75);
-      m.uRimR.value.set(0.75, 1.0, 1.3).multiplyScalar(0.5 + arc * 0.75);
+      const arc = P.ring.arc;
+      m.uKey.value.set(0.85, 1, 1.1);
+      m.uRimL.value.set(0.55, 0.9, 1.15).multiplyScalar(arc);
+      m.uRimR.value.set(0.45, 0.8, 1.05).multiplyScalar(arc);
 
       const S = sky.uniforms;
       S.uTime.value = tt;
@@ -370,8 +379,7 @@ export async function mountHome(o: {
       S.uArc.value.set(
         arc,
         P.ring.lean + (reduced ? 0 : Math.sin(t * 0.3) * 0.02),
-        wake *
-          seen *
+        seen *
           (1 + flash * 0.5) *
           (reduced ? 1 : 0.96 + 0.04 * Math.sin(t * 23) * Math.sin(t * 3.1)),
       );
@@ -389,6 +397,7 @@ export async function mountHome(o: {
       screen.render(renderer, lay, null);
     },
   });
+  await loop.first;
   let gone = false;
   void document.fonts?.ready.then(() => {
     if (!gone) loop.refresh();
@@ -406,6 +415,7 @@ export async function mountHome(o: {
       stage.removeEventListener("pointerover", onOver);
       stage.removeEventListener("pointerleave", onAway);
       stage.removeEventListener("focusin", onFocus);
+      zap.dispose();
       stage.removeEventListener("focusout", onAway);
       words.forEach((x) => x.dispose());
       drawn.dispose();

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent } from "react";
-import { useStage } from "@/components/site/useStage";
+import { Poster } from "@/components/site/Poster";
+import { early, useStage } from "@/components/site/useStage";
 import { GITHUB, LINKEDIN, SiteFooter, SiteNav } from "@/components/site/Chrome";
 import { siteHead } from "@/components/site/head";
 import { useScripted } from "@/components/site/hooks";
@@ -19,6 +20,8 @@ export const Route = createFileRoute("/contact")({
     }),
   component: Contact,
 });
+
+const scene = early(() => import("@/components/three/home-scene"));
 
 type Status = "idle" | "sending" | "sent" | "error";
 type Field = "name" | "email" | "message";
@@ -45,7 +48,7 @@ function Contact() {
   const [error, setError] = useState<{ field?: Field; text: string; mail?: string } | null>(null);
 
   const { canvasRef, gl, handle } = useStage<HomeHandle>(async (canvas, reduced) => {
-    const { mountHome } = await import("@/components/three/home-scene");
+    const { mountHome } = await scene();
     const stage = stageRef.current!;
     return mountHome({
       canvas,
@@ -137,8 +140,8 @@ function Contact() {
       <SiteNav />
       <main id="main" tabIndex={-1}>
         <div className="co-stage" ref={stageRef} data-gl={gl}>
-          <img className="co-still" src="/trident/still.webp" alt="" />
           <canvas className="co-canvas" ref={canvasRef} aria-hidden />
+          <Poster gl={gl} />
           <div className="dl-wrap co-in">
             <h1 className="co-h">Write to me</h1>
             <p className="co-line">A role, a project, or just a hello.</p>

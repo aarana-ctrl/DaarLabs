@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef } from "react";
-import { useStage } from "@/components/site/useStage";
+import { Pic } from "@/components/site/Pic";
+import { Poster } from "@/components/site/Poster";
+import { early, useStage } from "@/components/site/useStage";
 import { ContactClose, GITHUB, LINKEDIN, SiteFooter, SiteNav } from "@/components/site/Chrome";
 import { SITE_URL, siteHead } from "@/components/site/head";
 import { useScripted, useSeen } from "@/components/site/hooks";
@@ -30,6 +32,8 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
+const scene = early(() => import("@/components/three/home-scene"));
+
 /** Where the trident and the half ring stand on each of the four screens. */
 const pose = (
   [x, y, size]: [number, number, number],
@@ -41,7 +45,8 @@ const pose = (
 const unit = (w: number, h: number, narrow: boolean) =>
   narrow ? Math.min(w * 0.72, h * 0.34) : Math.min(h * 0.6, w * 0.4);
 
-/** On a phone the name is stacked: the head and drum fill the gap between its two words. */
+/** On a phone the name is stacked: the head and drum fill the gap between its two words. home.css
+    works the same thing out for the picture that stands in until the scene is up. */
 const between = () => {
   const { innerWidth: w, innerHeight: h } = window;
   const word = Math.min(w * 0.345, h * 0.22) * 0.8;
@@ -103,7 +108,7 @@ function Home() {
 
   const { canvasRef, gl } = useStage<HomeHandle>(async (canvas, reduced) => {
     const [{ mountHome }] = await Promise.all([
-      import("@/components/three/home-scene"),
+      scene(),
       document.fonts?.load('200px "Special Gothic Expanded One"').catch(() => undefined),
     ]);
     const stage = stageRef.current!;
@@ -135,7 +140,7 @@ function Home() {
           </div>
 
           <section className="hx-hero" aria-labelledby="hx-name">
-            <img className="hx-still" src="/trident/still.webp" alt="" />
+            <Poster gl={gl} />
             <h1 id="hx-name" className="hx-name">
               <span className="dl-sr">DaarLabs</span>
               <span className="hx-word" data-w="daar" aria-hidden>
@@ -167,12 +172,10 @@ function Home() {
             </div>
             <div className="hx-person">
               <figure className="hx-photo">
-                <img
+                <Pic
                   src="/founders/aaditya-rana.jpg"
                   alt="Aaditya Rana"
-                  width={1200}
-                  height={1500}
-                  loading="lazy"
+                  sizes="(max-width: 860px) 40vw, 340px"
                 />
               </figure>
               <div className="hx-ink">

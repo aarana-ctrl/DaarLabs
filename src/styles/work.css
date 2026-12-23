@@ -13,8 +13,7 @@
   touch-action: pan-y;
   user-select: none;
 }
-.wk-canvas,
-.wk-still {
+.wk-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -22,23 +21,22 @@
 }
 .wk-canvas {
   opacity: 0;
-  transition: opacity 900ms var(--ease-out);
 }
 .wk-stage[data-gl="on"] .wk-canvas {
   opacity: 1;
 }
-.wk-still {
-  object-fit: cover;
-  object-position: 50% 0;
-  inset: 10svh 0 auto;
-  margin-inline: auto;
-  width: auto;
-  height: 150svh;
-  display: none;
+.wk .dl-poster {
+  --cx: 50cqw;
+  --u: min(56cqh, 36cqw);
+  --cy: calc(92px + 0.75 * var(--u));
 }
-.dl:not([data-js]) .wk-still,
-.wk-stage[data-gl="off"] .wk-still {
-  display: block;
+@media (max-width: 860px) {
+  .wk .dl-poster {
+    --u: min(46cqw, 21cqh);
+    --cy: calc(88px + 0.745 * var(--u));
+    --cut: 61%;
+    --cut-end: 69%;
+  }
 }
 
 /* the scene runs out into the page under it, with no seam */
@@ -238,30 +236,6 @@
   letter-spacing: -0.035em;
   margin-left: -0.03em;
 }
-.wl-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.wl-filter button {
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 1px solid var(--rule-2);
-  font-size: 15px;
-  transition:
-    background-color 180ms var(--ease-out),
-    color 180ms var(--ease-out),
-    transform 160ms var(--ease-out);
-}
-.wl-filter button:active {
-  transform: scale(0.97);
-}
-.wl-filter button[aria-pressed="true"] {
-  background: var(--loud);
-  border-color: var(--loud);
-  color: var(--loud-ink);
-}
 .wl-items {
   margin-top: clamp(36px, 6svh, 64px);
 }
@@ -357,6 +331,12 @@
 .wl-name span {
   display: inline-block;
 }
+.wl-name a {
+  position: relative;
+}
+.wl-name a::after {
+  inset: auto 0 -10px;
+}
 .wl-line {
   max-width: 40ch;
   margin-top: 16px;
@@ -378,9 +358,6 @@
   margin-top: 26px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .wl-filter button:not([aria-pressed="true"]):hover {
-    background: var(--wash);
-  }
   .wl-pic:hover > img {
     transform: scale(1.025);
   }
@@ -396,5 +373,58 @@
 @media (prefers-reduced-motion: reduce) {
   .wl-pic img {
     transition: none;
+  }
+}
+
+/* lightning uncovers each picture as it comes up: the bright line is its leading edge */
+.wl-pic::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 84%, rgb(88 196 255 / 0.4) 97%, #f2fbff);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .wl-pic {
+      view-timeline: --pic;
+      animation: wl-strike linear both;
+      animation-timeline: --pic;
+      animation-range: entry 15% entry 85%;
+    }
+    .wl-pic::before {
+      animation: wl-edge linear both;
+      animation-timeline: --pic;
+      animation-range: entry 15% entry 95%;
+    }
+    .wl-text > * {
+      animation: dl-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 200px);
+    }
+  }
+}
+@keyframes wl-strike {
+  from {
+    clip-path: inset(0 100% 0 0 round 10px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 10px);
+  }
+}
+@keyframes wl-edge {
+  from {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+  87.5% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: none;
   }
 }

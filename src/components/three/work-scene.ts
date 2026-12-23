@@ -4,6 +4,7 @@ import { drawCard, WIDE_H, type CardInk, type WorkCard } from "./cards";
 import { createPass, live, NOISE_GLSL, pass } from "./live";
 import {
   clamp01,
+  ART,
   createTrident,
   cutFor,
   damp,
@@ -13,6 +14,7 @@ import {
   smooth,
   type Place,
 } from "./trident-live";
+import { createZap } from "./zap";
 
 /*
  * The work. The trident is a live conductor. Left alone, its lightning calls the products out one
@@ -87,7 +89,7 @@ export async function mountWork(o: {
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.autoClear = false;
   const maps = await loadTrident(renderer);
-  const tri = createTrident(maps, { depth: 0.085 });
+  const tri = createTrident(maps, { depth: 0.075 });
   const scene = new THREE.Scene();
   scene.add(tri.group);
   const camera = pixelCamera(1, 1);
@@ -121,13 +123,11 @@ export async function mountWork(o: {
     uAxis: { value: new THREE.Vector2(0.5, 0.6) },
   };
   const room = pass(ROOM, ru);
+  await Promise.all([renderer.compileAsync(scene, camera), screen.ready(renderer, room)]);
   const u = tri.uniforms;
-  u.uAmb.value.set(0.05, 0.065, 0.075);
-  u.uKey.value.set(0.5, 0.62, 0.7);
-  u.uKeyDir.value.set(-0.55, 0.75, 0.6);
-  u.uRimL.value.set(0.75, 0.95, 1.1);
-  u.uRimR.value.set(0.35, 0.55, 0.72);
-  u.uRough.value = 0.46;
+  u.uKey.value.set(0.9, 1, 1.05);
+  u.uRimL.value.set(0.5, 0.8, 1);
+  u.uRimR.value.set(0.3, 0.55, 0.75);
 
   let cx = 0;
   let home = 0;
@@ -144,6 +144,8 @@ export async function mountWork(o: {
   let shake = 0;
   let pictured = true;
   let reach = 0;
+  /** How far a fresh charge has run out along the lightning since the last strike. */
+  let run = -0.2;
   const spot = new THREE.Vector3();
 
   const boxOf = (i: number) => {
@@ -171,9 +173,16 @@ export async function mountWork(o: {
     reach = 0;
     if (i !== null) {
       flash = Math.max(flash, 0.4);
+      run = -0.05;
       if (!reduced) shake = Math.max(shake, 0.18);
     }
   };
+
+  const zap = createZap(canvas.parentElement!, canvas, () => {
+    run = -0.05;
+    flash = Math.max(flash, reduced ? 0.15 : 0.6);
+    if (!reduced) shake = Math.max(shake, 0.4);
+  });
 
   const loop = live(renderer, canvas, {
     resize(w, h, ratio) {
@@ -185,13 +194,14 @@ export async function mountWork(o: {
       cx = home;
       unit = narrow ? Math.min(w * 0.46, h * 0.21) : Math.min(h * 0.56, w * 0.36);
       cutFor(false, tri.uniforms.uCut.value);
-      if (narrow) tri.uniforms.uCut.value.set(0.4, 0.45);
+      if (narrow) tri.uniforms.uCut.value.set(0.61, 0.69);
+      maps.sharpen(unit * ART.w * ratio);
       low = narrow ? 88 + unit * 0.745 : 92 + unit * 0.75;
       cy = low;
     },
     frame({ dt, t, w, h, p }) {
       const tt = reduced ? 2.2 : t;
-      const wake = reduced ? 1 : smooth((t - 0.25) / 1.6);
+      const wake = reduced ? 1 : smooth((t + 0.6) / 0.9);
       reach = Math.min(1, reach + dt / 0.11);
       flash = damp(flash, 0, 4.2, dt);
       shake = damp(shake, 0, 6, dt);
@@ -206,8 +216,8 @@ export async function mountWork(o: {
       cy = damp(cy, lift ? low - 40 : low, 6, dt);
       if (narrow) {
         const cut = tri.uniforms.uCut.value;
-        cut.x = damp(cut.x, lift ? 0.21 : 0.4, 6, dt);
-        cut.y = damp(cut.y, lift ? 0.262 : 0.45, 6, dt);
+        cut.x = damp(cut.x, lift ? 0.35 : 0.61, 6, dt);
+        cut.y = damp(cut.y, lift ? 0.41 : 0.69, 6, dt);
       }
       const g = tri.group;
       g.rotation.y = damp(g.rotation.y, clamp01((lookX - cx) / w + 0.5) * 0.9 - 0.45, 4.5, dt);
@@ -286,6 +296,7 @@ export async function mountWork(o: {
         ly = p.y;
         power = p.on;
       }
+      power = Math.max(power, zap.draw(bolts, tips, tt, dt));
       // it never quite sits still: a spark across the tines now and then
       const beat = Math.floor(t / 1.3);
       const phase = (t / 1.3) % 1;
@@ -361,8 +372,8 @@ export async function mountWork(o: {
       u.uTime.value = tt;
       u.uUnit.value = unit;
       u.uCam.value.copy(camera.position);
-      u.uRun.value = reduced ? 2 : 0.02 + smooth((t - 0.35) / 1.5) * 1.3;
-      u.uCharge.value = (0.8 + 0.35 * power) * wake + flash * 0.6;
+      u.uRun.value = reduced ? 2 : Math.min(2, (run += dt * 0.95));
+      u.uCharge.value = 1 + 0.35 * power + flash * 0.8;
       u.uFlash.value = flash * 0.9;
       const px = spot.set(lx - w / 2, h / 2 - ly, unit * 0.34);
       // the light on the metal comes from the arc's side, near enough to rake it
@@ -380,10 +391,12 @@ export async function mountWork(o: {
     },
   });
 
+  await loop.first;
   return {
     aim,
     destroy() {
       loop.stop();
+      zap.dispose();
       pics.forEach((x) => x?.dispose());
       blank.dispose();
       room.dispose();

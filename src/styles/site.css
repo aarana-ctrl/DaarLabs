@@ -1,12 +1,75 @@
 /* The whole site's tokens, controls, nav, close and footer. One place, the
    storm, on every page. One display face, one text face, one colour: lightning. */
 
+/* The two faces, asked for here so no other site's stylesheet holds up the first paint. head.ts
+   fetches the first file early; the address has to match. */
+@font-face {
+  font-family: "Special Gothic Expanded One";
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/specialgothicexpandedone/v2/IurO6Zxk74-YaYk1r3HOet4g75ENmBxUmOK61tA0Iu5QmJF_CBYFvA.woff2)
+    format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Special Gothic Expanded One";
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/specialgothicexpandedone/v2/IurO6Zxk74-YaYk1r3HOet4g75ENmBxUmOK61tA0Iu5QlpF_CBYFvM9P.woff2)
+    format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geologica";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/geologica/v5/oY1y8evIr7j9P3TN9YwNAdyjzUyDKkKdAGOJh1UlLE0YhQAdhCZOn33HmtnNPmjF.woff2)
+    format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geologica";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/geologica/v5/oY1y8evIr7j9P3TN9YwNAdyjzUyDKkKdAGOJh1UlLE0YhQAdhCZOn33JmtnNPmjFJfA.woff2)
+    format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+/* faces already on the machine, sized to take the same room until the real ones land */
+@font-face {
+  font-family: "Daar Wide";
+  src: local("Arial Black"), local("Arial-Black");
+  size-adjust: 109%;
+  ascent-override: 92.7%;
+  descent-override: 26.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Daar Text";
+  src: local("Arial"), local("ArialMT"), local("Roboto");
+  size-adjust: 106%;
+  ascent-override: 92.5%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
+}
+
 :root {
   --bg: #040506;
   --bg-raised: #0b0e12;
   --fg: #eef4fb;
   --fg-2: #aab4be;
   --fg-3: #7f8a94;
+  --bolt-line: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='923' height='14'><g fill='none' stroke-linejoin='round'><path d='M0 7.0 20 8.7 51 6.0 72 6.2 89 5.1 120 5.0 139 9.2 164 4.9 193 6.3 207 5.0 236 8.7 266 4.9 287 5.3 303 4.7 320 5.2 330 5.4 360 7.8 369 5.9 402 5.3 435 8.6 458 4.5 474 5.7 483 9.4 495 4.7 505 9.5 518 5.3 532 5.4 550 8.6 565 9.7 598 10.0 608 5.5 638 6.3 651 8.2 679 9.6 698 6.2 721 6.4 739 7.9 763 4.3 777 5.7 791 4.7 804 4.8 823 9.0 842 6.1 864 8.2 891 8.6 923 8.3' stroke='%2358c4ff' stroke-opacity='.3' stroke-width='5'/><path d='M0 7.0 20 8.7 51 6.0 72 6.2 89 5.1 120 5.0 139 9.2 164 4.9 193 6.3 207 5.0 236 8.7 266 4.9 287 5.3 303 4.7 320 5.2 330 5.4 360 7.8 369 5.9 402 5.3 435 8.6 458 4.5 474 5.7 483 9.4 495 4.7 505 9.5 518 5.3 532 5.4 550 8.6 565 9.7 598 10.0 608 5.5 638 6.3 651 8.2 679 9.6 698 6.2 721 6.4 739 7.9 763 4.3 777 5.7 791 4.7 804 4.8 823 9.0 842 6.1 864 8.2 891 8.6 923 8.3' stroke='%23d8f3ff' stroke-width='1.5'/></g></svg>");
   --rule: rgb(224 238 252 / 0.13);
   --rule-2: rgb(224 238 252 / 0.28);
   --wash: rgb(224 238 252 / 0.08);
@@ -22,8 +85,8 @@
   --bad: #ff9d8a;
   --shade: rgb(0 0 0 / 0.55);
   --scrim-strong: rgb(4 5 6 / 0.72);
-  --display: "Special Gothic Expanded One", "Arial Black", system-ui, sans-serif;
-  --font: "Geologica", system-ui, sans-serif;
+  --display: "Special Gothic Expanded One", "Daar Wide", "Arial Black", system-ui, sans-serif;
+  --font: "Geologica", "Daar Text", system-ui, sans-serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --gutter: clamp(20px, 3.4vw, 56px);
@@ -115,6 +178,191 @@
 }
 
 /* =========================================================================
+   The trident before (or without) the live scene: Poster.tsx
+   Lengths are shares of the picture's own box, the same ones the scene uses:
+   --u the trident's width, --cx --cy where its prongs join, --rx --ry --rr
+   the half ring, --lean and --tilt how far each of them leans
+   ========================================================================= */
+.dl-poster {
+  --lean: 0rad;
+  --tilt: 0rad;
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: clip;
+  pointer-events: none;
+  background: var(--bg);
+}
+.dl-poster img {
+  position: absolute;
+  left: calc(var(--cx) - 0.5764 * var(--u));
+  top: calc(var(--cy) - 0.8064 * var(--u));
+  width: calc(1.16667 * var(--u));
+  height: auto;
+  max-width: none;
+  transform: rotate(var(--lean));
+  transform-origin: 49.4% 34.5%;
+  mask-image: linear-gradient(#000 var(--cut, 90%), transparent var(--cut-end, 99.5%));
+}
+/* half a ring of light: its glow, then the tube itself. --rx --ry --rr place it, --tilt leans it */
+.dl-halo {
+  position: absolute;
+  inset: 0;
+}
+.dl-halo::before,
+.dl-halo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.dl-halo::before {
+  background: radial-gradient(
+    circle at var(--rx) var(--ry),
+    #07090c 0,
+    #0a1017 calc(var(--rr) * 0.5),
+    #0f1824 calc(var(--rr) * 0.65),
+    #131f2f calc(var(--rr) * 0.75),
+    #182a41 calc(var(--rr) * 0.82),
+    #234062 calc(var(--rr) * 0.88),
+    #386594 calc(var(--rr) * 0.92),
+    #5792c0 calc(var(--rr) * 0.95),
+    #87c2e2 calc(var(--rr) * 0.98),
+    #87c2e2 calc(var(--rr) * 1.02),
+    #5893c1 calc(var(--rr) * 1.05),
+    #3c6b9a calc(var(--rr) * 1.08),
+    #294a70 calc(var(--rr) * 1.12),
+    #1c314b calc(var(--rr) * 1.18),
+    #142336 calc(var(--rr) * 1.25),
+    #0e1721 calc(var(--rr) * 1.35),
+    #0a0f15 calc(var(--rr) * 1.5),
+    var(--bg) calc(var(--rr) * 1.9)
+  );
+  mask-image: linear-gradient(
+    #000 calc(var(--ry) - 0.35 * var(--rr)),
+    transparent calc(var(--ry) + 0.4 * var(--rr))
+  );
+}
+.dl-halo::after {
+  background: radial-gradient(
+    circle at var(--rx) var(--ry),
+    transparent calc(var(--rr) * 0.985),
+    #f3f8fc calc(var(--rr) * 0.989) calc(var(--rr) * 1.011),
+    transparent calc(var(--rr) * 1.015)
+  );
+  mask-image: conic-gradient(
+    from calc(var(--tilt, 0rad) - 90deg) at var(--rx) var(--ry),
+    transparent 0,
+    #000 18deg 162deg,
+    transparent 180deg
+  );
+}
+/* the scene is already drawn underneath: the picture only has to let go */
+.dl-poster[data-gl="on"] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 600ms var(--ease-out),
+    visibility 0s 600ms;
+}
+
+/* =========================================================================
+   The storm on the pages without the trident: Storm.tsx
+   The same half ring, rain and lightning, behind whatever the page is about
+   ========================================================================= */
+.dl-storm {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  container-type: size;
+  overflow: clip;
+  pointer-events: none;
+  /* it dies away into the page under it */
+  mask-image: linear-gradient(#000 calc(100% - 180px), transparent);
+}
+.dl-storm canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the ring's box, for the lightning to measure */
+.dl-storm b {
+  position: absolute;
+  left: calc(var(--rx) - var(--rr));
+  top: calc(var(--ry) - var(--rr));
+  width: calc(2 * var(--rr));
+  aspect-ratio: 1;
+}
+.dl-rain {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  mask-image: radial-gradient(
+    circle at var(--rx) var(--ry),
+    #000 var(--rr),
+    rgb(0 0 0 / 0.25) calc(var(--rr) * 2.4)
+  );
+}
+.dl-rain::before,
+.dl-rain::after {
+  content: "";
+  position: absolute;
+  inset: -640px -80px 0 0;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='560' height='640'><path d='M485 225l-15 132M509 235l-23 214M475 208l-16 148M335 177l-12 113M171 333l-11 96M26 257l-14 129M299 193l-15 138M558 80l-16 148M113 259l-14 129M199 306l-15 135M313 371l-11 104M35 94l-22 197M345 97l-15 136M99 188l-11 96M390 367l-25 224' stroke='%23a9cdf0' stroke-opacity='0.2' stroke-width='1' fill='none'/></svg>");
+  animation: dl-rain 620ms linear infinite;
+}
+.dl-rain::after {
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='430' height='640'><path d='M316 480l-7 61M124 483l-13 122M176 472l-12 110M352 147l-8 75M191 68l-10 91M414 166l-7 61M19 85l-13 123M156 145l-7 68M422 212l-8 77M26 28l-8 73M291 75l-7 63M211 125l-15 140' stroke='%23a9cdf0' stroke-opacity='0.13' stroke-width='1' fill='none'/></svg>");
+  animation-duration: 900ms;
+}
+@keyframes dl-rain {
+  to {
+    transform: translate3d(-70px, 640px, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-rain {
+    display: none;
+  }
+}
+
+/* a thread of lightning that runs along the foot of what is pointed at, or where you are */
+.dl-nav ul a::after,
+.ar-row::after,
+.wl-name a::after {
+  content: "";
+  position: absolute;
+  height: 12px;
+  background: var(--bolt-line) 0 50% repeat-x;
+  clip-path: inset(-6px 100% -6px 0);
+  transition: clip-path 320ms var(--ease-out);
+  pointer-events: none;
+}
+.dl-nav ul a::after {
+  inset: auto 12px 3px;
+}
+.dl-nav ul a[aria-current="page"]::after,
+.wl-item:hover .wl-name a::after {
+  clip-path: inset(-6px 0 -6px 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .dl-nav ul a:hover::after,
+  .ar-row:hover::after {
+    clip-path: inset(-6px 0 -6px 0);
+  }
+}
+.ar-row:focus-visible::after {
+  clip-path: inset(-6px 0 -6px 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-nav ul a::after,
+  .ar-row::after,
+  .wl-name a::after {
+    transition: none;
+  }
+}
+
+/* =========================================================================
    Skip link and nav
    ========================================================================= */
 .dl-skip {
@@ -180,6 +428,7 @@
   margin-right: -12px; /* the last link's words sit on the container's edge */
 }
 .dl-nav ul a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -193,9 +442,6 @@
 }
 .dl-nav ul a[aria-current="page"] {
   color: var(--fg);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 7px;
 }
 @media (hover: hover) and (pointer: fine) {
   .dl-nav ul a:hover {
@@ -249,6 +495,37 @@
   .dl-btn-primary:hover {
     background: var(--loud-hi);
     border-color: var(--loud-hi);
+  }
+}
+
+/* a row of choices, one of them on */
+.dl-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dl-choice button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-2);
+  font-size: 15px;
+  transition:
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+.dl-choice button:active {
+  transform: scale(0.97);
+}
+.dl-choice button[aria-pressed="true"] {
+  background: var(--loud);
+  border-color: var(--loud);
+  color: var(--loud-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .dl-choice button:not([aria-pressed="true"]):hover {
+    background: var(--wash);
   }
 }
 
@@ -397,6 +674,21 @@
     animation: dl-vt-in 420ms cubic-bezier(0.23, 1, 0.32, 1) 60ms both;
   }
 }
+/* the trident is one object across pages: it travels from where it stood to where it will stand */
+:root:active-view-transition .dl-poster {
+  visibility: visible;
+  opacity: 1;
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:active-view-transition .dl-poster img {
+    view-transition-name: trident;
+  }
+  ::view-transition-group(trident) {
+    animation-duration: 620ms;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.15, 1);
+  }
+}
 @keyframes dl-vt-out {
   to {
     opacity: 0;
@@ -440,5 +732,22 @@
   }
   .dl-nav[data-hidden]:not(:focus-within) {
     transform: none;
+  }
+}
+
+/* the close settles as it comes up the page */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .dl-close-in > * {
+      animation: dl-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 200px);
+    }
+  }
+}
+@keyframes dl-settle {
+  from {
+    opacity: 0;
+    transform: translateY(34px);
   }
 }

@@ -2,6 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { reducedMotion } from "@/components/site/hooks";
 
 /**
+ * Starts fetching a scene's code the moment its page's own code runs, instead of after the page has
+ * been put together. Ask for it by calling what this returns; a failed fetch is tried again.
+ */
+export function early<T>(load: () => Promise<T>) {
+  let first: Promise<T> | null = typeof window === "undefined" ? null : load();
+  first?.catch(() => (first = null));
+  return () => first ?? load();
+}
+
+/**
  * Mounts a live scene on a canvas once its code and pictures are in. "wait" until then, "on" while
  * it runs, "off" when the device can't run it: the page underneath is complete either way.
  */

@@ -2,18 +2,18 @@ import { Link } from "@tanstack/react-router";
 import pagesCss from "@/styles/pages.css?url";
 import siteCss from "@/styles/site.css?url";
 import { SiteNav } from "./Chrome";
-import { FONTS } from "./head";
+import { Poster } from "./Poster";
 
 /** A page for when there isn't one: a wrong address, or something that broke. It brings its own styles. */
 export function Lost({ title, line, retry }: { title: string; line: string; retry?: () => void }) {
   return (
     <div className="dl">
-      {[FONTS, siteCss, pagesCss].map((href) => (
+      {[siteCss, pagesCss].map((href) => (
         <link key={href} rel="stylesheet" href={href} precedence="default" />
       ))}
       <SiteNav />
       <main id="main" tabIndex={-1} className="nf">
-        <img className="nf-still" src="/trident/still.webp" alt="" />
+        <Poster gl="off" />
         <div className="dl-wrap nf-in">
           <div>
             <h1>{title}</h1>

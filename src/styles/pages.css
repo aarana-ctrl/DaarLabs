@@ -5,6 +5,26 @@
 /* =========================================================================
    Founder
    ========================================================================= */
+/* the half ring stands behind him the way it stands behind the trident */
+.fo-top {
+  --name: min(18.6vw, 292px);
+  position: relative;
+  isolation: isolate;
+}
+.fo-top .dl-storm {
+  --w: min(100cqw - 2 * var(--gutter), var(--max));
+  --pic: calc((var(--w) - clamp(32px, 5vw, 88px)) * 5 / 12);
+  --rr: calc(var(--pic) * 0.59);
+  --rx: calc(50cqw + var(--w) / 2 - var(--pic) / 2);
+  --ry: calc(var(--nav-h) + 4svh + 1.04 * var(--name) + 0.3 * var(--rr));
+}
+@media (max-width: 860px) {
+  .fo-top .dl-storm {
+    --rr: 46cqw;
+    --rx: 50cqw;
+    --ry: calc(var(--nav-h) + 4svh + 34vw + 24px + 0.8 * var(--rr));
+  }
+}
 .fo-head {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -19,6 +39,10 @@
   line-height: 0.82;
   letter-spacing: -0.055em;
   margin-left: -0.03em;
+  /* the ring passes behind the letters without filling them in */
+  text-shadow:
+    0 0 0.09em var(--bg),
+    0 0 0.09em var(--bg);
 }
 .fo-name span {
   display: block;
@@ -162,23 +186,32 @@
   width: 100%;
   height: 100%;
   opacity: 0;
-  transition: opacity 500ms var(--ease-out);
 }
 .co-stage[data-gl="on"] .co-canvas {
   opacity: 1;
 }
-.co-still {
-  position: absolute;
-  z-index: 0;
-  right: 9%;
-  top: calc(var(--nav-h) + 2svh);
-  height: 150svh;
-  width: auto;
-  max-width: none;
+/* where poses() in the page stands them */
+.co .dl-poster {
+  --cx: 77cqw;
+  --cy: max(53svh, 43svh + 84px);
+  --u: min(57svh, 34cqw);
+  --rx: 77cqw;
+  --ry: calc(var(--cy) - 3svh);
+  --rr: 40svh;
+  --lean: 0.1rad;
+  --tilt: -0.2rad;
 }
-.co-stage[data-gl="on"] .co-still,
-.dl[data-js] .co-stage[data-gl="wait"] .co-still {
-  display: none;
+@media (max-width: 860px) and (max-aspect-ratio: 1/1) {
+  .co .dl-poster {
+    --cx: 56cqw;
+    --cy: 27svh;
+    --u: min(50cqw, 22svh);
+    --rx: 56cqw;
+    --ry: 24svh;
+    --rr: calc(0.2 * min(125cqw, 100cqh));
+    --cut: 63%;
+    --cut-end: 70%;
+  }
 }
 .co-in {
   position: relative;
@@ -241,7 +274,28 @@
 .co-field :is(input, textarea):focus-visible {
   outline: none;
   border-bottom-color: var(--fg);
-  box-shadow: 0 2px 0 var(--fg);
+  box-shadow: 0 1px 0 var(--fg);
+}
+/* the current runs along the line being written on */
+.co-field::after {
+  content: "";
+  grid-area: 2 / 1;
+  align-self: end;
+  height: 12px;
+  margin-bottom: -6px;
+  background: var(--bolt-line) 0 50% repeat-x;
+  clip-path: inset(-6px 100% -6px 0);
+  transition: clip-path 420ms var(--ease-out);
+  pointer-events: none;
+}
+.co-field:focus-within::after {
+  clip-path: inset(-6px 0 -6px 0);
+}
+.co-field > label {
+  grid-row: 1;
+}
+.co-field > :is(input, textarea) {
+  grid-area: 2 / 1;
 }
 .co-field :is(input, textarea)[aria-invalid="true"] {
   border-bottom-color: var(--bad);
@@ -307,6 +361,23 @@
 /* =========================================================================
    Privacy
    ========================================================================= */
+.pv-top {
+  position: relative;
+  isolation: isolate;
+}
+.pv-top .dl-storm {
+  bottom: -140px;
+  --ry: calc(100cqh - 150px);
+  --rr: min(30cqw, 100cqh - 150px - var(--nav-h) - 24px);
+  --rx: calc(100cqw - max(var(--gutter), (100cqw - var(--max)) / 2) - var(--rr));
+}
+@media (max-width: 860px) {
+  /* beside the title, not across it */
+  .pv-top .dl-storm {
+    --rr: 17cqw;
+    --ry: calc(100cqh - 190px);
+  }
+}
 .pv-head {
   padding-top: calc(var(--nav-h) + 9svh);
 }
@@ -374,16 +445,16 @@
   min-height: 100svh;
   overflow: clip;
 }
-.nf-still {
-  position: absolute;
-  left: 50%;
-  top: 7svh;
-  height: 150svh;
-  width: auto;
-  max-width: none;
-  transform: translateX(-50%);
-  /* the shaft goes dark before it reaches the words */
-  mask-image: linear-gradient(#000 36%, transparent 50%);
+/* the shaft goes dark before it reaches the words */
+.nf .dl-poster {
+  --u: min(46cqh, 60cqw);
+  --cx: 50cqw;
+  --cy: calc(9cqh + 0.82 * var(--u));
+  --rx: 50cqw;
+  --ry: calc(var(--cy) - 0.04 * var(--u));
+  --rr: calc(0.68 * var(--u));
+  --cut: 52%;
+  --cut-end: 74%;
 }
 .nf-in {
   position: relative;

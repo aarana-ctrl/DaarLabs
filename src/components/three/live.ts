@@ -86,6 +86,8 @@ export function live(
   const ro = new ResizeObserver(size);
   ro.observe(canvas);
 
+  let shown: () => void = () => undefined;
+  const first = new Promise<void>((done) => (shown = done));
   let raf = 0;
   let last = performance.now();
   let t = 0;
@@ -122,10 +124,13 @@ export function live(
     p.vy += ((p.y - py) / dt - p.vy) * 0.4;
     p.on += ((over ? 1 : 0) - p.on) * (1 - Math.exp(-dt * 5));
     opts.frame({ dt, t, w, h, p });
+    shown();
   }
   raf = requestAnimationFrame(tick);
 
   return {
+    /** Done once there is something on the canvas. */
+    first,
     /** Measure and lay out again: once a face has loaded, or the page has moved something. */
     refresh: size,
     /** Start and stop with the rest of the page. */
@@ -163,6 +168,11 @@ export function createPass() {
       mesh.material = material;
       renderer.setRenderTarget(target);
       renderer.render(scene, camera);
+    },
+    /** Build a pass's program ahead of its first use, without holding the page up. */
+    ready(renderer: THREE.WebGLRenderer, material: THREE.Material) {
+      mesh.material = material;
+      return renderer.compileAsync(scene, camera);
     },
     dispose: () => geo.dispose(),
   };

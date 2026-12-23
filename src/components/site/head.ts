@@ -6,8 +6,10 @@ import siteCss from "@/styles/site.css?url";
  */
 export const DISPLAY = '"Special Gothic Expanded One", "Arial Black", sans-serif';
 export const SITE_FONT = '"Geologica", system-ui, sans-serif';
-export const FONTS =
-  "https://fonts.googleapis.com/css2?family=Geologica:wght,CRSV,SHRP@100..900,0,0..100&family=Special+Gothic+Expanded+One&display=swap";
+/** The big face, fetched ahead of site.css asking for it (same address there). The text face can wait
+    its turn: until it lands the words are set in one that takes the same room. */
+const FACE =
+  "https://fonts.gstatic.com/s/specialgothicexpandedone/v2/IurO6Zxk74-YaYk1r3HOet4g75ENmBxUmOK61tA0Iu5QmJF_CBYFvA.woff2";
 
 /** Where the site lives. Set VITE_SITE_URL when it gets its own domain. */
 export const SITE_URL = (
@@ -51,7 +53,13 @@ export function siteHead({
   return {
     meta,
     links: [
-      { rel: "stylesheet", href: FONTS },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: FACE,
+        crossOrigin: "anonymous" as const,
+      },
       { rel: "stylesheet", href: siteCss },
       ...css.map((href) => ({ rel: "stylesheet", href })),
       ...(path ? [{ rel: "canonical", href: SITE_URL + path }] : []),

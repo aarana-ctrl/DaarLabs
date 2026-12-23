@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { useRef, useState } from "react";
+import { Pic } from "./Pic";
 import type { Shot } from "@/lib/projects-data";
 
 /** A screenshot that opens full size. The browser's own dialog holds focus, closes on Escape and gives focus back. */
@@ -18,11 +19,15 @@ export function ZoomShot({ shot, eager = false }: { shot: Shot; eager?: boolean 
           ref.current?.showModal();
         }}
       >
-        <img
+        <Pic
           src={shot.image}
           alt={shot.caption}
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
+          eager={eager}
+          sizes={
+            shot.device === "mobile"
+              ? "(max-width: 860px) 66vw, 28vw"
+              : "(max-width: 1440px) 94vw, 1360px"
+          }
         />
       </button>
       <figcaption className="cs-cap">{shot.caption}</figcaption>
@@ -34,7 +39,7 @@ export function ZoomShot({ shot, eager = false }: { shot: Shot; eager?: boolean 
       >
         {open && (
           <div className="cs-zoom-in" onClick={close}>
-            <img src={shot.image} alt={shot.caption} />
+            <Pic src={shot.image} alt={shot.caption} eager />
             <div className="cs-zoom-bar">
               <p>{shot.caption}</p>
               <button type="button" className="dl-btn" onClick={close}>

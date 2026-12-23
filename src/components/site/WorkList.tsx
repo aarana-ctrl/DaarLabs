@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { projects, type Project, type ProjectCategory } from "@/lib/projects-data";
+import { Pic } from "./Pic";
 import { stateOf, vtName, word } from "./project";
 
 type Filter = "All" | ProjectCategory;
@@ -26,7 +27,7 @@ export function WorkList() {
         <h2 id="wl-h" className="wl-title">
           All {word(projects.length)}
         </h2>
-        <div className="wl-filter" role="group" aria-label="Show">
+        <div className="dl-choice" role="group" aria-label="Show">
           {filters.map((f) => (
             <button key={f} type="button" aria-pressed={f === filter} onClick={() => setFilter(f)}>
               {LABEL[f]}
@@ -102,18 +103,18 @@ export function WorkList() {
 }
 
 function Picture({ p }: { p: Project }) {
-  if (p.cover) return <img src={p.cover} alt="" loading="lazy" decoding="async" />;
+  if (p.cover) return <Pic src={p.cover} alt="" sizes="(max-width: 860px) 92vw, 52vw" />;
   if (p.coverPhones)
     return (
       <span className="wl-phones">
         {p.coverPhones.map((src) => (
-          <img key={src} src={src} alt="" loading="lazy" decoding="async" />
+          <Pic key={src} src={src} alt="" sizes="200px" />
         ))}
       </span>
     );
   return (
     <span className="wl-none">
-      <img src="/trident/still.webp" alt="" loading="lazy" decoding="async" />
+      <img src="/trident/art-560.webp" alt="" loading="lazy" decoding="async" />
       <span>No screens to show yet</span>
     </span>
   );
