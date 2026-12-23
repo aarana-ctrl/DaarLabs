@@ -21,6 +21,8 @@ export type Project = {
   coverPhones?: string[];
   /** Card thumbnail. A light-toned image reads best against the dark cards. */
   thumbnail?: string;
+  /** The same screen in two themes, shown first on the detail page, switchable. */
+  themes?: Themes;
   /** Shown under the gallery when captures have redactions. */
   imageNote?: string;
   /** Explains a missing device group in the gallery, e.g. mobile still in build. */
@@ -43,6 +45,12 @@ export type Shot = {
   image: string;
   device?: ShotDevice;
   theme?: ShotTheme;
+};
+
+/** One screen as it looks in two of the product's own themes. */
+export type Themes = {
+  caption: string;
+  looks: [{ name: string; image: string }, { name: string; image: string }];
 };
 
 export type FeatureGroup = {
@@ -106,8 +114,7 @@ export const projects: Project[] = [
       },
       {
         title: "Course Details With Real Data",
-        blurb:
-          "Open any course and everything you'd normally open four tabs for is already there.",
+        blurb: "Open any course and everything you'd normally open four tabs for is already there.",
         items: [
           "DawgPath grade distribution — tap a bar for the exact % who earned each grade",
           "Professor ratings pulled live from RateMyProfessors",
@@ -179,6 +186,13 @@ export const projects: Project[] = [
         device: "desktop",
       },
     ],
+    themes: {
+      caption: "Plan board — drag courses across quarters",
+      looks: [
+        { name: "Goa Beaches", image: "/projects/liquid/plan-timeline-goa.jpg" },
+        { name: "Tea Gardens", image: "/projects/liquid/plan-timeline-tea.jpg" },
+      ],
+    },
     thumbnail: "/projects/liquid/plan-timeline-tea.jpg",
     mobileStatus:
       "Liquid is built for the desktop web — planning a degree needs the room — so there's no mobile app for this one.",
@@ -221,8 +235,7 @@ export const projects: Project[] = [
       },
       {
         title: "Sessions",
-        blurb:
-          "A session is a single poker night, started and managed from the table page.",
+        blurb: "A session is a single poker night, started and managed from the table page.",
         items: [
           "Players log their own buy-in and final chip amount at the end of the night",
           "A live balance bar shows the total net, which must reach $0 before settlement",
@@ -270,8 +283,7 @@ export const projects: Project[] = [
       },
       {
         title: "Analytics",
-        blurb:
-          "Personal stats rolled up across every table a player belongs to.",
+        blurb: "Personal stats rolled up across every table a player belongs to.",
         items: [
           "Cumulative P&L chart with a per-session toggle",
           "Win rate plus best and worst session",
@@ -374,8 +386,7 @@ export const projects: Project[] = [
       },
       {
         title: "Natural Language Input",
-        blurb:
-          "Type a task the way you'd say it and TaskFlow works out when it's due.",
+        blurb: "Type a task the way you'd say it and TaskFlow works out when it's due.",
         items: [
           '"finish essay by friday" → due this Friday',
           '"chem lab report monday at 11:59pm" → due Monday 11:59 PM',
@@ -557,8 +568,7 @@ export const projects: Project[] = [
       },
       {
         title: "Findings You Can Actually Act On",
-        blurb:
-          "Every result is written for the person who owns the site, not for a security team.",
+        blurb: "Every result is written for the person who owns the site, not for a security team.",
         items: [
           "A plain-English title, why it matters, and exactly where it lives",
           "An AI-written patch for each finding, plus a step to verify the fix worked",
@@ -692,15 +702,7 @@ export const projects: Project[] = [
     ],
     screenshots: [],
     line: "Clear, cited answers to immigration, tax and everyday legal questions.",
-    stack: [
-      "HTML/CSS/JS",
-      "Vercel",
-      "Postgres",
-      "pgvector",
-      "Python",
-      "RAG",
-      "GitHub Actions",
-    ],
+    stack: ["HTML/CSS/JS", "Vercel", "Postgres", "pgvector", "Python", "RAG", "GitHub Actions"],
     year: "2026",
   },
 ];

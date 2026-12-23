@@ -52,10 +52,47 @@
   gap: 10px;
 }
 
+/* the storm behind it: the half ring stands up from behind the product's screen */
+.cs-top {
+  /* how tall what leads the page is, from its width */
+  --w: min(100cqw - 2 * var(--gutter), var(--max));
+  --lead: calc(var(--w) * 0.503 + 36px);
+  position: relative;
+  isolation: isolate;
+}
+.cs-top[data-lead="pour"] {
+  --lead: calc(var(--w) * 0.503 + 58px);
+}
+.cs-top[data-lead="phones"] {
+  --lead: calc(var(--w) * 0.66 + 60px);
+}
+.cs-top[data-lead="none"] {
+  --lead: 44svh;
+}
+.cs-top .dl-storm {
+  --rr: calc(var(--w) * 0.4);
+  --rx: 50cqw;
+  --ry: calc(100cqh - var(--lead) + 0.76 * var(--rr));
+}
+.cs-top :is(.cs-lead, .cs-none, .cs-phones) {
+  margin-top: calc(min(100vw - 2 * var(--gutter), var(--max)) * 0.096 + 36px);
+}
+@media (max-width: 860px) {
+  .cs-top[data-lead="pour"] {
+    --lead: calc(var(--w) * 0.503 + 96px);
+  }
+  .cs-top[data-lead="phones"] {
+    --lead: calc(66cqw * 2.17 + 60px);
+  }
+  .cs-top .dl-storm {
+    --rr: calc(var(--w) * 0.46);
+  }
+}
+
 /* the lead picture: it opens to the edges of the page as you scroll into it */
 .cs-lead {
   width: min(100% - 2 * var(--gutter), var(--max));
-  margin: clamp(48px, 8svh, 88px) auto 0;
+  margin-inline: auto;
 }
 .cs-lead img {
   width: 100%;
@@ -93,6 +130,51 @@
   margin-top: 12px;
   color: var(--fg-2);
   font-size: 15px;
+}
+
+/* one screen, two themes */
+.cs-pour-frame {
+  position: relative;
+  aspect-ratio: 1600 / 802;
+  overflow: clip;
+  border-radius: 12px;
+  background: var(--bg-raised);
+  outline: 1px solid var(--rule);
+  outline-offset: -1px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.cs-pour-frame :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cs-pour-frame img:nth-of-type(2) {
+  clip-path: circle(0% at 50% 100%);
+  transition: clip-path 900ms var(--ease-in-out);
+}
+.cs-pour-frame img:nth-of-type(2)[data-on] {
+  clip-path: circle(120% at 50% 100%);
+}
+.cs-pour-frame canvas {
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+}
+.cs-pour[data-gl] canvas {
+  opacity: 1;
+}
+.cs-pour-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 14px;
+}
+.cs-pour-foot .cs-cap {
+  margin: 0;
 }
 
 .cs-sec {
@@ -209,7 +291,7 @@
   gap: 8px;
   width: min(100% - 2 * var(--gutter), var(--max));
   min-height: 44svh;
-  margin: clamp(48px, 8svh, 88px) auto 0;
+  margin-inline: auto;
   padding: clamp(24px, 3vw, 48px);
   overflow: clip;
   border-radius: 12px;
@@ -371,7 +453,7 @@
 /* the lead picture opens as it comes up the page, where the browser can tie the two together */
 @media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
   @supports (animation-timeline: view()) {
-    .cs-lead .cs-frame {
+    .cs-lead :is(.cs-frame, .cs-pour-frame) {
       animation: cs-open linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
@@ -409,6 +491,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .cs-frame img,
+  .cs-pour-frame img:nth-of-type(2),
   .cs-next .cs-name,
   .cs-next-pic {
     transition: none;
@@ -417,4 +500,15 @@
 /* the next product's name sits over its picture without touching it */
 .cs-next {
   position: relative;
+}
+
+/* each part of the write-up settles as it comes up the page */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .cs-sec :is(.cs-h2, .cs-prose, .cs-points li, .cs-group, .cs-shots figure) {
+      animation: dl-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 220px);
+    }
+  }
 }

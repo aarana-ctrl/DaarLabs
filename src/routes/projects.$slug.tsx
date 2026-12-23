@@ -3,6 +3,9 @@ import { ArrowUpRight } from "lucide-react";
 import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
 import { SITE_URL, siteHead } from "@/components/site/head";
 import { useScripted } from "@/components/site/hooks";
+import { Pic } from "@/components/site/Pic";
+import { Pour } from "@/components/site/Pour";
+import { Storm } from "@/components/site/Storm";
 import { platformOf, stateOf, vtName } from "@/components/site/project";
 import { idOf, ReadingMap } from "@/components/site/ReadingMap";
 import { ZoomShot } from "@/components/site/Zoom";
@@ -41,90 +44,110 @@ function CaseStudy() {
   const rootRef = useScripted<HTMLDivElement>();
   const next = projects[(projects.findIndex((q) => q.slug === p.slug) + 1) % projects.length]!;
 
-  const desktop = p.screenshots.filter((s) => s.device !== "mobile");
+  // the pictures shown together at the top aren't shown again below
+  const paired = p.themes?.looks.map((l) => l.image) ?? [];
+  const desktop = p.screenshots.filter((s) => s.device !== "mobile" && !paired.includes(s.image));
   const phones = p.screenshots.filter((s) => s.device === "mobile");
-  const [lead, ...rest] = desktop;
+  const lead = p.themes ? undefined : desktop[0];
+  const rest = lead ? desktop.slice(1) : desktop;
   const platform = platformOf(p);
 
   return (
     <div className="dl cs" ref={rootRef} key={p.slug}>
       <SiteNav />
       <main id="main" tabIndex={-1}>
-        <header className="dl-wrap cs-head">
-          <Link to="/projects" viewTransition className="dl-link cs-back">
-            All the work
-          </Link>
-          <h1 className="cs-name">
-            <span style={{ viewTransitionName: vtName(p) }}>{p.name}</span>
-          </h1>
-          <div className="cs-intro">
-            <div className="cs-meta">
-              <p className="cs-line">{p.line}</p>
-              <div className="cs-act">
-                {p.liveUrl && (
-                  <a
-                    className="dl-btn dl-btn-primary"
-                    href={p.liveUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                  >
-                    Open {p.name}
-                    <ArrowUpRight aria-hidden />
-                  </a>
-                )}
-                {p.url && (
-                  <a className="dl-btn" href={p.url} target="_blank" rel="noreferrer noopener">
-                    Read the source
-                    <ArrowUpRight aria-hidden />
-                  </a>
-                )}
+        <div
+          className="cs-top"
+          data-lead={p.themes ? "pour" : lead ? "shot" : phones.length ? "phones" : "none"}
+        >
+          <Storm />
+          <header className="dl-wrap cs-head">
+            <Link to="/projects" viewTransition className="dl-link cs-back">
+              All the work
+            </Link>
+            <h1 className="cs-name">
+              <span style={{ viewTransitionName: vtName(p) }}>{p.name}</span>
+            </h1>
+            <div className="cs-intro">
+              <div className="cs-meta">
+                <p className="cs-line">{p.line}</p>
+                <div className="cs-act">
+                  {p.liveUrl && (
+                    <a
+                      className="dl-btn dl-btn-primary"
+                      data-strike
+                      href={p.liveUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                    >
+                      Open {p.name}
+                      <ArrowUpRight aria-hidden />
+                    </a>
+                  )}
+                  {p.url && (
+                    <a
+                      className="dl-btn"
+                      data-strike
+                      href={p.url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                    >
+                      Read the source
+                      <ArrowUpRight aria-hidden />
+                    </a>
+                  )}
+                </div>
               </div>
+              <dl className="cs-facts">
+                <div>
+                  <dt>Status</dt>
+                  <dd className="cs-state" data-live={p.liveUrl ? "" : undefined}>
+                    {stateOf(p)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Built in</dt>
+                  <dd>{p.stack.join(", ")}</dd>
+                </div>
+                {!p.liveUrl && (
+                  <div>
+                    <dt>Runs on</dt>
+                    <dd>{platform.charAt(0).toUpperCase() + platform.slice(1)}</dd>
+                  </div>
+                )}
+                {!p.url && (
+                  <div>
+                    <dt>Source</dt>
+                    <dd>Private for now</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Year</dt>
+                  <dd>{p.year}</dd>
+                </div>
+              </dl>
             </div>
-            <dl className="cs-facts">
-              <div>
-                <dt>Status</dt>
-                <dd className="cs-state" data-live={p.liveUrl ? "" : undefined}>
-                  {stateOf(p)}
-                </dd>
-              </div>
-              <div>
-                <dt>Built in</dt>
-                <dd>{p.stack.join(", ")}</dd>
-              </div>
-              {!p.liveUrl && (
-                <div>
-                  <dt>Runs on</dt>
-                  <dd>{platform.charAt(0).toUpperCase() + platform.slice(1)}</dd>
-                </div>
-              )}
-              {!p.url && (
-                <div>
-                  <dt>Source</dt>
-                  <dd>Private for now</dd>
-                </div>
-              )}
-              <div>
-                <dt>Year</dt>
-                <dd>{p.year}</dd>
-              </div>
-            </dl>
-          </div>
-        </header>
+          </header>
 
-        {lead ? (
-          <div className="cs-lead">
-            <ZoomShot shot={lead} eager />
-          </div>
-        ) : phones.length > 0 ? (
-          <div className="dl-wrap">
-            <Phones shots={phones.slice(0, 3)} />
-          </div>
-        ) : (
-          <div className="cs-none">
-            <img src="/trident/still.webp" alt="" />
-            <p>{p.note}. There are no screens to show yet.</p>
-          </div>
-        )}
+          {p.themes ? (
+            <div className="cs-lead">
+              <Pour themes={p.themes} />
+            </div>
+          ) : lead ? (
+            <div className="cs-lead">
+              <ZoomShot shot={lead} eager />
+            </div>
+          ) : phones.length > 0 ? (
+            <div className="dl-wrap">
+              <Phones shots={phones.slice(0, 3)} />
+            </div>
+          ) : (
+            <div className="cs-none">
+              <img src="/trident/art-1120.webp" alt="" />
+              <p>{p.note}. There are no screens to show yet.</p>
+            </div>
+          )}
+        </div>
 
         <section className="dl-wrap cs-sec" aria-labelledby="cs-about">
           <div className="cs-two">
@@ -146,7 +169,7 @@ function CaseStudy() {
 
         {p.features && p.features.length > 0 && <Walk groups={p.features} />}
 
-        {(rest.length > 0 || (lead && phones.length > 0) || phones.length > 3) && (
+        {(rest.length > 0 || ((lead || p.themes) && phones.length > 0) || phones.length > 3) && (
           <section className="dl-wrap cs-sec" aria-labelledby="cs-screens">
             <h2 id="cs-screens" className="cs-h2">
               More of it
@@ -158,7 +181,7 @@ function CaseStudy() {
                 ))}
               </div>
             )}
-            {lead ? (
+            {lead || p.themes ? (
               phones.length > 0 && <Phones shots={phones} />
             ) : (
               <Phones shots={phones.slice(3)} />
@@ -185,7 +208,7 @@ function CaseStudy() {
               <span style={{ viewTransitionName: vtName(next) }}>{next.name}</span>
             </span>
           </div>
-          {next.cover && <img className="cs-next-pic" src={next.cover} alt="" loading="lazy" />}
+          {next.cover && <Pic className="cs-next-pic" src={next.cover} alt="" sizes="540px" />}
         </Link>
         <ContactClose />
       </main>

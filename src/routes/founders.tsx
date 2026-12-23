@@ -4,6 +4,8 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { ContactClose, GITHUB, LINKEDIN, SiteFooter, SiteNav } from "@/components/site/Chrome";
 import { siteHead } from "@/components/site/head";
 import { reducedMotion, useScripted } from "@/components/site/hooks";
+import { Storm } from "@/components/site/Storm";
+import { Pic } from "@/components/site/Pic";
 import { ProjectRows } from "@/components/site/ProjectRows";
 import pagesCss from "@/styles/pages.css?url";
 import rowsCss from "@/styles/rows.css?url";
@@ -30,27 +32,47 @@ function Founder() {
     <div className="dl fo" ref={rootRef}>
       <SiteNav />
       <main id="main" tabIndex={-1}>
-        <section className="dl-wrap fo-head" aria-labelledby="fo-h">
-          <h1 id="fo-h" className="fo-name">
-            <span>Aaditya</span> <span>Rana</span>
-          </h1>
-          <figure className="fo-photo">
-            <img src="/founders/aaditya-rana.jpg" alt="Aaditya Rana" width={1200} height={1500} />
-          </figure>
-          <div className="fo-intro">
-            <p className="fo-role">Founder &amp; Chief Visionary of DaarLabs</p>
-            <div className="fo-links">
-              <a className="dl-btn" href={LINKEDIN} target="_blank" rel="noreferrer noopener">
-                LinkedIn
-                <ArrowUpRight aria-hidden />
-              </a>
-              <a className="dl-btn" href={GITHUB} target="_blank" rel="noreferrer noopener">
-                GitHub
-                <ArrowUpRight aria-hidden />
-              </a>
+        <div className="fo-top">
+          <Storm />
+          <section className="dl-wrap fo-head" aria-labelledby="fo-h">
+            <h1 id="fo-h" className="fo-name">
+              <span>Aaditya</span> <span>Rana</span>
+            </h1>
+            <figure className="fo-photo">
+              <Pic
+                src="/founders/aaditya-rana.jpg"
+                alt="Aaditya Rana"
+                sizes="(max-width: 860px) 92vw, 38vw"
+                eager
+              />
+            </figure>
+            <div className="fo-intro">
+              <p className="fo-role">Founder &amp; Chief Visionary of DaarLabs</p>
+              <div className="fo-links">
+                <a
+                  className="dl-btn"
+                  data-strike
+                  href={LINKEDIN}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  LinkedIn
+                  <ArrowUpRight aria-hidden />
+                </a>
+                <a
+                  className="dl-btn"
+                  data-strike
+                  href={GITHUB}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  GitHub
+                  <ArrowUpRight aria-hidden />
+                </a>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
         <div className="dl-wrap">
           <Say />

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { SiteFooter, SiteNav } from "@/components/site/Chrome";
 import { siteHead } from "@/components/site/head";
 import { useScripted } from "@/components/site/hooks";
+import { Storm } from "@/components/site/Storm";
 import { idOf, ReadingMap } from "@/components/site/ReadingMap";
 import { CONTACT_EMAIL } from "@/lib/contact-shared";
 import pagesCss from "@/styles/pages.css?url";
@@ -55,10 +56,13 @@ function Privacy() {
     <div className="dl" ref={rootRef}>
       <SiteNav />
       <main id="main" tabIndex={-1}>
-        <header className="dl-wrap pv-head">
-          <h1>Privacy</h1>
-          <p>Last updated {LAST_UPDATED}</p>
-        </header>
+        <div className="pv-top">
+          <Storm />
+          <header className="dl-wrap pv-head">
+            <h1>Privacy</h1>
+            <p>Last updated {LAST_UPDATED}</p>
+          </header>
+        </div>
         <div className="dl-wrap pv-body">
           <ReadingMap label="In this policy" titles={TITLES} />
           <div>
