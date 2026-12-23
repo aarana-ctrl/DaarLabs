@@ -34,23 +34,41 @@ export const Route = createFileRoute("/")({
 const pose = (
   [x, y, size]: [number, number, number],
   [lean, turn]: [number, number],
-  storm: 0 | 1,
   [rx, ry, r, tilt]: [number, number, number, number],
-): Pose => ({ x, y, size, lean, turn, storm, ring: { x: rx, y: ry, r, arc: 1, lean: tilt } });
+): Pose => ({ x, y, size, lean, turn, ring: { x: rx, y: ry, r, arc: 1, lean: tilt } });
+
+/** The trident's width on the first screen, before a pose sizes it. */
+const unit = (w: number, h: number, narrow: boolean) =>
+  narrow ? Math.min(w * 0.72, h * 0.34) : Math.min(h * 0.6, w * 0.4);
+
+/** On a phone the name is stacked: the head and drum fill the gap between its two words. */
+const between = () => {
+  const { innerWidth: w, innerHeight: h } = window;
+  const word = Math.min(w * 0.345, h * 0.22) * 0.8;
+  const top = 84 + word;
+  const foot = h - Math.max(h * 0.03, 20) - 196 - word;
+  const width = Math.max(h * 0.2, Math.min(w * 0.68, (foot - top + 34) / 1.43));
+  const y = (top - 24 + width * 0.739) / h;
+  return pose(
+    [0.5, y, width / unit(w, h, true)],
+    [0, 0],
+    [0.5, y - 0.018, (width * 0.485) / Math.min(w * 1.25, h), 0],
+  );
+};
 
 const poses = (narrow: boolean): Pose[] =>
   narrow
     ? [
-        pose([0.5, 0.38, 1], [0, 0], 0, [0.5, 0.36, 0.27, 0]),
-        pose([0.5, 0.3, 0.92], [0.1, 0.1], 1, [0.5, 0.29, 0.25, 0.2]),
-        pose([0.5, 0.29, 0.9], [-0.06, -0.1], 1, [0.5, 0.28, 0.24, -0.2]),
-        pose([0.79, 0.24, 0.56], [-0.1, 0], 0, [0.79, 0.23, 0.16, 0]),
+        between(),
+        pose([0.5, 0.3, 0.92], [0.1, 0.1], [0.5, 0.29, 0.25, 0.2]),
+        pose([0.5, 0.29, 0.9], [-0.06, -0.1], [0.5, 0.28, 0.24, -0.2]),
+        pose([0.79, 0.24, 0.56], [-0.1, 0], [0.79, 0.23, 0.16, 0]),
       ]
     : [
-        pose([0.494, 0.53, 1], [0, 0], 0, [0.494, 0.5, 0.41, 0]),
-        pose([0.79, 0.55, 1.04], [-0.16, -0.22], 1, [0.8, 0.5, 0.375, -0.34]),
-        pose([0.8, 0.54, 1], [-0.04, -0.08], 1, [0.8, 0.49, 0.375, -0.1]),
-        pose([0.77, 0.53, 0.96], [-0.1, -0.1], 0, [0.77, 0.5, 0.4, -0.2]),
+        pose([0.494, 0.53, 1], [0, 0], [0.494, 0.5, 0.41, 0]),
+        pose([0.79, 0.55, 1.04], [-0.16, -0.22], [0.8, 0.5, 0.375, -0.34]),
+        pose([0.8, 0.54, 1], [-0.04, -0.08], [0.8, 0.49, 0.375, -0.1]),
+        pose([0.77, 0.53, 0.96], [-0.1, -0.1], [0.77, 0.5, 0.4, -0.2]),
       ];
 
 const smooth = (x: number) => ((t) => t * t * (3 - 2 * t))(Math.min(1, Math.max(0, x)));
@@ -83,7 +101,7 @@ function Home() {
     return 1 - smooth((off - 0.05) / 0.12);
   };
 
-  const { canvasRef, gl, handle } = useStage<HomeHandle>(async (canvas, reduced) => {
+  const { canvasRef, gl } = useStage<HomeHandle>(async (canvas, reduced) => {
     const [{ mountHome }] = await Promise.all([
       import("@/components/three/home-scene"),
       document.fonts?.load('200px "Special Gothic Expanded One"').catch(() => undefined),
@@ -95,21 +113,18 @@ function Home() {
       reduced,
       stage,
       words,
-      door: words.find((w) => w.dataset.w === "work"),
-      alive: true,
       settled: Promise.all(
         words.flatMap((x) => x.getAnimations()).map((a) => a.finished.catch(() => undefined)),
       ),
       poses,
       at,
       rest,
-      unit: (w, h) => (w > 860 ? Math.min(h * 0.6, w * 0.4) : Math.min(w * 0.72, h * 0.34)),
+      unit,
     });
   });
-  const strike = (on: boolean) => () => handle.current?.strike(on);
 
   return (
-    <div className="dl hx" data-mood="calm" data-gl={gl} ref={rootRef}>
+    <div className="dl hx" data-gl={gl} ref={rootRef}>
       <SiteNav />
       <main id="main" tabIndex={-1}>
         <div className="hx-stage" ref={stageRef}>
@@ -120,7 +135,7 @@ function Home() {
           </div>
 
           <section className="hx-hero" aria-labelledby="hx-name">
-            <img className="hx-still" src="/trident/black.webp" alt="" />
+            <img className="hx-still" src="/trident/still.webp" alt="" />
             <h1 id="hx-name" className="hx-name">
               <span className="dl-sr">DaarLabs</span>
               <span className="hx-word" data-w="daar" aria-hidden>
@@ -133,10 +148,10 @@ function Home() {
             <div className="hx-intro">
               <p className="hx-lede">{LEDE}</p>
               <div className="hx-act">
-                <Link to="/projects" viewTransition className="dl-btn dl-btn-primary">
+                <Link to="/projects" viewTransition className="dl-btn dl-btn-primary" data-strike>
                   See the work
                 </Link>
-                <Link to="/contact" viewTransition className="dl-btn">
+                <Link to="/contact" viewTransition className="dl-btn" data-strike>
                   Get in touch
                 </Link>
               </div>
@@ -173,7 +188,7 @@ function Home() {
                     </div>
                   ))}
                 </dl>
-                <Link to="/founders" viewTransition className="dl-btn">
+                <Link to="/founders" viewTransition className="dl-btn" data-strike>
                   About Aaditya
                 </Link>
               </div>
@@ -182,15 +197,7 @@ function Home() {
 
           <section className="hx-into" aria-labelledby="hx-work">
             <h2 id="hx-work">
-              <Link
-                to="/projects"
-                viewTransition
-                className="hx-door"
-                onPointerEnter={strike(true)}
-                onPointerLeave={strike(false)}
-                onFocus={strike(true)}
-                onBlur={strike(false)}
-              >
+              <Link to="/projects" viewTransition className="hx-door" data-strike="letters">
                 <span className="hx-word" data-w="work">
                   Work
                 </span>
@@ -202,13 +209,7 @@ function Home() {
                 each one does, how it was built, and where to try it.
               </p>
               <div className="hx-act">
-                <Link
-                  to="/projects"
-                  viewTransition
-                  className="dl-btn dl-btn-primary"
-                  onPointerEnter={strike(true)}
-                  onPointerLeave={strike(false)}
-                >
+                <Link to="/projects" viewTransition className="dl-btn dl-btn-primary" data-strike>
                   See the work
                 </Link>
               </div>

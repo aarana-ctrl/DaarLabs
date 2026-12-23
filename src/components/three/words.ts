@@ -1,7 +1,10 @@
 import * as THREE from "three";
 
-/** An element's words as the browser laid them out, letter by letter, on a plane in page pixels. */
-export function createWords(el: HTMLElement, color: string) {
+/**
+ * An element's words as the browser laid them out, letter by letter, on a plane in page pixels. With
+ * a shade, light that passes behind them dies away before it reaches a letter, so none is filled in.
+ */
+export function createWords(el: HTMLElement, color: string, shade?: string) {
   const mat = new THREE.MeshBasicMaterial({
     transparent: true,
     depthTest: false,
@@ -30,6 +33,7 @@ export function createWords(el: HTMLElement, color: string) {
       c.scale(k, k);
       c.font = `${st.fontWeight} ${size}px ${st.fontFamily}`;
       c.fillStyle = color;
+      const letters: [string, number, number][] = [];
       const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       const range = document.createRange();
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
@@ -42,13 +46,20 @@ export function createWords(el: HTMLElement, color: string) {
           const m = c.measureText(text[i]!);
           const asc = m.fontBoundingBoxAscent;
           const box = asc + m.fontBoundingBoxDescent;
-          c.fillText(
+          letters.push([
             text[i]!,
             r.left - b.left + pad,
             r.top - b.top + pad + (r.height - box) / 2 + asc,
-          );
+          ]);
         }
       }
+      if (shade) {
+        c.shadowColor = shade;
+        c.shadowBlur = size * 0.13 * k;
+        for (let n = 0; n < 2; n++) for (const l of letters) c.fillText(...l);
+        c.shadowColor = "transparent";
+      }
+      for (const l of letters) c.fillText(...l);
       tex?.dispose();
       tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.NoColorSpace;

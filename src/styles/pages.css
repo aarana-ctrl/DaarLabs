@@ -1,4 +1,4 @@
-/* pages: founder, contact, privacy, not found · custom · genre atmospheric · signature: the calm side of the house; on contact the black trident answers the message with the storm */
+/* pages: founder, contact, privacy, not found · custom · genre atmospheric · signature: the quiet pages; on contact the trident answers a sent message with lightning */
 /* critique: each page is one subject at full size: a person, a form, a document; nothing decorates them */
 /* answered: the form says what is wrong beside the field; sent and failed are announced; the policy text is untouched and its map follows the reader */
 
@@ -284,32 +284,12 @@
   gap: 0 28px;
   margin-top: clamp(24px, 4svh, 40px);
 }
-@media (scripting: enabled) {
-  /* what's written takes whichever of black and white the ground isn't, for when the storm goes by */
-  .co-stage:not([data-gl="off"]) .co-in {
-    mix-blend-mode: difference;
-    color: #fff;
-    --fg: #fff;
-    --fg-2: #cfcfcf;
-    --rule-2: rgb(255 255 255 / 0.5);
-    --loud: #fff;
-    --loud-hi: #dcdcdc;
-    --loud-ink: #000;
-    --bad: #fff;
-  }
-  /* once it has the whole page, plain white */
-  .co-stage[data-gl="on"][data-storm] .co-in {
-    mix-blend-mode: normal;
-    --loud-ink: #06080a;
-  }
-  .co:not([data-gl="off"]) .dl-nav:not([data-solid]) {
-    mix-blend-mode: difference;
-    --fg: #fff;
-    --fg-2: #cfcfcf;
-    color: #fff;
+@media (max-width: 860px) and (min-aspect-ratio: 1/1) {
+  .co-in > * {
+    width: min(100%, 54vw);
   }
 }
-@media (max-width: 860px) {
+@media (max-width: 860px) and (max-aspect-ratio: 1/1) {
   .co-in {
     align-content: start;
     padding-top: calc(var(--nav-h) + 40svh);

@@ -5,7 +5,7 @@ import { siteHead } from "@/components/site/head";
 import { useScripted } from "@/components/site/hooks";
 import { idOf, ReadingMap } from "@/components/site/ReadingMap";
 import { CONTACT_EMAIL } from "@/lib/contact-shared";
-import calmCss from "@/styles/calm.css?url";
+import pagesCss from "@/styles/pages.css?url";
 import mapCss from "@/styles/map.css?url";
 
 export const Route = createFileRoute("/privacy")({
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/privacy")({
       title: "Privacy Policy — DaarLabs",
       path: "/privacy",
       description: "How DaarLabs handles your data.",
-      css: [calmCss, mapCss],
+      css: [pagesCss, mapCss],
     });
     return { ...head, meta: [...head.meta, { name: "robots", content: "index,follow" }] };
   },
@@ -52,7 +52,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Privacy() {
   const rootRef = useScripted<HTMLDivElement>();
   return (
-    <div className="dl" data-mood="calm" ref={rootRef}>
+    <div className="dl" ref={rootRef}>
       <SiteNav />
       <main id="main" tabIndex={-1}>
         <header className="dl-wrap pv-head">

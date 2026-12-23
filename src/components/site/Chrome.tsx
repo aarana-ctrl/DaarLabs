@@ -163,6 +163,7 @@ export function ContactClose({ title = "Hiring, or building something?" }: { tit
         <button
           type="button"
           className="dl-copy"
+          data-strike
           onClick={copy}
           data-copied={copied || undefined}
           aria-label={copied ? "Email address copied" : `Copy the email address, ${CONTACT_EMAIL}`}

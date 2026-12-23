@@ -5,7 +5,7 @@ import { ContactClose, GITHUB, LINKEDIN, SiteFooter, SiteNav } from "@/component
 import { siteHead } from "@/components/site/head";
 import { reducedMotion, useScripted } from "@/components/site/hooks";
 import { ProjectRows } from "@/components/site/ProjectRows";
-import calmCss from "@/styles/calm.css?url";
+import pagesCss from "@/styles/pages.css?url";
 import rowsCss from "@/styles/rows.css?url";
 
 export const Route = createFileRoute("/founders")({
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/founders")({
       title: "Founder — DaarLabs",
       description: "Aaditya Rana, founder of DaarLabs.",
       path: "/founders",
-      css: [calmCss, rowsCss],
+      css: [pagesCss, rowsCss],
     }),
   component: Founder,
 });
@@ -27,7 +27,7 @@ const SAY = [
 function Founder() {
   const rootRef = useScripted<HTMLDivElement>();
   return (
-    <div className="dl fo" data-mood="calm" ref={rootRef}>
+    <div className="dl fo" ref={rootRef}>
       <SiteNav />
       <main id="main" tabIndex={-1}>
         <section className="dl-wrap fo-head" aria-labelledby="fo-h">

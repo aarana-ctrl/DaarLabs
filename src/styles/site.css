@@ -1,8 +1,7 @@
-/* The whole site's tokens, controls, nav, close and footer. Two moods, one system: people and
-   paperwork are calm, the work is the storm. One display face, one text face, one colour: lightning. */
+/* The whole site's tokens, controls, nav, close and footer. One place, the
+   storm, on every page. One display face, one text face, one colour: lightning. */
 
 :root {
-  /* the storm: work, the archive, every case study */
   --bg: #040506;
   --bg-raised: #0b0e12;
   --fg: #eef4fb;
@@ -11,7 +10,7 @@
   --rule: rgb(224 238 252 / 0.13);
   --rule-2: rgb(224 238 252 / 0.28);
   --wash: rgb(224 238 252 / 0.08);
-  /* the loud one is only the ground turned over: black says it on pale, white says it on black */
+  /* the loud one is only the ground turned over: white on black */
   --loud: #eef4fb;
   --loud-hi: #ffffff;
   --loud-ink: #06080a;
@@ -33,29 +32,8 @@
   --edge: max(var(--gutter), (100% - var(--max)) / 2);
   --nav-h: 72px;
 }
-/* the calm: the home's surface, the founder, contact, privacy */
-:root:has(.dl[data-mood="calm"]) {
-  --bg: #eceef0;
-  --bg-raised: #e0e3e6;
-  --fg: #0a0b0d;
-  --fg-2: #3a3f45;
-  --fg-3: #565c63;
-  --rule: rgb(10 11 13 / 0.16);
-  --rule-2: rgb(10 11 13 / 0.36);
-  --wash: rgb(10 11 13 / 0.07);
-  --loud: #0a0b0d;
-  --loud-hi: #2a2e34;
-  --loud-ink: #f2f4f6;
-  --live: #0a5f8c;
-  --bad: #a32414;
-  --shade: rgb(10 16 24 / 0.24);
-  --scrim-strong: rgb(236 238 240 / 0.72);
-  color-scheme: light;
-}
-:root:has(.dl:not([data-mood="calm"])) {
-  color-scheme: dark;
-}
 :root:has(.dl) {
+  color-scheme: dark;
   background-color: var(--bg);
   overflow-x: clip;
   scroll-padding-top: calc(var(--nav-h) + 16px);

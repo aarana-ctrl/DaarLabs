@@ -7,7 +7,7 @@ import { useScripted } from "@/components/site/hooks";
 import type { HomeHandle, Pose } from "@/components/three/home-scene";
 import { CONTACT_EMAIL, LIMITS, validateContact, type ContactResult } from "@/lib/contact-shared";
 import { sendMessage } from "@/lib/send-message";
-import calmCss from "@/styles/calm.css?url";
+import pagesCss from "@/styles/pages.css?url";
 
 export const Route = createFileRoute("/contact")({
   head: () =>
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/contact")({
       title: "Contact — DaarLabs",
       description: "Get in touch with DaarLabs.",
       path: "/contact",
-      css: [calmCss],
+      css: [pagesCss],
     }),
   component: Contact,
 });
@@ -57,7 +57,8 @@ function Contact() {
       poses: (narrow): Pose[] => {
         const k = window.innerHeight / stage.offsetHeight;
         const x = narrow ? 0.56 : 0.77;
-        const y = (narrow ? 0.27 : 0.53) * k;
+        // on a short screen it stands lower, to keep the ring off the menu
+        const y = (narrow ? 0.27 : Math.max(0.53, 0.43 + 84 / window.innerHeight)) * k;
         return [
           {
             x,
@@ -65,14 +66,13 @@ function Contact() {
             size: 1,
             lean: -0.1,
             turn: -0.1,
-            storm: 0,
             ring: { x, y: y - 0.03 * k, r: narrow ? 0.2 : 0.4 * k, arc: 1, lean: -0.2 },
           },
         ];
       },
-      unit: (w) => {
+      unit: (w, _h, narrow) => {
         const h = window.innerHeight;
-        return w > 860 ? Math.min(h * 0.57, w * 0.34) : Math.min(w * 0.5, h * 0.22);
+        return narrow ? Math.min(w * 0.5, h * 0.22) : Math.min(h * 0.57, w * 0.34);
       },
     });
   });
@@ -133,11 +133,11 @@ function Contact() {
     );
 
   return (
-    <div className="dl co" data-mood="calm" data-gl={gl} ref={rootRef}>
+    <div className="dl co" data-gl={gl} ref={rootRef}>
       <SiteNav />
       <main id="main" tabIndex={-1}>
         <div className="co-stage" ref={stageRef} data-gl={gl}>
-          <img className="co-still" src="/trident/black.webp" alt="" />
+          <img className="co-still" src="/trident/still.webp" alt="" />
           <canvas className="co-canvas" ref={canvasRef} aria-hidden />
           <div className="dl-wrap co-in">
             <h1 className="co-h">Write to me</h1>
@@ -163,7 +163,7 @@ function Contact() {
                 <input name="company" type="text" tabIndex={-1} autoComplete="off" />
               </div>
               <div className="co-send co-wide">
-                <button type="submit" className="dl-btn dl-btn-primary" disabled={busy}>
+                <button type="submit" className="dl-btn dl-btn-primary" disabled={busy} data-strike>
                   {busy ? "Sending" : "Send it"}
                 </button>
                 <p role="status">{status === "sent" ? "Got it. I’ll be in touch." : ""}</p>

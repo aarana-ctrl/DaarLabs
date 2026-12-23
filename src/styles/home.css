@@ -1,4 +1,4 @@
-/* page: home · signature: the calm page breaks open onto the storm under it, by itself, under the pointer, and as you scroll */
+/* page: home · signature: the trident in the storm, all of it in view; the pointer lights the carving, the lightning goes to what you are about to press */
 /* four screens in ordinary scroll: the name, the person, the door to the work, how to reach him */
 /* every word is in the page and in order before the scene loads, and stays there without it */
 
@@ -212,42 +212,7 @@
   color: var(--fg);
 }
 
-/* =========================================================================
-   Over the scene, writing takes whichever of black and white its ground isn't
-   ========================================================================= */
 @media (scripting: enabled) {
-  .hx:not([data-gl="off"]) {
-    & :is(.hx-intro, .hx-ink, .hx-talk .dl-close) {
-      mix-blend-mode: difference;
-      color: #fff;
-      --fg: #fff;
-      --fg-2: #d4d4d4;
-      --rule-2: rgb(255 255 255 / 0.5);
-      --wash: rgb(255 255 255 / 0.14);
-      --loud: #fff;
-      --loud-hi: #dcdcdc;
-      --loud-ink: #000;
-    }
-    /* deep in the storm the ground is always black: plain white, with its soft greys */
-    & .hx-stage[data-storm] :is(.hx-intro, .hx-ink, .hx-talk .dl-close) {
-      mix-blend-mode: normal;
-      --fg: #eef4fb;
-      --fg-2: #b9c3cd;
-      color: var(--fg);
-    }
-    & .dl-nav {
-      mix-blend-mode: difference;
-      color: #fff;
-      --fg: #fff;
-      --fg-2: #dedede;
-      --wash: rgb(255 255 255 / 0.16);
-      --loud: #fff;
-    }
-    & .dl-nav[data-solid] {
-      background-color: transparent;
-      border-color: transparent;
-    }
-  }
   /* the scene draws the big words itself, so the trident can stand in front of them */
   .hx[data-gl="on"] .hx-word {
     color: transparent;
@@ -298,7 +263,15 @@
   }
 }
 
-@media (max-width: 860px) {
+/* a phone on its side has the wide layout, with a longer line for the sentence */
+@media (max-width: 860px) and (min-aspect-ratio: 1/1) {
+  .hx-intro {
+    width: 32vw;
+    bottom: 20px;
+  }
+}
+/* the same question the scene asks (NARROW in home-scene.ts) */
+@media (max-width: 860px) and (max-aspect-ratio: 1/1) {
   .hx {
     --big: min(34.5vw, 22svh);
   }
