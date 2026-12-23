@@ -2,9 +2,9 @@
 
 The site of DaarLabs, the studio of Aaditya Rana. Live at [daar-labs.vercel.app](https://daar-labs.vercel.app).
 
-Two worlds share every page: a pale, quiet one for the person, and a storm for the work. The same
-trident stands in both, drawn live in WebGL from one piece of artwork: black steel on the surface,
-lightning underneath.
+One place runs through every page: a storm at night, half a ring of light, and a trident drawn live in
+WebGL from one piece of artwork. The pointer is a light that shows up its carving, and the lightning
+goes to whatever is about to be pressed.
 
 ## Run it
 
@@ -54,10 +54,8 @@ src/
     site/                navigation, footer, lists, head tags, hooks
     three/               the live scenes
       trident-live.ts    raises the artwork into a lit, moving solid
-      obsidian.ts        the black steel version
-      home-scene.ts      home and contact: calm on top, storm under it
+      home-scene.ts      home and contact: the trident in the storm
       work-scene.ts      the work page
-      liquid.ts fluid.ts the liquid that opens one world onto the other
       bolts.ts sky.ts    lightning, rain, the half ring
   styles/                site.css holds the tokens; the rest is one file per page
 public/trident/          the artwork, split into metal, relief and lightning
