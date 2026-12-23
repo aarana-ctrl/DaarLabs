@@ -27,6 +27,8 @@ export type Stroke = {
   jag?: number;
   forks?: number;
   seed?: number;
+  /** A line it turns back from, so it never crosses what stands above it. */
+  roof?: number;
   /** How much of the way it has got, 0 to 1. */
   reach?: number;
 };
@@ -113,7 +115,7 @@ export function createBolts() {
     s: Stroke = {},
     level = 0,
   ) {
-    const { width = 2.4, power = 1, jag = 0.1, forks = 3, seed = 1, reach = 1 } = s;
+    const { width = 2.4, power = 1, jag = 0.1, forks = 3, seed = 1, reach = 1, roof } = s;
     const dx = bx - ax;
     const dy = by - ay;
     const len = Math.hypot(dx, dy);
@@ -136,7 +138,8 @@ export function createBolts() {
         noise(u * 9 * (len / 300 + 0.4), S) * 0.42 +
         noise(u * 27 * (len / 300 + 0.4), S + 9) * 0.2;
       const x = ax + dx * u + nx * o * amp * env;
-      const y = ay + dy * u + ny * o * amp * env;
+      let y = ay + dy * u + ny * o * amp * env;
+      if (roof !== undefined && y < roof) y = roof + (roof - y) * 0.4;
       put(px, py, x, y, width * (1 - u * 0.25), power * (0.8 + 0.2 * h(S + i)));
       px = x;
       py = y;
@@ -162,6 +165,7 @@ export function createBolts() {
             jag: 0.16,
             forks: level === 0 ? 1.5 : 0,
             seed: seed + i,
+            roof,
           },
           level + 1,
         );

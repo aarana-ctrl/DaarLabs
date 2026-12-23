@@ -191,6 +191,9 @@ export function createLiquid(
  * by its thickness, clear as water; it throws a shadow on the top one.
  */
 export const LIQUID_MIX = /* glsl */ `
+#ifndef BEND
+#define BEND 150. // how far it bends what is under it, in pixels
+#endif
 uniform sampler2D tTop, tUnder, tPhi, tBody; uniform vec2 uSize; uniform float uTime, uSheen, uPlain;
 varying vec2 vUv;
 ${NOISE_GLSL}
@@ -206,7 +209,7 @@ void main() {
   // a bead: steep at its edge, flat on top
   vec3 n = normalize(vec3(-g * 7.5, .34));
   float rim = pow(1. - n.z, 2.2);
-  vec2 o = g * 150. / uSize;
+  vec2 o = g * BEND / uSize;
   // clear, like water: it bends what is under it and gives it no colour of its own
   vec3 under = texture2D(tUnder, vUv + o).rgb;
   vec3 L = normalize(vec3(-.45, .75, .5)), L2 = normalize(vec3(.7, -.35, .55));

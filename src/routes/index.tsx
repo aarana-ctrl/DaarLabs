@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Charged } from "@/components/site/Charged";
 import { Current } from "@/components/site/Current";
 import { Pic } from "@/components/site/Pic";
@@ -94,6 +94,7 @@ function Home() {
         lead: stage.querySelector<HTMLElement>(".hx-hero")!,
         under: {
           ways: [...stage.querySelectorAll<HTMLElement>("[data-prong]")],
+          words: [...stage.querySelectorAll<HTMLElement>(".hx-mean > *, .hx-end")],
           width: (w: number, h: number, narrow: boolean) =>
             narrow ? Math.min(w * 0.74, h * 0.4) : Math.min(h * 0.56, w * 0.4),
           chart: end === 4,
@@ -154,7 +155,7 @@ function Home() {
             [
               [2, "The current"],
               [3, "Three prongs"],
-              [4, "Prongs + liquid map"],
+              [4, "Prongs + map"],
             ] as const
           ).map(([n, name]) => (
             <a key={n} href={`/?end=${n}`} aria-current={end === n ? "true" : undefined}>
@@ -238,11 +239,18 @@ function Rest() {
 /** The second and last screen: each prong holds a current to one way on. */
 function Prongs({ onChart }: { onChart?: (on: boolean, e: MouseEvent<HTMLElement>) => void }) {
   const [chart, setChart] = useState(false);
+  // the words are ink while any of the chart is up, so for as long as it takes to go, too
+  const [ink, setInk] = useState(false);
+  useEffect(() => {
+    if (chart) return setInk(true);
+    const off = window.setTimeout(() => setInk(false), 1300);
+    return () => window.clearTimeout(off);
+  }, [chart]);
   const { copied, copy } = useCopy(CONTACT_EMAIL);
   return (
     <section
       className="hx-three"
-      data-chart={onChart ? "" : undefined}
+      data-chart={chart || ink ? "" : undefined}
       aria-label="Where to go next"
     >
       <ul className="hx-ways">

@@ -64,6 +64,8 @@ export async function mountHome(o: {
   under?: {
     /** What the left, middle and right prong each hold a current to. */
     ways: HTMLElement[];
+    /** What else is written there, for the liquid to keep off. */
+    words: HTMLElement[];
     /** Its width there, in pixels. */
     width: (w: number, h: number, narrow: boolean) => number;
     /** With a chart of it under the storm, for the liquid to show. */
@@ -226,7 +228,8 @@ export async function mountHome(o: {
       if (!reduced && t > boltDue) {
         boltDue = t + 7.5;
         if (!form?.contains(document.activeElement)) {
-          bolt = 0;
+          // there it would come down through the names, so it only charges the three it holds
+          if (rise < 0.05) bolt = 0;
           run = -0.05;
           flash = Math.max(flash, 0.75);
           shake = Math.max(shake, 0.35);
@@ -329,6 +332,7 @@ export async function mountHome(o: {
             jag: 0.1 + on * 0.03,
             forks: 1 + on * 4,
             seed: 210 + n * 17,
+            roof: y,
             power: hold * Math.min(1, 0.55 + 0.45 * on + flash),
           });
           if (on > 0.3) {
@@ -463,6 +467,16 @@ export async function mountHome(o: {
           x: b.left - view.left + b.width / 2,
           y: b.bottom - view.top + 20,
         })),
+        words: o.under!.words.map((el) => {
+          const b = el.getBoundingClientRect();
+          return {
+            l: b.left - view.left,
+            r: b.right - view.left,
+            t: b.top - view.top,
+            b: b.bottom - view.top,
+          };
+        }),
+        way: wanted && target ? o.under!.ways.findIndex((el) => el.contains(target)) : -1,
         hand: { x: p.x, y: p.y, on: p.on > 0.2 },
         open: rise > 0.72,
         reduced,

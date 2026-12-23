@@ -122,6 +122,8 @@ function farMap(img: CanvasImageSource) {
 }
 
 type Spot = { x: number; y: number };
+type Box = { l: number; r: number; t: number; b: number };
+const ROUTE = 6;
 
 export function createChart(
   renderer: THREE.WebGLRenderer,
@@ -161,7 +163,8 @@ export function createChart(
     uWay: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
     uGone: { value: 0 },
   });
-  const mix = pass(LIQUID_MIX, {
+  // bent only a little, so a dashed line still reads as one
+  const mix = pass(`#define BEND 26.\n${LIQUID_MIX}`, {
     tTop: { value: storm.texture },
     tUnder: { value: sheet.texture },
     tPhi: { value: null },
@@ -174,6 +177,9 @@ export function createChart(
   let head: Spot | null = null;
   const tail = [9, 5, 3].map((k) => ({ x: 0, y: 0, k }));
   let size = 0;
+  /** The route it is poured along, and how far. */
+  let route = -1;
+  let along = 0;
   let gone = 0;
   let reach = 0;
   let flooding = false;
@@ -211,6 +217,10 @@ export function createChart(
       stand: [number, number, number];
       tips: Spot[];
       feet: Spot[];
+      /** What is written on the screen: it keeps off it, so every word stays whole. */
+      words: Box[];
+      /** Which of the three ways is being pointed at, or -1. */
+      way: number;
       hand: { x: number; y: number; on: boolean };
       /** The trident has landed; until then, and once it leaves, there is only the storm. */
       open: boolean;
@@ -244,8 +254,45 @@ export function createChart(
       const R = Math.min(h * 0.17, w * 0.2) * (1 + 0.05 * Math.sin(t * 1.9));
       // left alone it keeps to the prongs, where the routes start
       const mid = o.tips[0]!;
-      const x = o.hand.on ? o.hand.x : mid.x + Math.sin(t * 0.52) * R * 0.95;
-      const y = o.hand.on ? o.hand.y : mid.y + R * (0.95 + 0.4 * Math.sin(t * 0.83 + 1));
+      const roof = Math.max(...o.feet.map((f) => f.y)) + 4;
+      const clear = (x: number, y: number, r: number): Spot => {
+        for (const b of o.words) {
+          const nx = Math.min(b.r, Math.max(b.l, x));
+          const ny = Math.min(b.b, Math.max(b.t, y));
+          const d = Math.hypot(x - nx, y - ny);
+          if (d >= r) continue;
+          if (d > 0.01) {
+            x = nx + ((x - nx) / d) * r;
+            y = ny + ((y - ny) / d) * r;
+          } else x = b.r < mid.x ? b.r + r : b.l - r;
+        }
+        return { x, y: Math.max(y, roof + r) };
+      };
+      // pointing at one of the ways pours it along the route there, as far as its door
+      const to = open && !flooding ? o.way : -1;
+      if (to >= 0 && to !== route) {
+        route = to;
+        along = 0;
+      }
+      along += ((to >= 0 ? 1 : 0) - along) * (1 - Math.exp(-dt * (to >= 0 ? 7 : 12)));
+      const onRoute = (s: number): Spot => {
+        const a = o.tips[[1, 0, 2][route]!]!;
+        const b = o.feet[route]!;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y + 9;
+        const bend = Math.sin(s * Math.PI) * 0.07 * (route - 1);
+        return { x: a.x + dx * s - dy * bend, y: a.y - 9 + dy * s + dx * bend };
+      };
+      const goal =
+        to >= 0
+          ? onRoute(0)
+          : o.hand.on
+            ? o.hand
+            : {
+                x: mid.x + Math.sin(t * 0.52) * R * 0.95,
+                y: mid.y + R * (0.95 + 0.4 * Math.sin(t * 0.83 + 1)),
+              };
+      const { x, y } = clear(goal.x, goal.y, R * 1.06);
       if (!head) {
         head = { x, y };
         tail.forEach((b) => Object.assign(b, { x, y }));
@@ -265,17 +312,26 @@ export function createChart(
           const old = { ...b };
           const e = 1 - Math.exp(-dt * b.k * (o.hand.on ? 1 : 0.4));
           const swing = R * 0.7 * Math.sin(t * (0.7 + i * 0.3) + i * 2);
-          b.x += (head!.x + swing - b.x) * e;
-          b.y += (head!.y - swing * 0.6 - b.y) * e;
+          const r = R * [0.7, 0.48, 0.32][i]!;
+          const g = clear(head!.x + swing, head!.y - swing * 0.6, r * 1.1);
+          b.x += (g.x - b.x) * e;
+          b.y += (g.y - b.y) * e;
           drops.push({
             ax: old.x,
             ay: old.y,
             bx: b.x,
             by: b.y,
-            r: R * [0.7, 0.48, 0.32][i]! * size,
+            r: r * size,
           });
         });
       }
+      if (along > 0.03 && size > 0.05)
+        for (let i = 0; i < ROUTE; i++) {
+          const a = onRoute((i / ROUTE) * along);
+          const b = onRoute(((i + 1) / ROUTE) * along);
+          const r = (R * 0.42 + (15 - R * 0.42) * ((i + 1) / ROUTE)) * size;
+          drops.push({ ax: a.x, ay: a.y, bx: b.x, by: b.y, r });
+        }
       liquid.step(dt, drops, { at, reach: 1 - Math.pow(1 - reach, 1.6) }, flooding ? 0.1 : 0.46);
 
       const s = sea.uniforms;

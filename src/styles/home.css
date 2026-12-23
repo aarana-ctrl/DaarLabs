@@ -364,6 +364,7 @@
 .hx-mean {
   align-self: end;
   display: grid;
+  justify-items: start;
   gap: 18px;
 }
 .hx-mean img {
@@ -432,7 +433,7 @@
   }
 }
 
-/* over the chart the words turn to ink, wherever the liquid is */
+/* over the chart the words turn to ink, as it reaches them */
 .hx[data-gl="on"] .hx-three[data-chart] :is(.hx-ways, .hx-end, .hx-mean > div) {
   mix-blend-mode: difference;
 }
@@ -468,6 +469,14 @@
 .hx-trial a[aria-current] {
   background: var(--fg);
   color: var(--bg);
+}
+@media (max-width: 480px) {
+  .hx-trial {
+    font-size: 13px;
+  }
+  .hx-trial a {
+    padding-inline: 10px;
+  }
 }
 
 @media (scripting: enabled) {
