@@ -20,6 +20,8 @@ export default defineConfig({
     server: {
       port: 8080,
       host: true,
+      // so the first visit after a start doesn't wait for these to be compiled
+      warmup: { clientFiles: ["./src/routes/*.tsx", "./src/components/three/*.ts"] },
     },
   },
 });

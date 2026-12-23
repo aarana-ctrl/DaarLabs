@@ -10,10 +10,13 @@
  *
  * Scanning stays enabled, so where it works you simply get the union.
  *
+ * The primitives in src/components/ui only count once something outside that folder
+ * imports them (or another one that is used), so the unused ones cost visitors nothing.
+ *
  * Run after adding new classes:  npm run safelist
  */
 import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
-import { join, extname } from "node:path";
+import { basename, join, extname } from "node:path";
 
 const SRC = "src";
 const CSS = "src/styles.css";
@@ -38,7 +41,21 @@ const tokens = new Set();
 const balanced = (t) =>
   (t.match(/\[/g) ?? []).length === (t.match(/\]/g) ?? []).length;
 
-const files = walk(SRC);
+const UI = join(SRC, "components", "ui");
+const all = walk(SRC);
+const files = all.filter((f) => !f.startsWith(UI));
+const waiting = new Set(all.filter((f) => f.startsWith(UI)));
+for (const file of files) {
+  // files grows as primitives are found, so what they import is followed too
+  const text = readFileSync(file, "utf8");
+  for (const ui of waiting) {
+    const name = basename(ui, extname(ui));
+    if (new RegExp(`["'](@/components/ui/|\\.{1,2}/(ui/)?)${name}["']`).test(text)) {
+      waiting.delete(ui);
+      files.push(ui);
+    }
+  }
+}
 for (const file of files) {
   const text = readFileSync(file, "utf8");
   for (const t of text.match(CANDIDATE) ?? []) {
