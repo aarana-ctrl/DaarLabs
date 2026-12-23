@@ -1,16 +1,19 @@
 import { X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Pic } from "./Pic";
+import { useLens } from "./useLens";
 import type { Shot } from "@/lib/projects-data";
 
-/** A screenshot that opens full size. The browser's own dialog holds focus, closes on Escape and gives focus back. */
+/** A screenshot that opens full size, and can be read through a drop of water (useLens). The browser's own dialog holds focus, closes on Escape and gives focus back. */
 export function ZoomShot({ shot, eager = false }: { shot: Shot; eager?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  const frame = useLens(shot.image);
   const close = () => ref.current?.close();
   return (
     <figure>
       <button
+        ref={frame}
         type="button"
         className="cs-frame"
         aria-label={`Open full size: ${shot.caption}`}
