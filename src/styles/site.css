@@ -518,6 +518,34 @@
 }
 
 /* a row of choices, one of them on */
+/* a word with a line round each of its letters, for a current to run along (Charged.tsx) */
+.dl-charged {
+  position: relative;
+  display: inline-block;
+}
+.dl-charged svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 5px #58c4ff) drop-shadow(0 0 16px rgb(74 168 255 / 0.8));
+}
+.dl-charged path {
+  fill: none;
+  stroke: #bfe6ff;
+  stroke-width: 2;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1.001;
+  transition: stroke-dashoffset 420ms var(--ease-in-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-charged path {
+    transition: none;
+  }
+}
+
 .dl-choice {
   display: flex;
   flex-wrap: wrap;
