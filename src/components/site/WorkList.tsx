@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { projects, type Project, type ProjectCategory } from "@/lib/projects-data";
 import { Pic } from "./Pic";
 import { stateOf, vtName, word } from "./project";
@@ -40,7 +40,7 @@ export function WorkList() {
       </div>
       <ul className="wl-items">
         {list.map((p) => (
-          <li key={p.slug} className="wl-item">
+          <Item key={p.slug}>
             <Link
               to="/projects/$slug"
               params={{ slug: p.slug }}
@@ -95,10 +95,35 @@ export function WorkList() {
                 )}
               </div>
             </div>
-          </li>
+          </Item>
         ))}
       </ul>
     </section>
+  );
+}
+
+/** One product. Its picture is uncovered once, when it comes up the page; not if it is there already. */
+function Item({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLLIElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    el.dataset.wait = "";
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        el.dataset.wait = "over";
+        io.disconnect();
+      },
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <li className="wl-item" ref={ref}>
+      {children}
+    </li>
   );
 }
 

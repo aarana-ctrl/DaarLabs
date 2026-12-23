@@ -309,6 +309,15 @@
   width: auto;
   max-width: none;
 }
+.wl-none span {
+  max-width: 10ch;
+  text-wrap: balance;
+}
+@media (max-width: 860px) {
+  .wl-none img {
+    right: 4%;
+  }
+}
 .wl-text {
   display: grid;
   justify-items: start;
@@ -387,18 +396,16 @@
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .wl-item[data-wait=""] .wl-pic {
+    clip-path: inset(0 100% 0 0 round 10px);
+  }
+  .wl-item[data-wait="over"] .wl-pic {
+    animation: wl-strike 620ms var(--ease-in-out) both;
+  }
+  .wl-item[data-wait="over"] .wl-pic::before {
+    animation: wl-edge 710ms var(--ease-in-out) both;
+  }
   @supports (animation-timeline: view()) {
-    .wl-pic {
-      view-timeline: --pic;
-      animation: wl-strike linear both;
-      animation-timeline: --pic;
-      animation-range: entry 15% entry 85%;
-    }
-    .wl-pic::before {
-      animation: wl-edge linear both;
-      animation-timeline: --pic;
-      animation-range: entry 15% entry 95%;
-    }
     .wl-text > * {
       animation: dl-settle linear both;
       animation-timeline: view();
