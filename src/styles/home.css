@@ -424,6 +424,13 @@
   inset: 49% 0 0;
   background: url("/trident/art-1120.webp") 50% 0 / min(65svh, 90vw) auto no-repeat;
 }
+/* on a phone, under the names: they stand at the top of the room kept for the prongs */
+@media (max-width: 860px) and (max-aspect-ratio: 1/1) {
+  .hx[data-gl="off"] .hx-three::after {
+    inset: auto 0 0;
+    height: calc(max(36svh, 260px) - 44px);
+  }
+}
 
 /* over the chart the words turn to ink, wherever the liquid is */
 .hx[data-gl="on"] .hx-three[data-chart] :is(.hx-ways, .hx-end, .hx-mean > div) {
