@@ -14,13 +14,14 @@ cp .env.example .env   # only needed for the contact form
 npm run dev            # http://localhost:8080
 ```
 
-| Script | What it does |
-|---|---|
-| `npm run dev` | Dev server |
-| `npm run build` | Production build |
-| `npm run preview` | Serve the build |
-| `npm run lint` | ESLint |
-| `npx tsc --noEmit` | Types |
+| Script                             | What it does                                                            |
+| ---------------------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`                      | Dev server                                                              |
+| `npm run build`                    | Production build                                                        |
+| `npm run preview`                  | Serve the build                                                         |
+| `npm run lint`                     | ESLint                                                                  |
+| `python3 scripts/make-pictures.py` | Light copies of the screenshots; run it after adding one (needs Pillow) |
+| `npx tsc --noEmit`                 | Types                                                                   |
 
 ## Built with
 
@@ -29,15 +30,15 @@ GLSL, plain CSS. Messages go out through Resend. Hosted on Vercel.
 
 ## Pages
 
-| Address | What it is |
-|---|---|
-| `/` | The name, the person, the way into the work, contact |
-| `/projects` | All the products: one live scene, then each in full, with filters |
-| `/projects/:slug` | A case study: facts first, then screens and how it works |
-| `/founders` | About Aaditya |
-| `/contact` | The contact form |
-| `/privacy` | Privacy policy |
-| `/sitemap.xml`, `/robots.txt` | Written by the server from the project data |
+| Address                       | What it is                                                        |
+| ----------------------------- | ----------------------------------------------------------------- |
+| `/`                           | The name, the person, the way into the work, contact              |
+| `/projects`                   | All the products: one live scene, then each in full, with filters |
+| `/projects/:slug`             | A case study: facts first, then screens and how it works          |
+| `/founders`                   | About Aaditya                                                     |
+| `/contact`                    | The contact form                                                  |
+| `/privacy`                    | Privacy policy                                                    |
+| `/sitemap.xml`, `/robots.txt` | Written by the server from the project data                       |
 
 ## Where things are
 
@@ -58,7 +59,7 @@ src/
       work-scene.ts      the work page
       bolts.ts sky.ts    lightning, rain, the half ring
   styles/                site.css holds the tokens; the rest is one file per page
-public/trident/          the artwork, split into metal, relief and lightning
+public/trident/          the artwork in three sizes, with maps of its form and its lightning
 ```
 
 ## Adding a product
