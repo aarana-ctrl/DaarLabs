@@ -24,7 +24,6 @@
   font-size: clamp(30px, 3.9vw, 62px);
   line-height: 0.95;
   letter-spacing: -0.04em;
-  transition: transform 520ms var(--ease-out);
 }
 .ar-row-line {
   max-width: 44ch;
@@ -46,9 +45,12 @@
   .ar-rows:hover .ar-row:not(:hover) {
     opacity: 0.42;
   }
-  .ar-row:hover .ar-row-name {
-    transform: translateX(14px);
+  .ar-row:hover .dl-charged path {
+    stroke-dashoffset: 0;
   }
+}
+.ar-row:focus-visible .dl-charged path {
+  stroke-dashoffset: 0;
 }
 /* the picture that travels with the pointer */
 .ar-peek {
@@ -163,11 +165,5 @@
   .dl[data-js] .ar-pic {
     transition-property: opacity;
     transition-duration: 300ms;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ar-row-name {
-    transition: none;
   }
 }

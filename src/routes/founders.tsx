@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { useEffect, useRef, type CSSProperties } from "react";
 import { ContactClose, GITHUB, LINKEDIN, SiteFooter, SiteNav } from "@/components/site/Chrome";
 import { siteHead } from "@/components/site/head";
-import { reducedMotion, useScripted } from "@/components/site/hooks";
+import { useScripted } from "@/components/site/hooks";
 import { Storm } from "@/components/site/Storm";
 import { Pic } from "@/components/site/Pic";
 import { ProjectRows } from "@/components/site/ProjectRows";
@@ -89,52 +88,12 @@ function Founder() {
   );
 }
 
-/** The two paragraphs, set large; each word comes up to full strength as it is reached. */
+/** The two paragraphs, set large. */
 function Say() {
-  const ref = useRef<HTMLDivElement>(null);
-  const words = SAY.map((p) => p.split(" "));
-  const total = words.reduce((n, w) => n + w.length, 0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (reducedMotion()) {
-      el.style.setProperty("--k", String(total + 9));
-      return;
-    }
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      const b = el.getBoundingClientRect();
-      const h = window.innerHeight;
-      const k = (h * 0.86 - b.top) / (b.height + h * 0.2);
-      el.style.setProperty("--k", (Math.min(1.1, Math.max(0, k)) * (total + 4)).toFixed(2));
-    };
-    const ask = () => {
-      if (!raf) raf = requestAnimationFrame(read);
-    };
-    read();
-    window.addEventListener("scroll", ask, { passive: true });
-    window.addEventListener("resize", ask);
-    return () => {
-      window.removeEventListener("scroll", ask);
-      window.removeEventListener("resize", ask);
-      cancelAnimationFrame(raf);
-    };
-  }, [total]);
-  let n = 0;
   return (
-    <div className="fo-say" ref={ref}>
-      {words.map((p, k) => (
-        <p key={k}>
-          {p.map((w) => {
-            const i = n++;
-            return (
-              <i key={i} style={{ "--i": i } as CSSProperties}>
-                {w}{" "}
-              </i>
-            );
-          })}
-        </p>
+    <div className="fo-say">
+      {SAY.map((p) => (
+        <p key={p}>{p}</p>
       ))}
     </div>
   );

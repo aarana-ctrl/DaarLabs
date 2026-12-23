@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Trident } from "@/components/Trident";
 import { projects, type Project } from "@/lib/projects-data";
+import { Charged } from "./Charged";
 import { Pic } from "./Pic";
 import { reducedMotion } from "./hooks";
 import { stateOf, vtName } from "./project";
@@ -74,7 +75,7 @@ export function ProjectRows({ list = projects }: { list?: Project[] }) {
               onPointerLeave={() => setOn(null)}
             >
               <span className="ar-row-name" style={{ viewTransitionName: vtName(p) }}>
-                {p.name}
+                <Charged>{p.name}</Charged>
               </span>
               <span className="ar-row-line">{p.line}</span>
               <span className="ar-row-state" data-live={p.liveUrl ? "" : undefined}>

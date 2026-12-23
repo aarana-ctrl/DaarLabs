@@ -93,13 +93,6 @@
   line-height: 1.14;
   letter-spacing: -0.035em;
 }
-.dl[data-js] .fo-say i {
-  font-style: normal;
-  opacity: clamp(0.68, calc(0.68 + (var(--k, 0) - var(--i)) * 0.12), 1);
-}
-.fo-say i {
-  font-style: normal;
-}
 .fo-built h2 {
   font-family: var(--display);
   font-size: clamp(38px, 5.2vw, 84px);
