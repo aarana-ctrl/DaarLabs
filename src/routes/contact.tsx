@@ -56,23 +56,20 @@ function Contact() {
       stage,
       words: [],
       settled: landed(),
-      at: () => 0,
       // the stage grows with the form, so heights are measured in screens and turned into its shares
-      poses: (narrow): Pose[] => {
+      pose: (narrow): Pose => {
         const k = window.innerHeight / stage.offsetHeight;
         const x = narrow ? 0.56 : 0.77;
         // on a short screen it stands lower, to keep the ring off the menu
         const y = (narrow ? 0.27 : Math.max(0.53, 0.43 + 84 / window.innerHeight)) * k;
-        return [
-          {
-            x,
-            y,
-            size: 1,
-            lean: -0.1,
-            turn: -0.1,
-            ring: { x, y: y - 0.03 * k, r: narrow ? 0.2 : 0.4 * k, arc: 1, lean: -0.2 },
-          },
-        ];
+        return {
+          x,
+          y,
+          size: 1,
+          lean: -0.1,
+          turn: -0.1,
+          ring: { x, y: y - 0.03 * k, r: narrow ? 0.2 : 0.4 * k, arc: 1, lean: -0.2 },
+        };
       },
       unit: (w, _h, narrow) => {
         const h = window.innerHeight;

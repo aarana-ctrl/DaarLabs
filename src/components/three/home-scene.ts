@@ -36,7 +36,12 @@ export type Pose = {
   ring: { x: number; y: number; r: number; arc: number; lean: number };
 };
 
-export type HomeHandle = { charge: () => void; destroy: () => void };
+export type HomeHandle = {
+  charge: () => void;
+  /** Flood the second screen with the chart, or with the storm again, from a place on the page. */
+  chart: (on: boolean, x: number, y: number) => void;
+  destroy: () => void;
+};
 
 /** Where on the trident the lightning can leave from, to a button. */
 const GROUNDS: Place[] = ["left", "right", "drumBack", "drum"];
@@ -44,34 +49,28 @@ const GROUNDS: Place[] = ["left", "right", "drumBack", "drum"];
 /** When the page stands its words over each other. The styles ask the same. */
 const NARROW = "(max-width: 860px) and (max-aspect-ratio: 1/1)";
 
-const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-const mixPose = (a: Pose, b: Pose, k: number): Pose => ({
-  x: lerp(a.x, b.x, k),
-  y: lerp(a.y, b.y, k),
-  size: lerp(a.size, b.size, k),
-  lean: lerp(a.lean, b.lean, k),
-  turn: lerp(a.turn, b.turn, k),
-  ring: {
-    x: lerp(a.ring.x, b.ring.x, k),
-    y: lerp(a.ring.y, b.ring.y, k),
-    r: lerp(a.ring.r, b.ring.r, k),
-    arc: lerp(a.ring.arc, b.ring.arc, k),
-    lean: lerp(a.ring.lean, b.ring.lean, k),
-  },
-});
-
 export async function mountHome(o: {
   canvas: HTMLCanvasElement;
   stage: HTMLElement;
   /** The words that stand behind the trident. They scroll with the page, a little slower than it. */
   words: HTMLElement[];
-  /** 1 while a screen rests, 0 while its words are passing: on a phone they pass over the trident. */
-  rest?: () => number;
   /** Done once the page's words have settled where they stand and can be measured. */
   settled?: Promise<unknown>;
-  poses: (narrow: boolean) => Pose[];
-  /** Which step the page is on, with fractions between. */
-  at: () => number;
+  /** Where it stands on the first screen. */
+  pose: (narrow: boolean) => Pose;
+  /** The first screen itself, when the canvas stays put while it scrolls away: the trident leaves with it. */
+  lead?: HTMLElement;
+  /** A second screen it floats up under, on its own clock however fast the page got there. */
+  under?: {
+    /** What the left, middle and right prong each hold a current to. */
+    ways: HTMLElement[];
+    /** Its width there, in pixels. */
+    width: (w: number, h: number, narrow: boolean) => number;
+    /** With a chart of it under the storm, for the liquid to show. */
+    chart?: boolean;
+    /** It has landed, and struck. */
+    landed: () => void;
+  };
   /** The trident's width on the first screen, in pixels. */
   unit: (w: number, h: number, narrow: boolean) => number;
   reduced: boolean;
@@ -104,9 +103,14 @@ export async function mountHome(o: {
     { tDrawn: { value: drawn.texture } },
   );
 
+  const chart = o.under?.chart
+    ? (await import("./chart")).createChart(renderer, metal, maps, drawn)
+    : null;
+
   await Promise.all([
     renderer.compileAsync(solid, camera),
     screen.ready(renderer, sky.material),
+    chart?.ready(camera),
     o.settled,
   ]);
 
@@ -115,8 +119,9 @@ export async function mountHome(o: {
 
   let unit = 1;
   let narrow = false;
-  let poses: Pose[] = o.poses(false);
-  let s = o.at();
+  let pose = o.pose(false);
+  /** How far up it is under the second screen, 0 to 1. */
+  let rise = 0;
   let burst = -1;
   /** A strike out of the sky onto the middle prong: once as it lands, then every so often. */
   let bolt = -1;
@@ -125,7 +130,6 @@ export async function mountHome(o: {
   let run = 2;
   let flash = 0;
   let shake = 0;
-  let lastStep = Math.round(s);
   /** What the lightning is going to, and how far along it is. */
   let target: HTMLElement | null = null;
   let wanted = false;
@@ -158,6 +162,18 @@ export async function mountHome(o: {
 
   const readWords = (ratio: number) => words.forEach((x) => x.draw(ratio));
 
+  /** Stand the trident somewhere: its middle on the screen, its width, its lean. */
+  const stand = (x: number, y: number, U: number, lean: number, w: number, h: number) => {
+    const G = metal.group;
+    G.rotation.z = lean;
+    G.scale.setScalar(U);
+    G.position.set(x - w / 2, h / 2 - y, 0);
+    G.updateMatrixWorld();
+    m.uUnit.value = U;
+  };
+  const tipsAt = (w: number, h: number) =>
+    (["tip", "left", "right"] as Place[]).map((k) => metal.screen(k, camera, w, h));
+
   const loop = live(renderer, canvas, {
     maxRatio: 2,
     ease: 20,
@@ -168,9 +184,10 @@ export async function mountHome(o: {
       flat.updateProjectionMatrix();
       drawn.setSize(Math.round(w * ratio), Math.round(h * ratio));
       bolts.resize(w, h, ratio);
+      chart?.resize(w, h, ratio);
       sky.uniforms.uSize.value.set(w, h);
       narrow = window.matchMedia(NARROW).matches;
-      poses = o.poses(narrow);
+      pose = o.pose(narrow);
       unit = o.unit(w, h, narrow);
       cutFor(narrow, m.uCut.value);
       maps.sharpen(unit * ART.w * ratio);
@@ -178,15 +195,27 @@ export async function mountHome(o: {
     },
     frame({ dt, t, w, h, p }) {
       const tt = reduced ? 2.2 : t;
-      const goal = o.at();
-      s = reduced ? goal : damp(s, goal, 7.5, dt);
-      const i = Math.min(poses.length - 1, Math.max(0, Math.floor(s)));
-      const P = mixPose(poses[i]!, poses[Math.min(poses.length - 1, i + 1)]!, clamp01(s - i));
-      const step = Math.round(goal);
-      if (step !== lastStep) {
-        // each place it comes to rest, it strikes
-        flash = Math.max(flash, reduced ? 0.15 : 0.7);
-        lastStep = step;
+      const view = canvas.getBoundingClientRect();
+      const P = pose;
+      // it belongs to its screen: where that goes it goes, only a little faster
+      const gone = o.lead
+        ? view.top - o.lead.getBoundingClientRect().top
+        : view.top < 0
+          ? -view.top
+          : 0;
+      const left = o.lead ? clamp01(gone / h) : clamp01(gone / view.height);
+      const lift = o.lead ? gone * 1.12 : left * h * 0.42;
+      const first = left < 0.99;
+      const ways = o.under?.ways.map((el) => el.getBoundingClientRect());
+      if (o.under && ways) {
+        const was = rise;
+        const near = left > 0.5;
+        rise = reduced ? (near ? 1 : 0) : clamp01(rise + (near ? dt / 1.15 : -dt / 0.3));
+        if (was < 0.72 && rise >= 0.72) {
+          run = -0.05;
+          flash = Math.max(flash, reduced ? 0.15 : 0.7);
+          o.under.landed();
+        }
       }
 
       if (burst >= 0) {
@@ -212,9 +241,6 @@ export async function mountHome(o: {
       shake = damp(shake, 0, 6, dt);
       called = damp(called, wanted ? 1 : 0, 9, dt);
 
-      const U = unit * P.size;
-      const cx = P.x * w;
-      const cy = P.y * h;
       const sx = (Math.random() - 0.5) * shake * 14;
       const sy = (Math.random() - 0.5) * shake * 14;
       const rx = p.on > 0.05 && !reduced ? (p.y / h - 0.5) * 0.2 : 0;
@@ -223,13 +249,21 @@ export async function mountHome(o: {
       G.rotation.order = "ZYX";
       G.rotation.x = damp(G.rotation.x, rx, 5, dt);
       G.rotation.y = damp(G.rotation.y, ry + P.turn, 5, dt);
-      G.rotation.z = P.lean + (reduced ? 0 : Math.sin(t * 0.62) * 0.008);
-      G.scale.setScalar(U);
-      G.position.set(cx - w / 2 + sx, h / 2 - cy + sy + (reduced ? 0 : Math.sin(t * 0.85) * 5), 0);
-      G.updateMatrixWorld();
+      const lean = P.lean + (reduced ? 0 : Math.sin(t * 0.62) * 0.008);
+      const bob = reduced ? 0 : Math.sin(t * 0.85) * 5;
+      const places: [number, number, number, number][] = [];
+      if (first) places.push([P.x * w + sx, P.y * h - lift + bob + sy, unit * P.size, lean]);
+      if (o.under && ways && rise > 0) {
+        const U2 = o.under.width(w, h, narrow);
+        const foot = Math.max(...ways.map((b) => b.bottom)) - view.top;
+        // its middle prong stops short of the row it points at
+        const y = foot + h * 0.1 + U2 * 0.74 + Math.pow(1 - rise, 4) * h;
+        places.push([w / 2 + sx, y + bob + sy, U2, lean]);
+      }
+      const main = places[places.length - 1] ?? [P.x * w, P.y * h - lift, unit * P.size, lean];
+      stand(...main, w, h);
 
       // the words go with the page, and fall a little behind it, being further back
-      const view = canvas.getBoundingClientRect();
       words.forEach((x) => {
         x.place(view);
         const y = x.mesh.position.y;
@@ -242,7 +276,7 @@ export async function mountHome(o: {
       });
 
       // where the lightning goes
-      const tips = (["tip", "left", "right"] as Place[]).map((k) => metal.screen(k, camera, w, h));
+      const tips = tipsAt(w, h);
       bolts.begin();
       let power = 0;
       if (bolt >= 0) {
@@ -282,8 +316,29 @@ export async function mountHome(o: {
           power: 0.7 * (1 - phase * 0.6),
         });
       }
+      const hold = clamp01((rise - 0.72) / 0.2);
+      if (hold > 0 && ways) {
+        const order = [tips[1]!, tips[0]!, tips[2]!];
+        ways.forEach((b, n) => {
+          const on = wanted && target && o.under!.ways[n]!.contains(target) ? called : 0;
+          const x = b.left - view.left + b.width / 2;
+          const y = b.bottom - view.top + 16;
+          const from = order[n]!;
+          bolts.strike(from.x, from.y, x, y, tt, {
+            width: 1.1 + on * 2.6 + flash * 1.4,
+            jag: 0.1 + on * 0.03,
+            forks: 1 + on * 4,
+            seed: 210 + n * 17,
+            power: hold * Math.min(1, 0.55 + 0.45 * on + flash),
+          });
+          if (on > 0.3) {
+            hit.set(x, y);
+            power = Math.max(power, on);
+          }
+        });
+      }
       // it strikes what is about to be pressed
-      if (called > 0.03 && target?.isConnected) {
+      if (called > 0.03 && target?.isConnected && !rise) {
         const b = target.getBoundingClientRect();
         const l = b.left - view.left;
         const u = b.top - view.top;
@@ -350,36 +405,34 @@ export async function mountHome(o: {
         power = 1;
       }
 
-      // on a phone it dims for the words that pass over it
-      const seen = narrow && o.rest ? 0.16 + 0.84 * o.rest() : 1;
-      m.uAlpha.value = seen;
       m.uTime.value = tt;
-      m.uUnit.value = U;
       m.uCam.value.copy(camera.position);
       m.uRun.value = reduced ? 2 : run;
       m.uCharge.value = 1 + 0.35 * power + flash * 0.9;
       m.uFlash.value = flash * 0.7;
       // the light in the hand: close to the metal, so the carving throws its own shadows
-      m.uPos.value.set(p.x - w / 2, h / 2 - p.y, U * 0.42);
+      m.uPos.value.set(p.x - w / 2, h / 2 - p.y, main[2] * 0.42);
       const hand = p.on * 3.4;
       m.uPosCol.value.set(hand * 0.62, hand * 0.88, hand);
       // the half ring lights it from above and behind
-      const arc = P.ring.arc;
+      // the light goes out as its screen leaves
+      const arc = P.ring.arc * clamp01(1 - left * 1.9);
+      const rim = Math.max(arc, 0.4);
       m.uKey.value.set(0.85, 1, 1.1);
-      m.uRimL.value.set(0.55, 0.9, 1.15).multiplyScalar(arc);
-      m.uRimR.value.set(0.45, 0.8, 1.05).multiplyScalar(arc);
+      m.uRimL.value.set(0.55, 0.9, 1.15).multiplyScalar(rim);
+      m.uRimR.value.set(0.45, 0.8, 1.05).multiplyScalar(rim);
 
       const S = sky.uniforms;
       S.uTime.value = tt;
       S.uRing.value.set(
         P.ring.x * w,
-        P.ring.y * h,
+        P.ring.y * h - lift,
         P.ring.r * (narrow ? Math.min(w * 1.25, h) : h),
       );
       S.uArc.value.set(
         arc,
         P.ring.lean + (reduced ? 0 : Math.sin(t * 0.3) * 0.02),
-        seen *
+        Math.sqrt(arc) *
           (1 + flash * 0.5) *
           (reduced ? 1 : 0.96 + 0.04 * Math.sin(t * 23) * Math.sin(t * 3.1)),
       );
@@ -392,9 +445,28 @@ export async function mountHome(o: {
       renderer.clear();
       screen.render(renderer, sky.material, drawn);
       renderer.render(writing, flat);
-      renderer.render(solid, camera);
+      places.forEach((q) => {
+        stand(...q, w, h);
+        renderer.render(solid, camera);
+      });
       bolts.draw(renderer, drawn);
-      screen.render(renderer, lay, null);
+      if (!chart || !ways || !rise) return screen.render(renderer, lay, null);
+      chart.draw({
+        dt,
+        t: tt,
+        w,
+        h,
+        camera,
+        stand: [main[0], main[1], main[2]],
+        tips,
+        feet: ways.map((b) => ({
+          x: b.left - view.left + b.width / 2,
+          y: b.bottom - view.top + 20,
+        })),
+        hand: { x: p.x, y: p.y, on: p.on > 0.2 },
+        open: rise > 0.72,
+        reduced,
+      });
     },
   });
   await loop.first;
@@ -409,8 +481,13 @@ export async function mountHome(o: {
       flash = reduced ? 0.4 : 1.4;
       shake = reduced ? 0 : 1;
     },
+    chart(on, x, y) {
+      const b = canvas.getBoundingClientRect();
+      chart?.pour(on, x - b.left, y - b.top);
+    },
     destroy() {
       gone = true;
+      chart?.dispose();
       loop.stop();
       stage.removeEventListener("pointerover", onOver);
       stage.removeEventListener("pointerleave", onAway);
