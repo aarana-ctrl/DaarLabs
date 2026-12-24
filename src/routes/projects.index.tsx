@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { ProjectMap } from "@/components/site/ProjectMap";
 import { Poster } from "@/components/site/Poster";
 import { early, landed, useStage } from "@/components/site/useStage";
 import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
@@ -10,6 +11,7 @@ import { cardOf } from "@/components/site/studio";
 import { WorkList } from "@/components/site/WorkList";
 import type { WorkHandle } from "@/components/three/work-scene";
 import { projects } from "@/lib/projects-data";
+import trailCss from "@/styles/trail.css?url";
 import workCss from "@/styles/work.css?url";
 
 const COUNT = `${Word(projects.length)} products, ${word(liveProjects.length)} of them live.`;
@@ -20,7 +22,7 @@ export const Route = createFileRoute("/projects/")({
       title: "Work — DaarLabs",
       description: `${COUNT} Apps, web tools and research built by Aaditya Rana.`,
       path: "/projects",
-      css: [workCss],
+      css: [workCss, trailCss],
     }),
   component: Work,
 });
@@ -78,12 +80,24 @@ function Work() {
     else setHover(i);
   };
 
+  // past the first screen the nav stands on a ground of its own again
+  const stageRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      ([e]) => rootRef.current?.toggleAttribute("data-below", !e?.isIntersecting),
+      { rootMargin: "-180px 0px 0px 0px" },
+    );
+    io.observe(stageRef.current!);
+    return () => io.disconnect();
+  }, [rootRef]);
+
   return (
     <div className="dl wk" ref={rootRef}>
       <SiteNav />
       <main id="main" tabIndex={-1}>
         <section
           className="wk-stage"
+          ref={stageRef}
           data-gl={gl}
           data-aim={hover === null ? undefined : hover < 3 ? "left" : "right"}
           aria-labelledby="wk-h"
@@ -142,6 +156,7 @@ function Work() {
             </a>
           </div>
         </section>
+        <ProjectMap />
         <WorkList />
         <ContactClose />
       </main>

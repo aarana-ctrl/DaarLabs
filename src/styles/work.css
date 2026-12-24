@@ -1,7 +1,7 @@
 /* page: work · signature: lightning leaves the trident for a name, and its light is what shows you the work */
 /* one screen with all six names on it, then all six in full: picture, what it is, what it's built in, ways in */
 
-.wk .dl-nav[data-solid] {
+.wk:not([data-below]) .dl-nav[data-solid] {
   background-color: transparent;
   border-color: transparent;
 }

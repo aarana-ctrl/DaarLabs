@@ -25,6 +25,8 @@ export const landed = () =>
  */
 export function useStage<H extends { destroy: () => void }>(
   mount: (canvas: HTMLCanvasElement, reduced: boolean) => Promise<H>,
+  /** For a scene further down: set it up in a quiet moment, or when the page is on its way to it. */
+  far = false,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const handle = useRef<H | null>(null);
@@ -32,11 +34,12 @@ export function useStage<H extends { destroy: () => void }>(
   const mountRef = useRef(mount);
   useEffect(() => {
     let gone = false;
-    const late = window.setTimeout(() => {
-      if (!handle.current && !gone) setGl("off");
-    }, 12000);
+    let late: number | undefined;
     const canvas = canvasRef.current;
-    if (canvas)
+    const start = (canvas: HTMLCanvasElement) => {
+      late = window.setTimeout(() => {
+        if (!handle.current && !gone) setGl("off");
+      }, 12000);
       mountRef
         .current(canvas, reducedMotion())
         .then((h) => {
@@ -48,12 +51,31 @@ export function useStage<H extends { destroy: () => void }>(
           if (import.meta.env.DEV) console.error(e);
           if (!gone) setGl("off");
         });
+    };
+    let quiet: number | undefined;
+    const now = () => {
+      io.disconnect();
+      window.clearTimeout(quiet);
+      if (!gone) start(canvas!);
+    };
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e?.isIntersecting) now();
+      },
+      { rootMargin: "60% 0px" },
+    );
+    if (canvas && far) {
+      io.observe(canvas);
+      quiet = window.setTimeout(now, 1600);
+    } else if (canvas) start(canvas);
     return () => {
       gone = true;
+      io.disconnect();
+      window.clearTimeout(quiet);
       window.clearTimeout(late);
       handle.current?.destroy();
       handle.current = null;
     };
-  }, []);
+  }, [far]);
   return { canvasRef, gl, handle };
 }
