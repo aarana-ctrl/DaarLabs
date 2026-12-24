@@ -1,4 +1,3 @@
-import type { WorkCard } from "@/components/three/cards";
 import { projects, type Project } from "@/lib/projects-data";
 import { pictureAt } from "./Pic";
 import { liveProjects, platformOf, word, Word } from "./project";
@@ -20,9 +19,5 @@ export const FACTS = [
   { label: "Open source", n: projects.filter((p) => p.note === "Open source").length },
 ].filter((f) => f.n > 0);
 
-/** What a scene draws on a product's surface. */
-export const cardOf = (p: Project): WorkCard => {
-  if (p.cover) return { kind: "shot", image: pictureAt(p.cover, 1600) };
-  if (p.coverPhones) return { kind: "phones", images: p.coverPhones.map((x) => pictureAt(x, 600)) };
-  return { kind: "type", title: p.name, line: p.line };
-};
+/** The picture a scene puts on a product's surface. */
+export const cardOf = (p: Project) => pictureAt(p.cover, 1600);

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { createBolts } from "./bolts";
-import { drawCard, WIDE_H, type CardInk, type WorkCard } from "./cards";
+import { drawCard } from "./cards";
 import { createPass, live, NOISE_GLSL, pass } from "./live";
 import {
   clamp01,
@@ -20,13 +20,6 @@ import { createZap } from "./zap";
  * The work. The trident is a live conductor. Left alone, its lightning calls the products out one
  * after another. Point at one and it lands there and stays: that light shows you the product.
  */
-
-const INK: CardInk = {
-  ground: ["#0d1a22", "#05080a"],
-  deep: ["#13242e", "#070c10"],
-  title: "#a6e6ff",
-  text: "#f2f6f8",
-};
 
 const ROOM = /* glsl */ `
 uniform sampler2D tA, tB; uniform float uMix, uShow, uTime, uFlash, uGlow, uWas; uniform vec2 uHit, uAxis, uSize; uniform vec4 uBox, uBoxB;
@@ -76,8 +69,7 @@ export type WorkHandle = {
 export async function mountWork(o: {
   canvas: HTMLCanvasElement;
   names: () => HTMLElement[];
-  cards: WorkCard[];
-  font: string;
+  cards: string[];
   /** Done once the page has finished arriving. */
   settled?: Promise<unknown>;
   reduced: boolean;
@@ -101,7 +93,7 @@ export async function mountWork(o: {
   blank.needsUpdate = true;
   const pics: (THREE.Texture | null)[] = o.cards.map(() => null);
   o.cards.forEach((c, i) =>
-    drawCard(c, o.font, INK, WIDE_H).then(
+    drawCard(c).then(
       ({ tex }) => {
         pics[i] = tex;
         renderer.initTexture(tex);

@@ -4,13 +4,15 @@ import { ProjectMap } from "@/components/site/ProjectMap";
 import { Poster } from "@/components/site/Poster";
 import { early, landed, useStage } from "@/components/site/useStage";
 import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
-import { SITE_FONT, siteHead } from "@/components/site/head";
+import { Ground } from "@/components/site/Ground";
+import { siteHead } from "@/components/site/head";
 import { reducedMotion, useScripted } from "@/components/site/hooks";
 import { liveProjects, stateOf, word, Word } from "@/components/site/project";
 import { cardOf } from "@/components/site/studio";
 import { WorkList } from "@/components/site/WorkList";
 import type { WorkHandle } from "@/components/three/work-scene";
 import { projects } from "@/lib/projects-data";
+import liveCss from "@/styles/live.css?url";
 import trailCss from "@/styles/trail.css?url";
 import workCss from "@/styles/work.css?url";
 
@@ -22,7 +24,7 @@ export const Route = createFileRoute("/projects/")({
       title: "Work — DaarLabs",
       description: `${COUNT} Apps, web tools and research built by Aaditya Rana.`,
       path: "/projects",
-      css: [workCss, trailCss],
+      css: [workCss, trailCss, liveCss],
     }),
   component: Work,
 });
@@ -37,6 +39,8 @@ function Work() {
   /** The one the lightning has called out by itself. */
   const [called, setCalled] = useState<number | null>(null);
   const on = hover ?? called;
+  /** The tool being followed, on the map and down the route under it. */
+  const [tool, setTool] = useState<number | null>(null);
   const { canvasRef, gl, handle } = useStage<WorkHandle>(async (canvas, reduced) => {
     const [{ mountWork }] = await Promise.all([
       scene(),
@@ -48,7 +52,6 @@ function Work() {
       settled: landed(),
       names: () => [...(listRef.current?.querySelectorAll<HTMLElement>(".wk-name") ?? [])],
       cards: projects.map(cardOf),
-      font: SITE_FONT,
     });
   });
   useEffect(() => {
@@ -156,11 +159,15 @@ function Work() {
             </a>
           </div>
         </section>
-        <ProjectMap />
-        <WorkList />
-        <ContactClose />
+        <ProjectMap held={tool} follow={setTool} />
+        <Ground over="heat">
+          <WorkList tool={tool} follow={setTool} />
+          <ContactClose />
+        </Ground>
       </main>
-      <SiteFooter />
+      <Ground over="heat">
+        <SiteFooter />
+      </Ground>
     </div>
   );
 }

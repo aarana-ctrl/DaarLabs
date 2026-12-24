@@ -24,7 +24,7 @@ export function Onward({ from }: { from: Project }) {
           </span>
           <p className="cs-next-line">{next.line}</p>
         </div>
-        {next.cover && <Pic className="cs-next-pic" src={next.cover} alt="" sizes="540px" />}
+        <Pic className="cs-next-pic" src={next.cover} alt="" sizes="540px" />
       </Link>
       <nav className="dl-wrap cs-way" aria-label="The route through the work">
         <ol>

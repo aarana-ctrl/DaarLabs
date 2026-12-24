@@ -9,23 +9,13 @@ export type Project = {
   shortDescription: string;
   longDescription: string;
   highlights: string[];
-  /** `image` is a placeholder until real captures are dropped in. */
-  screenshots: Shot[];
   /** Grouped feature write-up, rendered as sections on the detail page. */
   features?: FeatureGroup[];
-  /** One sentence in plain words: what it is and the problem it answers. Used in lists and on the home ring. */
+  /** One sentence in plain words: what it is and the problem it answers. Used in lists. */
   line: string;
-  /** The desktop picture that best shows it working: the home ring's screen and the index preview. */
-  cover?: string;
-  /** For a phone-only product, the screens shown side by side in place of a cover. */
-  coverPhones?: string[];
-  /** Card thumbnail. A light-toned image reads best against the dark cards. */
-  thumbnail?: string;
-  /** The same screen in two themes, shown first on the detail page, switchable. */
-  themes?: Themes;
-  /** Shown under the gallery when captures have redactions. */
-  imageNote?: string;
-  /** Explains a missing device group in the gallery, e.g. mobile still in build. */
+  /** A still of its working copy (src/components/live), for the places too small to run it in. */
+  cover: string;
+  /** Says why there is no phone app, or that one is coming. */
   mobileStatus?: string;
   /** Technology chips shown on the detail page. */
   stack: string[];
@@ -34,23 +24,6 @@ export type Project = {
   /** Optional live deployment. */
   liveUrl?: string;
   year: string;
-};
-
-/** How a screenshot should be framed on the detail page. */
-export type ShotDevice = "desktop" | "mobile";
-export type ShotTheme = "light" | "dark";
-
-export type Shot = {
-  caption: string;
-  image: string;
-  device?: ShotDevice;
-  theme?: ShotTheme;
-};
-
-/** One screen as it looks in two of the product's own themes. */
-export type Themes = {
-  caption: string;
-  looks: [{ name: string; image: string }, { name: string; image: string }];
 };
 
 export type FeatureGroup = {
@@ -63,6 +36,7 @@ export const projects: Project[] = [
   {
     slug: "liquid",
     name: "Liquid",
+    cover: "/projects/liquid.jpg",
     tag: "Web / React",
     category: "Web",
     note: "Open source",
@@ -157,47 +131,9 @@ export const projects: Project[] = [
         ],
       },
     ],
-    screenshots: [
-      {
-        caption: "Plan board — drag courses across quarters · Goa Beaches theme",
-        image: "/projects/liquid/plan-timeline-goa.jpg",
-        device: "desktop",
-      },
-      {
-        caption:
-          "Degree requirements — per-category progress with recommended courses · Goa Beaches theme",
-        image: "/projects/liquid/requirements-goa.jpg",
-        device: "desktop",
-      },
-      {
-        caption:
-          "Design your path — 323 majors and 185 minors, compared side by side · Goa Beaches theme",
-        image: "/projects/liquid/majors-minors.jpg",
-        device: "desktop",
-      },
-      {
-        caption: "Appearance — seven live video themes, blur, and background dim · Tahoe theme",
-        image: "/projects/liquid/appearance-themes.jpg",
-        device: "desktop",
-      },
-      {
-        caption: "The same plan board in the Tea Gardens theme",
-        image: "/projects/liquid/plan-timeline-tea.jpg",
-        device: "desktop",
-      },
-    ],
-    themes: {
-      caption: "Plan board — drag courses across quarters",
-      looks: [
-        { name: "Goa Beaches", image: "/projects/liquid/plan-timeline-goa.jpg" },
-        { name: "Tea Gardens", image: "/projects/liquid/plan-timeline-tea.jpg" },
-      ],
-    },
-    thumbnail: "/projects/liquid/plan-timeline-tea.jpg",
     mobileStatus:
       "Liquid is built for the desktop web — planning a degree needs the room — so there's no mobile app for this one.",
     line: "Planning a UW degree took four windows and twelve tabs. Liquid folds them into one planner.",
-    cover: "/projects/liquid/plan-timeline-goa.jpg",
     stack: ["React 18", "Vite", "Node.js", "Express", "Firestore", "Chrome MV3", "JWT"],
     url: "https://github.com/aarana-ctrl/Liquid",
     liveUrl: "https://liquid-rouge.vercel.app",
@@ -206,6 +142,7 @@ export const projects: Project[] = [
   {
     slug: "tabs",
     name: "Tabs",
+    cover: "/projects/tabs.jpg",
     tag: "iOS & Web / Swift",
     category: "iOS",
     note: "Shipping",
@@ -291,64 +228,7 @@ export const projects: Project[] = [
         ],
       },
     ],
-    screenshots: [
-      {
-        caption: "Analytics — cumulative P&L across every table",
-        image: "/projects/tabs/analytics-dark.png",
-        device: "desktop",
-        theme: "dark",
-      },
-      {
-        caption: "Table page — leaderboard, dispute fund, and guests",
-        image: "/projects/tabs/table-dark.png",
-        device: "desktop",
-        theme: "dark",
-      },
-      {
-        caption: "Player profile with the full admin action panel",
-        image: "/projects/tabs/player-dark.png",
-        device: "desktop",
-        theme: "dark",
-      },
-      {
-        caption: "Dispute fund — split evenly among current players or clear it",
-        image: "/projects/tabs/dispute-dark.png",
-        device: "desktop",
-        theme: "dark",
-      },
-      {
-        caption: "Analytics in light mode",
-        image: "/projects/tabs/analytics-light.png",
-        device: "desktop",
-        theme: "light",
-      },
-      {
-        caption: "Table leaderboard in light mode",
-        image: "/projects/tabs/table-light.png",
-        device: "desktop",
-        theme: "light",
-      },
-      {
-        caption: "Live session — balance off by $0.05",
-        image: "/projects/tabs/mobile-session.png",
-        device: "mobile",
-      },
-      {
-        caption: "Table players and all-time standings",
-        image: "/projects/tabs/mobile-table.png",
-        device: "mobile",
-      },
-      {
-        caption: "My Analytics on iOS",
-        image: "/projects/tabs/mobile-analytics.png",
-        device: "mobile",
-      },
-    ],
-    thumbnail: "/projects/tabs/table-light.png",
-    imageNote:
-      "Player names, table names, and reference codes have been redacted in these captures for privacy.",
     line: "A running ledger for a friend group's poker nights, live on iPhone and the web. The night only closes once it nets to zero.",
-    cover: "/projects/tabs/table-dark.png",
     stack: ["SwiftUI", "React 18", "TypeScript", "Vite", "Tailwind CSS", "Firebase", "Recharts"],
     url: "https://github.com/aarana-ctrl/Tabs",
     liveUrl: "https://tabs-web.vercel.app",
@@ -357,6 +237,7 @@ export const projects: Project[] = [
   {
     slug: "taskflow",
     name: "TaskFlow",
+    cover: "/projects/taskflow.jpg",
     tag: "Web / React",
     category: "Tool",
     note: "Open source",
@@ -421,43 +302,8 @@ export const projects: Project[] = [
         ],
       },
     ],
-    screenshots: [
-      {
-        caption: "All Tasks — automatic Overdue, Today, and This Week grouping",
-        image: "/projects/taskflow/alltasks-dark.png",
-        device: "desktop",
-        theme: "dark",
-      },
-      {
-        caption: "Calendar — monthly overview with per-source indicators",
-        image: "/projects/taskflow/calendar-dark.png",
-        device: "desktop",
-        theme: "dark",
-      },
-      {
-        caption: "Completed — finished work, struck through and archived",
-        image: "/projects/taskflow/completed-dark.png",
-        device: "desktop",
-        theme: "dark",
-      },
-      {
-        caption: "Today — the week strip and natural language capture bar",
-        image: "/projects/taskflow/today-light.png",
-        device: "desktop",
-        theme: "light",
-      },
-      {
-        caption: "Integrations — Canvas connected, plus extra course feeds",
-        image: "/projects/taskflow/integrations-light.png",
-        device: "desktop",
-        theme: "light",
-      },
-    ],
-    thumbnail: "/projects/taskflow/today-light.png",
-    mobileStatus:
-      "Screenshots of the mobile app aren't available yet — it's still under development.",
+    mobileStatus: "There's a mobile app on the way too. It's still under development.",
     line: "Canvas, Gradescope and course sites in one list, plus tasks typed the way you'd say them.",
-    cover: "/projects/taskflow/today-light.png",
     stack: ["React", "Firebase Auth", "Firestore", "Vercel Functions", "iCal"],
     url: "https://github.com/aarana-ctrl/TaskFlow",
     liveUrl: "https://taskflow-deploy-lilac.vercel.app",
@@ -466,6 +312,7 @@ export const projects: Project[] = [
   {
     slug: "ridepool",
     name: "RidePool",
+    cover: "/projects/ridepool.jpg",
     tag: "iOS / Swift",
     category: "iOS",
     note: "In development",
@@ -481,45 +328,7 @@ export const projects: Project[] = [
       "Accept or decline ride requests from the notifications tab, earning credits for each rider",
       "Rewards shop where credits buy hoodies, gift cards, and sticker packs",
     ],
-    screenshots: [
-      {
-        caption: "Home — upcoming events at your school, searchable",
-        image: "/projects/ridepool/home-feed.png",
-        device: "mobile",
-      },
-      {
-        caption: "Sign-up — your role decides what you can post",
-        image: "/projects/ridepool/role.png",
-        device: "mobile",
-      },
-      {
-        caption: "Event detail — offer a ride and earn 20 credits",
-        image: "/projects/ridepool/event-club.png",
-        device: "mobile",
-      },
-      {
-        caption: "Available rides — seats left, and how fast they're going",
-        image: "/projects/ridepool/event-rides.png",
-        device: "mobile",
-      },
-      {
-        caption: "My Rides — what you're driving to, requests, and past trips",
-        image: "/projects/ridepool/my-rides.png",
-        device: "mobile",
-      },
-      {
-        caption: "Rewards Shop — credits from driving buy real things",
-        image: "/projects/ridepool/rewards.png",
-        device: "mobile",
-      },
-    ],
-    thumbnail: "/projects/ridepool/home-feed.png",
     line: "Carpooling for a school's students and staff, organised around the events they already share.",
-    coverPhones: [
-      "/projects/ridepool/home-feed.png",
-      "/projects/ridepool/event-rides.png",
-      "/projects/ridepool/my-rides.png",
-    ],
     stack: ["SwiftUI", "iOS 17+", "Firebase Auth", "Cloud Firestore"],
     url: "https://github.com/aarana-ctrl/RidePool",
     year: "2026",
@@ -527,6 +336,7 @@ export const projects: Project[] = [
   {
     slug: "daarforce",
     name: "DaarForce",
+    cover: "/projects/daarforce.jpg",
     tag: "Web / TypeScript",
     category: "Tool",
     note: "Developer preview",
@@ -602,16 +412,7 @@ export const projects: Project[] = [
         ],
       },
     ],
-    screenshots: [
-      {
-        caption: "Run a scan — point it at a repo, a live URL, or both",
-        image: "/projects/daarforce/scan-hero.jpg",
-        device: "desktop",
-      },
-    ],
-    thumbnail: "/projects/daarforce/scan-hero.jpg",
     line: "Security scanning for sites shipped fast: it looks for the holes before attackers do.",
-    cover: "/projects/daarforce/scan-hero.jpg",
     stack: [
       "Next.js",
       "React",
@@ -628,6 +429,7 @@ export const projects: Project[] = [
   {
     slug: "suits-ai",
     name: "Suits AI",
+    cover: "/projects/suits-ai.jpg",
     tag: "Web / RAG",
     category: "Research",
     note: "In development",
@@ -700,7 +502,6 @@ export const projects: Project[] = [
         ],
       },
     ],
-    screenshots: [],
     line: "Clear, cited answers to immigration, tax and everyday legal questions.",
     stack: ["HTML/CSS/JS", "Vercel", "Postgres", "pgvector", "Python", "RAG", "GitHub Actions"],
     year: "2026",

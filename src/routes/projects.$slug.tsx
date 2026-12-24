@@ -1,17 +1,17 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
+import { Live } from "@/components/live/Live";
 import { Onward } from "@/components/site/Onward";
 import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
+import { Ground } from "@/components/site/Ground";
 import { SITE_URL, siteHead } from "@/components/site/head";
 import { useScripted } from "@/components/site/hooks";
-import { Pic } from "@/components/site/Pic";
-import { Pour } from "@/components/site/Pour";
 import { Storm } from "@/components/site/Storm";
 import { platformOf, stateOf, vtName } from "@/components/site/project";
 import { idOf, ReadingMap } from "@/components/site/ReadingMap";
-import { ZoomShot } from "@/components/site/Zoom";
 import { getProject, type FeatureGroup, type Project } from "@/lib/projects-data";
 import caseCss from "@/styles/case.css?url";
+import liveCss from "@/styles/live.css?url";
 import mapCss from "@/styles/map.css?url";
 
 export const Route = createFileRoute("/projects/$slug")({
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/projects/$slug")({
       description: p?.line ?? "A DaarLabs product.",
       path: p ? `/projects/${p.slug}` : undefined,
       image: p?.cover,
-      css: [caseCss, mapCss],
+      css: [caseCss, mapCss, liveCss],
       data: p && {
         "@type": "SoftwareApplication",
         name: p.name,
@@ -44,22 +44,13 @@ function CaseStudy() {
   const { project: p } = Route.useLoaderData() as { project: Project };
   const rootRef = useScripted<HTMLDivElement>();
 
-  // the pictures shown together at the top aren't shown again below
-  const paired = p.themes?.looks.map((l) => l.image) ?? [];
-  const desktop = p.screenshots.filter((s) => s.device !== "mobile" && !paired.includes(s.image));
-  const phones = p.screenshots.filter((s) => s.device === "mobile");
-  const lead = p.themes ? undefined : desktop[0];
-  const rest = lead ? desktop.slice(1) : desktop;
   const platform = platformOf(p);
 
   return (
     <div className="dl cs" ref={rootRef} key={p.slug}>
       <SiteNav />
       <main id="main" tabIndex={-1}>
-        <div
-          className="cs-top"
-          data-lead={p.themes ? "pour" : lead ? "shot" : phones.length ? "phones" : "none"}
-        >
+        <div className="cs-top">
           <Storm />
           <header className="dl-wrap cs-head">
             <Link to="/projects" viewTransition className="dl-link cs-back">
@@ -112,7 +103,7 @@ function CaseStudy() {
                 {!p.liveUrl && (
                   <div>
                     <dt>Runs on</dt>
-                    <dd>{platform.charAt(0).toUpperCase() + platform.slice(1)}</dd>
+                    <dd>{platform.replace(/^the/, "The")}</dd>
                   </div>
                 )}
                 {!p.url && (
@@ -129,24 +120,9 @@ function CaseStudy() {
             </div>
           </header>
 
-          {p.themes ? (
-            <div className="cs-lead">
-              <Pour themes={p.themes} />
-            </div>
-          ) : lead ? (
-            <div className="cs-lead">
-              <ZoomShot shot={lead} eager />
-            </div>
-          ) : phones.length > 0 ? (
-            <div className="dl-wrap">
-              <Phones shots={phones.slice(0, 3)} />
-            </div>
-          ) : (
-            <div className="cs-none">
-              <img src="/trident/art-1120.webp" alt="" />
-              <p>{p.note}. There are no screens to show yet.</p>
-            </div>
-          )}
+          <div className="cs-lead">
+            <Live p={p} lead />
+          </div>
         </div>
 
         <section className="dl-wrap cs-sec" aria-labelledby="cs-about">
@@ -169,46 +145,20 @@ function CaseStudy() {
 
         {p.features && p.features.length > 0 && <Walk groups={p.features} />}
 
-        {(rest.length > 0 || ((lead || p.themes) && phones.length > 0) || phones.length > 3) && (
-          <section className="dl-wrap cs-sec" aria-labelledby="cs-screens">
-            <h2 id="cs-screens" className="cs-h2">
-              More of it
-            </h2>
-            {rest.length > 0 && (
-              <div className="cs-shots">
-                {rest.map((s) => (
-                  <ZoomShot key={s.image} shot={s} />
-                ))}
-              </div>
-            )}
-            {lead || p.themes ? (
-              phones.length > 0 && <Phones shots={phones} />
-            ) : (
-              <Phones shots={phones.slice(3)} />
-            )}
-          </section>
-        )}
-        {(p.imageNote || (phones.length === 0 && p.mobileStatus)) && (
+        {p.mobileStatus && (
           <div className="dl-wrap">
-            {phones.length === 0 && p.mobileStatus && <p className="cs-note">{p.mobileStatus}</p>}
-            {p.imageNote && <p className="cs-note">{p.imageNote}</p>}
+            <p className="cs-note">{p.mobileStatus}</p>
           </div>
         )}
 
-        <Onward from={p} />
-        <ContactClose />
+        <Ground>
+          <Onward from={p} />
+          <ContactClose />
+        </Ground>
       </main>
-      <SiteFooter />
-    </div>
-  );
-}
-
-function Phones({ shots }: { shots: Project["screenshots"] }) {
-  return (
-    <div className="cs-phones" tabIndex={0} role="group" aria-label="Phone screens">
-      {shots.map((s) => (
-        <ZoomShot key={s.image} shot={s} />
-      ))}
+      <Ground over="heat">
+        <SiteFooter />
+      </Ground>
     </div>
   );
 }

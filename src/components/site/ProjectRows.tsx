@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Trident } from "@/components/Trident";
 import { projects, type Project } from "@/lib/projects-data";
 import { Charged } from "./Charged";
 import { Pic } from "./Pic";
@@ -96,28 +95,9 @@ export function ProjectRows({ list = projects }: { list?: Project[] }) {
 
 /** A product's picture, as a layer that is uncovered when it becomes the one shown. */
 function Peek({ p, on }: { p: Project; on: boolean }) {
-  const flag = on ? "" : undefined;
-  if (p.cover) {
-    return (
-      <div className="ar-pic" data-on={flag}>
-        <Pic className="ar-pic-shot" src={p.cover} alt="" sizes="440px" />
-      </div>
-    );
-  }
-  if (p.coverPhones) {
-    return (
-      <div className="ar-pic ar-pic-phones" data-on={flag}>
-        {p.coverPhones.map((src) => (
-          <Pic key={src} src={src} alt="" sizes="160px" />
-        ))}
-      </div>
-    );
-  }
   return (
-    <div className="ar-pic ar-pic-type" data-on={flag}>
-      <Trident strokeWidth={4} />
-      <p>{p.name}</p>
-      <p>{p.note}. No screens to show yet.</p>
+    <div className="ar-pic" data-on={on ? "" : undefined}>
+      <Pic className="ar-pic-shot" src={p.cover} alt="" sizes="440px" />
     </div>
   );
 }

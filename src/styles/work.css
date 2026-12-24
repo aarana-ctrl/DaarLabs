@@ -216,126 +216,143 @@
 }
 
 /* =========================================================================
-   All of them, in full
+   The route walked: six stops down the hot ground, a working product at each (WorkList.tsx)
    ========================================================================= */
 .wl {
-  padding-top: clamp(72px, 12svh, 128px);
+  --gap: 84px;
+  --aside: calc(100% * 0.31 - var(--gap) / 2);
+  padding-top: clamp(40px, 7svh, 88px);
 }
 .wl-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 24px 48px;
+  display: grid;
+  gap: 26px;
 }
 .wl-title {
   font-family: var(--display);
-  font-size: clamp(44px, 6.4vw, 100px);
+  font-size: clamp(38px, 6.4vw, 100px);
   font-weight: 400;
   line-height: 0.92;
   letter-spacing: -0.035em;
   margin-left: -0.03em;
 }
+.wl .dl-choice button {
+  border-width: 1.5px;
+  font-weight: 600;
+}
 .wl-items {
-  margin-top: clamp(36px, 6svh, 64px);
+  margin-top: clamp(56px, 9svh, 100px);
 }
 .wl-item {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 28px clamp(32px, 4.4vw, 80px);
-  align-items: center;
-  padding-block: clamp(32px, 5svh, 56px);
-  border-top: 1px solid var(--rule);
-}
-.wl-pic {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 9;
-  overflow: clip;
-  border-radius: 10px;
-  background: var(--bg-raised);
-}
-/* a hairline over the picture, so a dark screen still has an edge on a dark page */
-.wl-pic::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--rule);
-  border-radius: inherit;
-}
-.wl-pic > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  transition: transform 700ms var(--ease-out);
-}
-.wl-phones {
-  display: flex;
+  grid-template-columns: minmax(0, 0.69fr) minmax(0, 0.31fr);
+  column-gap: var(--gap);
   align-items: start;
-  justify-content: center;
-  gap: 5%;
-  height: 100%;
-  padding: 6% 9% 0;
-  background: linear-gradient(180deg, #16252f, #0a0f14);
+  padding-bottom: clamp(190px, 26svh, 260px);
 }
-.wl-phones img {
-  width: 0;
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 200px;
-  height: auto;
-  border-radius: clamp(12px, 1.5vw, 22px);
-  box-shadow: 0 18px 40px var(--shade);
-  transition: transform 700ms var(--ease-out);
+.wl-item:last-child {
+  padding-bottom: 0;
 }
-.wl-phones img:nth-child(2) {
-  margin-top: 5%;
+.wl-item[data-side="right"] {
+  grid-template-columns: minmax(0, 0.31fr) minmax(0, 0.69fr);
 }
-.wl-none {
-  position: relative;
-  display: flex;
-  align-items: end;
-  height: 100%;
-  padding: 5%;
-  color: var(--fg-2);
-  background: linear-gradient(200deg, #14222c, var(--bg-raised) 60%);
+.wl-item > .lv {
+  --live-h: 540px;
+  grid-row: 1;
 }
-.wl-none img {
+.wl-item[data-side="left"] > .lv {
+  grid-column: 1;
+}
+.wl-item[data-side="right"] > .wl-text {
+  grid-column: 1;
+  grid-row: 1;
+}
+/* the channel the route runs in stands in the gap, on whichever side the words are */
+.wl-item {
+  --lane: calc((100% - var(--gap)) * 0.69 + var(--gap) / 2);
+}
+.wl-item[data-side="right"] {
+  --lane: calc((100% - var(--gap)) * 0.31 + var(--gap) / 2);
+}
+.wl-dot {
   position: absolute;
-  top: 9%;
-  right: 10%;
-  height: 250%;
-  width: auto;
-  max-width: none;
+  z-index: 2;
+  left: var(--lane);
+  top: 52px;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border-radius: 50%;
+  background: #eef4fb;
+  box-shadow: 0 0 0 7px var(--soot);
 }
-.wl-none span {
-  max-width: 10ch;
+.wl-leg {
+  position: absolute;
+  z-index: 1;
+  left: calc((100% - var(--gap)) * 0.31 + var(--gap) / 2);
+  top: 52px;
+  width: calc((100% - var(--gap)) * 0.38);
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.wl-leg path {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.wl-cut {
+  stroke: var(--soot);
+  stroke-width: 15;
+}
+/* the paper dips a little on the way to the cut */
+.wl-shade {
+  stroke: rgb(90 0 0 / 0.22);
+  stroke-width: 25;
+}
+.wl-bolt path {
+  stroke: rgb(88 196 255 / 0.34);
+  stroke-width: 6;
+}
+.wl-bolt path + path {
+  stroke: #d8f3ff;
+  stroke-width: 1.6;
+}
+.wl-bolt + .wl-bolt {
+  opacity: 0;
+}
+.wl-share {
+  position: absolute;
+  z-index: 2;
+  bottom: clamp(48px, 7svh, 72px);
+  max-width: 24ch;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
   text-wrap: balance;
 }
-@media (max-width: 860px) {
-  .wl-none img {
-    right: 4%;
-  }
+.wl-item[data-side="left"] .wl-share {
+  left: calc(var(--lane) + 34px);
+}
+.wl-item[data-side="right"] .wl-share {
+  right: calc(100% - var(--lane) + 34px);
+  text-align: right;
 }
 .wl-text {
   display: grid;
   justify-items: start;
 }
 .wl-state {
-  font-size: 15px;
-  color: var(--fg-2);
-}
-.wl-state[data-live] {
-  color: var(--live);
+  font-size: 16px;
+  font-weight: 600;
 }
 .wl-name {
-  margin-top: 10px;
+  margin-top: 8px;
   font-family: var(--display);
-  font-size: clamp(34px, 3.9vw, 62px);
+  font-size: clamp(38px, 3.6vw, 56px);
   font-weight: 400;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
 .wl-name span {
   display: inline-block;
@@ -343,12 +360,9 @@
 .wl-name a {
   position: relative;
 }
-.wl-name a::after {
-  inset: auto 0 -10px;
-}
 .wl-line {
   max-width: 40ch;
-  margin-top: 16px;
+  margin-top: 18px;
   font-size: clamp(18px, 1.4vw, 21px);
   line-height: 1.42;
   text-wrap: pretty;
@@ -356,8 +370,7 @@
 .wl-stack {
   max-width: 44ch;
   margin-top: 14px;
-  font-size: 15px;
-  color: var(--fg-2);
+  font-size: 16px;
   text-wrap: pretty;
 }
 .wl-act {
@@ -366,72 +379,83 @@
   gap: 8px;
   margin-top: 26px;
 }
-@media (hover: hover) and (pointer: fine) {
-  .wl-pic:hover > img {
-    transform: scale(1.025);
+
+/* torn open from the stop it leaves, once; then the storm keeps running in it */
+@media (prefers-reduced-motion: no-preference) {
+  .wl-leg,
+  .wl-share {
+    transition: clip-path 1100ms var(--ease-in-out);
+    clip-path: inset(-10px -40px -10px -40px);
   }
-  .wl-pic:hover .wl-phones img {
-    transform: translateY(-8px);
+  .wl-item[data-wait=""] :is(.wl-leg, .wl-share) {
+    clip-path: inset(-10px -40px 100% -40px);
+  }
+  .wl-share {
+    transition: opacity 500ms var(--ease-out) 700ms;
+  }
+  .wl-item[data-wait=""] .wl-share {
+    clip-path: none;
+    opacity: 0;
+  }
+  .wl-item[data-near] .wl-bolt {
+    animation: wl-flick 1.26s steps(1) infinite;
+  }
+  .wl-item[data-near] .wl-bolt:nth-of-type(2) {
+    animation-delay: -0.42s;
+  }
+  .wl-item[data-near] .wl-bolt:nth-of-type(3) {
+    animation-delay: -0.84s;
   }
 }
-@media (max-width: 860px) {
-  .wl-item {
-    grid-template-columns: minmax(0, 1fr);
+@keyframes wl-flick {
+  0% {
+    opacity: 1;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wl-pic img {
-    transition: none;
+  33.4%,
+  100% {
+    opacity: 0;
   }
 }
 
-/* lightning uncovers each picture as it comes up: the bright line is its leading edge */
-.wl-pic::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: linear-gradient(90deg, transparent 84%, rgb(88 196 255 / 0.4) 97%, #f2fbff);
-  opacity: 0;
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .wl-item[data-wait=""] .wl-pic {
-    clip-path: inset(0 100% 0 0 round 10px);
+/* one column: the words, the product, then a short way down to the next */
+@media (max-width: 1100px) {
+  .wl-item,
+  .wl-item[data-side="right"] {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 34px;
+    padding-bottom: 190px;
   }
-  .wl-item[data-wait="over"] .wl-pic {
-    animation: wl-strike 620ms var(--ease-in-out) both;
+  .wl-item[data-side] > :is(.lv, .wl-text) {
+    grid-column: 1;
+    grid-row: auto;
   }
-  .wl-item[data-wait="over"] .wl-pic::before {
-    animation: wl-edge 710ms var(--ease-in-out) both;
+  .wl-item,
+  .wl-item[data-side="right"] {
+    --lane: 14px;
   }
-  @supports (animation-timeline: view()) {
-    .wl-text > * {
-      animation: dl-settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry min(100%, 200px);
-    }
+  .wl-text {
+    padding-left: 48px;
   }
-}
-@keyframes wl-strike {
-  from {
-    clip-path: inset(0 100% 0 0 round 10px);
+  .wl-dot {
+    top: 54px;
   }
-  to {
-    clip-path: inset(0 0 0 0 round 10px);
+  /* the turn has no room to be made: a straight way between the two */
+  .wl-leg {
+    display: none;
   }
-}
-@keyframes wl-edge {
-  from {
-    opacity: 1;
-    transform: translateX(-100%);
+  .wl-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    bottom: -32px;
+    width: 14px;
+    height: 200px;
+    background:
+      var(--bolt-line-v) 50% 0 repeat-y,
+      var(--soot);
   }
-  87.5% {
-    opacity: 1;
-    transform: none;
-  }
-  to {
-    opacity: 0;
-    transform: none;
+  .wl-item[data-side] .wl-share {
+    inset: auto auto 74px 48px;
+    text-align: left;
   }
 }

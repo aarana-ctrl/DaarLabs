@@ -1,146 +1,160 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { projects, type Project, type ProjectCategory } from "@/lib/projects-data";
-import { Pic } from "./Pic";
-import { stateOf, vtName, word } from "./project";
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { Live } from "@/components/live/Live";
+import { legs, listed, tools, trail } from "@/lib/trail";
+import { stateOf, vtName, word, Word } from "./project";
+import { way } from "./way";
 
-type Filter = "All" | ProjectCategory;
-const LABEL: Record<Filter, string> = {
-  All: "Everything",
-  iOS: "iOS",
-  Web: "Web",
-  Tool: "Tools",
-  Research: "Research",
-};
-const filters = (Object.keys(LABEL) as Filter[]).filter(
-  (f) => f === "All" || projects.some((p) => p.category === f),
-);
-
-/** Every product in full: its picture, what it is, what it's built in, and the ways into it. */
-export function WorkList() {
-  const [filter, setFilter] = useState<Filter>("All");
-  const list = filter === "All" ? projects : projects.filter((p) => p.category === filter);
+/**
+ * The route walked: it leaves the map and runs on down the page, and every stop on it is the product
+ * itself, working. Following a tool leaves only the stops that use it.
+ */
+export function WorkList({
+  tool,
+  follow,
+}: {
+  tool: number | null;
+  follow: (tool: number | null) => void;
+}) {
+  const held = tool === null ? null : tools[tool]!;
+  const stops = held ? held.stops : trail.map((_, i) => i);
   return (
     <section className="dl-wrap wl" id="list" aria-labelledby="wl-h">
       <div className="wl-head">
         <h2 id="wl-h" className="wl-title">
-          All {word(projects.length)}
+          {held ? `${Word(stops.length)} with ${held.name}` : `All ${word(trail.length)}, working`}
         </h2>
-        <div className="dl-choice" role="group" aria-label="Show">
-          {filters.map((f) => (
-            <button key={f} type="button" aria-pressed={f === filter} onClick={() => setFilter(f)}>
-              {LABEL[f]}
+        <div className="dl-choice" role="group" aria-label="Show products built with">
+          <button type="button" aria-pressed={!held} onClick={() => follow(null)}>
+            Everything
+          </button>
+          {tools.map((t, i) => (
+            <button key={t.name} type="button" aria-pressed={i === tool} onClick={() => follow(i)}>
+              {t.name}
             </button>
           ))}
         </div>
         <p className="dl-sr" role="status">
-          {list.length} shown
+          {stops.length} shown
         </p>
       </div>
-      <ul className="wl-items">
-        {list.map((p) => (
-          <Item key={p.slug}>
-            <Link
-              to="/projects/$slug"
-              params={{ slug: p.slug }}
-              viewTransition
-              className="wl-pic"
-              tabIndex={-1}
-              aria-hidden
-            >
-              <Picture p={p} />
-            </Link>
-            <div className="wl-text">
-              <p className="wl-state" data-live={p.liveUrl ? "" : undefined}>
-                {stateOf(p)}
-              </p>
-              <h3 className="wl-name">
-                <Link to="/projects/$slug" params={{ slug: p.slug }} viewTransition>
-                  <span style={{ viewTransitionName: vtName(p) }}>{p.name}</span>
-                </Link>
-              </h3>
-              <p className="wl-line">{p.line}</p>
-              <p className="wl-stack">
-                <span className="dl-sr">Built in </span>
-                {p.stack.join(", ")}
-              </p>
-              <div className="wl-act">
-                <Link
-                  to="/projects/$slug"
-                  params={{ slug: p.slug }}
-                  viewTransition
-                  className="dl-btn dl-btn-primary"
-                  aria-label={`Read the ${p.name} case study`}
-                >
-                  Case study
-                </Link>
-                {p.liveUrl && (
-                  <a className="dl-btn" href={p.liveUrl} target="_blank" rel="noreferrer noopener">
-                    Open {p.name}
-                    <ArrowUpRight aria-hidden />
-                  </a>
-                )}
-                {p.url && (
-                  <a
-                    className="dl-btn"
-                    href={p.url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    aria-label={`${p.name} source code`}
+      <ol className="wl-items">
+        {stops.map((at, i) => {
+          const p = trail[at]!;
+          const next = stops[i + 1];
+          const shared = next === at + 1 ? legs[at]! : held ? [held.name] : [];
+          return (
+            <Stop key={p.slug} i={i}>
+              <span className="wl-dot" aria-hidden />
+              <div className="wl-text">
+                <p className="wl-state" data-live={p.liveUrl ? "" : undefined}>
+                  {stateOf(p)}
+                </p>
+                <h3 className="wl-name">
+                  <Link to="/projects/$slug" params={{ slug: p.slug }} viewTransition>
+                    <span style={{ viewTransitionName: vtName(p) }}>{p.name}</span>
+                  </Link>
+                </h3>
+                <p className="wl-line">{p.line}</p>
+                <p className="wl-stack">
+                  <span className="dl-sr">Built in </span>
+                  {p.stack.join(", ")}
+                </p>
+                <div className="wl-act">
+                  <Link
+                    to="/projects/$slug"
+                    params={{ slug: p.slug }}
+                    viewTransition
+                    className="dl-btn dl-btn-primary"
+                    aria-label={`Read the ${p.name} case study`}
                   >
-                    Source
-                    <ArrowUpRight aria-hidden />
-                  </a>
-                )}
+                    Case study
+                  </Link>
+                  {p.liveUrl && (
+                    <a
+                      className="dl-btn"
+                      href={p.liveUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                    >
+                      Open {p.name}
+                      <ArrowUpRight aria-hidden />
+                    </a>
+                  )}
+                  {p.url && (
+                    <a
+                      className="dl-btn"
+                      href={p.url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      aria-label={`${p.name} source code`}
+                    >
+                      Source
+                      <ArrowUpRight aria-hidden />
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
-          </Item>
-        ))}
-      </ul>
+              <Live p={p} />
+              {next !== undefined && (
+                <>
+                  <Leg n={i} />
+                  <p className="wl-share">
+                    {listed(shared)} {shared.length > 1 ? "carry" : "carries"} on to{" "}
+                    {trail[next]!.name}
+                  </p>
+                </>
+              )}
+            </Stop>
+          );
+        })}
+      </ol>
     </section>
   );
 }
 
-/** One product. Its picture is uncovered once, when it comes up the page; not if it is there already. */
-function Item({ children }: { children: ReactNode }) {
+/** One stop. The leg out of it is torn open once, when the reader gets to it. */
+function Stop({ i, children }: { i: number; children: ReactNode }) {
   const ref = useRef<HTMLLIElement>(null);
   useLayoutEffect(() => {
     const el = ref.current!;
-    if (el.getBoundingClientRect().top < window.innerHeight) return;
-    el.dataset.wait = "";
+    if (el.getBoundingClientRect().top > window.innerHeight) el.dataset.wait = "";
     const io = new IntersectionObserver(
       ([e]) => {
-        if (!e?.isIntersecting) return;
-        el.dataset.wait = "over";
-        io.disconnect();
+        el.toggleAttribute("data-near", Boolean(e?.isIntersecting));
+        if (e?.isIntersecting && el.dataset.wait === "") el.dataset.wait = "over";
       },
-      { rootMargin: "0px 0px -12% 0px" },
+      { rootMargin: "0px 0px -30% 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
   return (
-    <li className="wl-item" ref={ref}>
+    <li
+      className="wl-item"
+      ref={ref}
+      data-side={i % 2 ? "right" : "left"}
+      style={{ "--n": i } as CSSProperties}
+    >
       {children}
     </li>
   );
 }
 
-function Picture({ p }: { p: Project }) {
-  if (p.cover) return <Pic src={p.cover} alt="" sizes="(max-width: 860px) 92vw, 52vw" />;
-  if (p.coverPhones)
-    return (
-      <span className="wl-phones">
-        {p.coverPhones.map((src) => (
-          <Pic key={src} src={src} alt="" sizes="200px" />
-        ))}
-      </span>
-    );
+/** The channel from one stop to the next: torn through the paper, with the storm running in it. */
+function Leg({ n }: { n: number }) {
+  const { path, bolts } = way(n);
   return (
-    <span className="wl-none">
-      <img src="/trident/art-560.webp" alt="" loading="lazy" decoding="async" />
-      <span>No screens to show yet</span>
-    </span>
+    <svg className="wl-leg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+      <path className="wl-shade" d={path} />
+      <path className="wl-cut" d={path} />
+      {bolts.map((d, i) => (
+        <g key={i} className="wl-bolt">
+          <path d={d} />
+          <path d={d} />
+        </g>
+      ))}
+    </svg>
   );
 }
