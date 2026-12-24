@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
+import { Onward } from "@/components/site/Onward";
 import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
 import { SITE_URL, siteHead } from "@/components/site/head";
 import { useScripted } from "@/components/site/hooks";
@@ -9,7 +10,7 @@ import { Storm } from "@/components/site/Storm";
 import { platformOf, stateOf, vtName } from "@/components/site/project";
 import { idOf, ReadingMap } from "@/components/site/ReadingMap";
 import { ZoomShot } from "@/components/site/Zoom";
-import { getProject, projects, type FeatureGroup, type Project } from "@/lib/projects-data";
+import { getProject, type FeatureGroup, type Project } from "@/lib/projects-data";
 import caseCss from "@/styles/case.css?url";
 import mapCss from "@/styles/map.css?url";
 
@@ -42,7 +43,6 @@ export const Route = createFileRoute("/projects/$slug")({
 function CaseStudy() {
   const { project: p } = Route.useLoaderData() as { project: Project };
   const rootRef = useScripted<HTMLDivElement>();
-  const next = projects[(projects.findIndex((q) => q.slug === p.slug) + 1) % projects.length]!;
 
   // the pictures shown together at the top aren't shown again below
   const paired = p.themes?.looks.map((l) => l.image) ?? [];
@@ -195,21 +195,7 @@ function CaseStudy() {
           </div>
         )}
 
-        <Link
-          to="/projects/$slug"
-          params={{ slug: next.slug }}
-          viewTransition
-          className="cs-next"
-          aria-label={`Next: ${next.name}`}
-        >
-          <div className="dl-wrap cs-next-in">
-            <p>Next</p>
-            <span className="cs-name">
-              <span style={{ viewTransitionName: vtName(next) }}>{next.name}</span>
-            </span>
-          </div>
-          {next.cover && <Pic className="cs-next-pic" src={next.cover} alt="" sizes="540px" />}
-        </Link>
+        <Onward from={p} />
         <ContactClose />
       </main>
       <SiteFooter />

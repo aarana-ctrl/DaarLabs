@@ -370,54 +370,135 @@
 }
 
 /* the next one: as big as this one was */
-.cs-next {
-  display: block;
+/* the way on: the same heat as the map, with the route across it (Onward.tsx) */
+.cs-on {
+  --soot: #0b0304;
   margin-top: clamp(96px, 16svh, 180px);
-  border-top: 1px solid var(--rule);
+  color: var(--soot);
+  background: #fa3614 url("/trident/ground.webp") 50% 50% / cover;
   overflow: clip;
+}
+.cs-on :where(a):focus-visible {
+  outline-color: var(--soot);
+}
+.cs-next {
+  position: relative;
+  display: block;
+}
+.cs-next:focus-visible {
+  outline-offset: -10px;
 }
 .cs-next-in {
   position: relative;
   display: grid;
-  gap: 20px;
-  padding-block: clamp(48px, 9svh, 104px);
+  gap: 18px;
+  padding-block: clamp(48px, 9svh, 104px) clamp(28px, 5svh, 56px);
+}
+.cs-next h2 {
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 500;
 }
 .cs-next .cs-name {
-  font-size: clamp(46px, 8vw, 124px);
-  transition:
-    transform 700ms var(--ease-out),
-    color 300ms var(--ease-out);
+  font-size: clamp(46px, 7.4vw, 116px);
+  transition: transform 700ms var(--ease-out);
+}
+.cs-next-line {
+  max-width: 38ch;
+  font-size: clamp(17px, 1.4vw, 21px);
+  font-weight: 450;
+  line-height: 1.4;
+  text-wrap: pretty;
 }
 .cs-next-pic {
   position: absolute;
   right: var(--edge);
-  top: 50%;
-  width: min(38vw, 540px);
-  aspect-ratio: 2 / 1;
+  top: 54%;
+  width: min(36vw, 520px);
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: top;
   border-radius: 10px;
+  box-shadow: 0 22px 50px rgb(60 4 4 / 0.45);
   translate: 0 -50%;
-  opacity: 0.55;
-  transition:
-    opacity 320ms var(--ease-out),
-    transform 700ms var(--ease-out);
+  transition: transform 700ms var(--ease-out);
   pointer-events: none;
-}
-.cs-next p {
-  color: var(--fg-2);
 }
 @media (hover: hover) and (pointer: fine) {
   .cs-next:hover .cs-name {
     transform: translateX(16px);
   }
   .cs-next:hover .cs-next-pic {
-    opacity: 1;
     transform: scale(1.02);
   }
 }
-.cs-next:focus-visible .cs-next-pic {
-  opacity: 1;
+.cs-way {
+  padding-bottom: clamp(32px, 6svh, 64px);
+}
+.cs-way ol {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.cs-way li {
+  position: relative;
+}
+/* the channel from each stop to the next: ink where it is closed, open on the leg being taken */
+.cs-way li:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  right: calc(100% - 8px);
+  width: 100%;
+  height: 2.5px;
+  background: repeating-linear-gradient(90deg, var(--soot) 0 7px, transparent 7px 13px);
+}
+.cs-way li[data-next]::before {
+  top: 8px;
+  height: 16px;
+  background: var(--bolt-line) 0 50% repeat-x var(--soot);
+}
+.cs-way a {
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-height: 44px;
+  padding-top: 40px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.cs-way a::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 10px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--fg);
+  box-shadow: 0 0 0 5px var(--soot);
+}
+.cs-way a[aria-current] {
+  font-weight: 700;
+}
+.cs-way a[aria-current]::before {
+  box-shadow: 0 0 0 9px var(--soot);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cs-way a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+@media (max-width: 620px) {
+  /* six names don't fit in a row: this one keeps its own, the rest are stops */
+  .cs-way li:not(:has([aria-current])) a {
+    color: transparent;
+    white-space: nowrap;
+    overflow: clip;
+    overflow-clip-margin: 12px;
+  }
+  .cs-way a {
+    font-size: 13px;
+  }
 }
 
 @media (max-width: 860px) {
