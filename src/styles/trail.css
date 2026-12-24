@@ -1,13 +1,8 @@
 /* the route through the work: heat on top, the storm running in the channel (ProjectMap.tsx) */
-:root {
-  --heat: #fa3614;
-  --heat-hi: #ff5a14;
-  --soot: #0b0304;
-}
 .tr {
   position: relative;
-  height: 100svh;
-  min-height: 660px;
+  height: calc(100svh + 90px);
+  min-height: 750px;
   overflow: clip;
   color: var(--soot);
   background: var(--bg);
@@ -28,14 +23,21 @@
 }
 .tr ::selection {
   background: var(--soot);
-  color: var(--heat-hi);
+  color: #ff5a14;
 }
 .tr :where(a, button):focus-visible {
   outline-color: var(--soot);
 }
+.tr > .dl-shore {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--deep) - 44px);
+  background-position: 50% 100%;
+  background-size: max(100%, 1400px) var(--deep);
+}
 .tr-title {
   position: absolute;
-  inset: calc(var(--nav-h) + 2svh) auto auto var(--edge);
+  inset: calc(var(--nav-h) + 5svh) auto auto var(--edge);
   width: min(7.4em, 40vw);
   font-family: var(--display);
   font-size: clamp(30px, min(3.7vw, 6.4svh), 60px);
@@ -126,7 +128,7 @@
 
 .tr-foot {
   position: absolute;
-  inset: auto var(--edge) max(4svh, 28px);
+  inset: auto var(--edge) calc(max(4svh, 28px) + 90px);
   display: flex;
   align-items: end;
   justify-content: space-between;
@@ -214,10 +216,10 @@
 
 /* it comes up covered in storm; the words are there once that has drained */
 @media (scripting: enabled) {
-  .tr:not([data-gl="off"]) :is(.tr-title, .tr-stop a, .tr-dot, .tr-leg, .tr-foot) {
+  .tr:not([data-gl="off"]) :is(.dl-shore, .tr-title, .tr-stop a, .tr-dot, .tr-leg, .tr-foot) {
     transition: opacity 420ms var(--ease-out);
   }
-  .tr:not([data-open]) :is(.tr-title, .tr-stop a, .tr-dot, .tr-leg, .tr-foot) {
+  .tr:not([data-open]) :is(.dl-shore, .tr-title, .tr-stop a, .tr-dot, .tr-leg, .tr-foot) {
     opacity: 0;
   }
 }
@@ -234,7 +236,7 @@
   .tr {
     height: auto;
     min-height: 0;
-    padding: 72px var(--gutter) 40px;
+    padding: 150px var(--gutter) 120px;
   }
   .tr-title {
     position: relative;

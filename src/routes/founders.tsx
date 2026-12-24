@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { ContactClose, GITHUB, LINKEDIN, SiteFooter, SiteNav } from "@/components/site/Chrome";
+import { Ground } from "@/components/site/Ground";
 import { siteHead } from "@/components/site/head";
 import { useScripted } from "@/components/site/hooks";
 import { Storm } from "@/components/site/Storm";
@@ -77,13 +78,17 @@ function Founder() {
           <Say />
         </div>
 
-        <section className="dl-wrap fo-built" aria-labelledby="fo-built">
-          <h2 id="fo-built">Built so far</h2>
-          <ProjectRows />
-        </section>
-        <ContactClose />
+        <Ground>
+          <section className="dl-wrap fo-built" aria-labelledby="fo-built">
+            <h2 id="fo-built">Built so far</h2>
+            <ProjectRows />
+          </section>
+          <ContactClose />
+        </Ground>
       </main>
-      <SiteFooter />
+      <Ground over="heat">
+        <SiteFooter />
+      </Ground>
     </div>
   );
 }

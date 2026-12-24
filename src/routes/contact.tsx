@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { Poster } from "@/components/site/Poster";
 import { early, landed, useStage } from "@/components/site/useStage";
 import { GITHUB, LINKEDIN, SiteFooter, SiteNav } from "@/components/site/Chrome";
+import { Ground } from "@/components/site/Ground";
 import { siteHead } from "@/components/site/head";
 import { useScripted } from "@/components/site/hooks";
 import type { HomeHandle, Pose } from "@/components/three/home-scene";
@@ -200,7 +201,9 @@ function Contact() {
           </div>
         </div>
       </main>
-      <SiteFooter />
+      <Ground>
+        <SiteFooter />
+      </Ground>
     </div>
   );
 }

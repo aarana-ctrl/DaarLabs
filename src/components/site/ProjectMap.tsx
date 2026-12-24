@@ -22,12 +22,18 @@ const NARROW = "(max-width: 860px)";
 type Pick = { tool?: number; stop?: number } | null;
 
 /** The six products as one route, each sharing its tools with the next. */
-export function ProjectMap() {
+export function ProjectMap({
+  held,
+  follow,
+}: {
+  /** The tool that was pressed and stays. */
+  held: number | null;
+  follow: (tool: number | null) => void;
+}) {
   const rootRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
-  /** What is pointed at, and the tool that was pressed and stays. */
+  /** What is pointed at. */
   const [hover, setHover] = useState<Pick>(null);
-  const [held, setHeld] = useState<number | null>(null);
   const pick: Pick = hover ?? (held === null ? null : { tool: held });
   const { canvasRef, gl, handle } = useStage<TrailHandle>(async (canvas, reduced) => {
     const root = rootRef.current!;
@@ -77,6 +83,7 @@ export function ProjectMap() {
       aria-labelledby="tr-h"
     >
       <canvas className="tr-canvas" ref={canvasRef} aria-hidden />
+      <div className="dl-shore" aria-hidden />
       <Drawn />
       <h2 id="tr-h" className="tr-title">
         One route through all {word(trail.length)}
@@ -90,7 +97,7 @@ export function ProjectMap() {
               aria-pressed={held === i}
               onClick={() => {
                 setHover(null);
-                setHeld(held === i ? null : i);
+                follow(held === i ? null : i);
               }}
               onPointerEnter={(e) => e.pointerType === "mouse" && setHover({ tool: i })}
               onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)}

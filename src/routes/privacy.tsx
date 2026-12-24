@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { SiteFooter, SiteNav } from "@/components/site/Chrome";
+import { Ground } from "@/components/site/Ground";
 import { siteHead } from "@/components/site/head";
 import { useScripted } from "@/components/site/hooks";
 import { Storm } from "@/components/site/Storm";
@@ -244,7 +245,9 @@ function Privacy() {
           </div>
         </div>
       </main>
-      <SiteFooter />
+      <Ground>
+        <SiteFooter />
+      </Ground>
     </div>
   );
 }

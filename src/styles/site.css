@@ -70,6 +70,7 @@
   --fg-2: #aab4be;
   --fg-3: #7f8a94;
   --bolt-line: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='923' height='14'><g fill='none' stroke-linejoin='round'><path d='M0 7.0 20 8.7 51 6.0 72 6.2 89 5.1 120 5.0 139 9.2 164 4.9 193 6.3 207 5.0 236 8.7 266 4.9 287 5.3 303 4.7 320 5.2 330 5.4 360 7.8 369 5.9 402 5.3 435 8.6 458 4.5 474 5.7 483 9.4 495 4.7 505 9.5 518 5.3 532 5.4 550 8.6 565 9.7 598 10.0 608 5.5 638 6.3 651 8.2 679 9.6 698 6.2 721 6.4 739 7.9 763 4.3 777 5.7 791 4.7 804 4.8 823 9.0 842 6.1 864 8.2 891 8.6 923 8.3' stroke='%2358c4ff' stroke-opacity='.3' stroke-width='5'/><path d='M0 7.0 20 8.7 51 6.0 72 6.2 89 5.1 120 5.0 139 9.2 164 4.9 193 6.3 207 5.0 236 8.7 266 4.9 287 5.3 303 4.7 320 5.2 330 5.4 360 7.8 369 5.9 402 5.3 435 8.6 458 4.5 474 5.7 483 9.4 495 4.7 505 9.5 518 5.3 532 5.4 550 8.6 565 9.7 598 10.0 608 5.5 638 6.3 651 8.2 679 9.6 698 6.2 721 6.4 739 7.9 763 4.3 777 5.7 791 4.7 804 4.8 823 9.0 842 6.1 864 8.2 891 8.6 923 8.3' stroke='%23d8f3ff' stroke-width='1.5'/></g></svg>");
+  --bolt-line-v: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='923'><g transform='matrix(0 1 1 0 0 0)'><g fill='none' stroke-linejoin='round'><path d='M0 7.0 20 8.7 51 6.0 72 6.2 89 5.1 120 5.0 139 9.2 164 4.9 193 6.3 207 5.0 236 8.7 266 4.9 287 5.3 303 4.7 320 5.2 330 5.4 360 7.8 369 5.9 402 5.3 435 8.6 458 4.5 474 5.7 483 9.4 495 4.7 505 9.5 518 5.3 532 5.4 550 8.6 565 9.7 598 10.0 608 5.5 638 6.3 651 8.2 679 9.6 698 6.2 721 6.4 739 7.9 763 4.3 777 5.7 791 4.7 804 4.8 823 9.0 842 6.1 864 8.2 891 8.6 923 8.3' stroke='%2358c4ff' stroke-opacity='.3' stroke-width='5'/><path d='M0 7.0 20 8.7 51 6.0 72 6.2 89 5.1 120 5.0 139 9.2 164 4.9 193 6.3 207 5.0 236 8.7 266 4.9 287 5.3 303 4.7 320 5.2 330 5.4 360 7.8 369 5.9 402 5.3 435 8.6 458 4.5 474 5.7 483 9.4 495 4.7 505 9.5 518 5.3 532 5.4 550 8.6 565 9.7 598 10.0 608 5.5 638 6.3 651 8.2 679 9.6 698 6.2 721 6.4 739 7.9 763 4.3 777 5.7 791 4.7 804 4.8 823 9.0 842 6.1 864 8.2 891 8.6 923 8.3' stroke='%23d8f3ff' stroke-width='1.5'/></g></g></svg>");
   --rule: rgb(224 238 252 / 0.13);
   --rule-2: rgb(224 238 252 / 0.28);
   --wash: rgb(224 238 252 / 0.08);
@@ -78,6 +79,8 @@
   --loud-hi: #ffffff;
   --loud-ink: #06080a;
   --select: rgb(110 205 255 / 0.32);
+  --heat: #fa3614;
+  --soot: #0b0304;
   /* the one colour in the house: the lightning */
   --bolt: #8edcff;
   --bolt-glow: rgb(88 196 255 / 0.5);
@@ -413,6 +416,10 @@
     background-color 220ms var(--ease-out),
     border-color 220ms var(--ease-out);
 }
+/* without scripts it can't turn solid over the page, so it stays at the top */
+.dl:not([data-js]) .dl-nav {
+  position: absolute;
+}
 .dl-nav[data-solid] {
   background-color: var(--bg);
   border-bottom-color: var(--rule);
@@ -540,6 +547,13 @@
   stroke-dashoffset: 1.001;
   transition: stroke-dashoffset 420ms var(--ease-in-out);
 }
+/* on the hot ground a blue glow turns to mud: a clean white line round the black letters */
+.dl-hot .dl-charged svg {
+  filter: none;
+}
+.dl-hot .dl-charged path {
+  stroke: #fff;
+}
 @media (prefers-reduced-motion: reduce) {
   .dl-charged path {
     transition: none;
@@ -594,6 +608,61 @@
     color: var(--fg);
     background-size: 100% 1px;
   }
+}
+
+/* =========================================================================
+   The hot ground every page comes down onto: Ground.tsx
+   Cut paper in one colour, from the storm's torn edge to the foot of the page. Everything on it is
+   written in soot, so the tokens turn over here and nothing standing on it has to know.
+   ========================================================================= */
+.dl-hot {
+  --bg: var(--heat);
+  --bg-raised: #ff5a14;
+  --fg: var(--soot);
+  --fg-2: #240508;
+  --fg-3: #240508;
+  --rule: rgb(11 3 4 / 0.3);
+  --rule-2: rgb(11 3 4 / 0.75);
+  --wash: rgb(11 3 4 / 0.1);
+  --loud: var(--soot);
+  --loud-hi: #2a0a0c;
+  --loud-ink: #eef4fb;
+  --live: var(--soot);
+  --select: rgb(11 3 4 / 0.9);
+  position: relative;
+  color: var(--fg);
+  font-weight: 450;
+  background: var(--heat) url("/trident/ground-tile.webp") 50% 0 / max(100%, 1400px) auto repeat-y;
+}
+/* under a sheet the paper starts out plain, so there is no line where the picture of it begins */
+.dl-hot:has(> [data-over="heat"]) {
+  background-image: linear-gradient(var(--heat) 30%, transparent), url("/trident/ground-tile.webp");
+  background-size:
+    100% 220px,
+    max(100%, 1400px) auto;
+  background-repeat: no-repeat, repeat-y;
+}
+.dl-hot ::selection {
+  color: #eef4fb;
+}
+.dl-shore {
+  /* as deep as the picture is at the width it is laid */
+  --deep: calc(max(100vw, 1400px) * 0.14167);
+  height: var(--deep);
+  background: url("/trident/shore.webp") 50% 0 / max(100%, 1400px) 100% no-repeat;
+  pointer-events: none;
+}
+/* on a page whose heat has already begun, the ground comes back as one more sheet laid over it */
+.dl-shore[data-over="heat"] {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 100%;
+  height: calc(max(100vw, 1400px) * 0.1083);
+  translate: 0 1px;
+  background-image: url("/trident/sheet.webp");
+}
+.dl-shore + .dl-foot {
+  border-top: 0;
 }
 
 /* =========================================================================
