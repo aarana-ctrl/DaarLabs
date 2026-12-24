@@ -1,0 +1,114 @@
+/* A product, working, in the place its picture would have had: Live.tsx.
+   Each app keeps its own colours and type and brings its own styles; this is only the room it stands in. */
+.lv {
+  container-type: inline-size;
+}
+.lv-stage {
+  /* an app inside marks focus in its own ink */
+  --loud: currentColor;
+  --lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 26px 60px -12px rgb(30 0 0 / 0.55);
+  position: relative;
+  height: var(--live-h, 540px);
+  border-radius: 16px;
+}
+.lv-stage > :is(.tf, .lq, .df, .su),
+.tb-set > .tb {
+  overflow: clip;
+  border-radius: 16px;
+  box-shadow: var(--lift);
+}
+.lv-stage :where(h4, h5) {
+  margin: 0;
+}
+.lv-stage :where(button, a, label) {
+  touch-action: manipulation;
+}
+/* the page's wheel stays the page's until someone is using what is inside */
+.lv-stage:not([data-used])
+  :is(.tf-body, .tb-body, .lq-main, .rp-page, .df-list, .df-out, .su-thread) {
+  overflow: hidden;
+}
+/* what holds the place until the app has come; it is cut a little wider than the stage, for shadows */
+.lv-still {
+  position: absolute;
+  left: -4.4118%;
+  width: 108.8236%;
+  max-width: none;
+  height: auto;
+  margin-top: -4.4118%;
+}
+.lv-cap {
+  max-width: 64ch;
+  margin-top: 18px;
+  font-size: 16px;
+  text-wrap: pretty;
+}
+.lv-cap strong {
+  font-weight: 650;
+}
+.lv-cap span {
+  display: inline-block;
+  color: var(--fg-2);
+}
+.lv[data-app="ridepool"] .lv-stage {
+  height: max(var(--live-h, 540px), 600px);
+}
+.lv[data-app="ridepool"] .lv-cap {
+  margin-top: 46px;
+}
+
+/* a phone's edge, for the ones that live on one */
+.lv-phone {
+  width: 286px;
+  height: min(100%, 600px);
+  overflow: clip;
+  border: 8px solid #0c0d10;
+  border-radius: 44px;
+  box-shadow:
+    0 0 0 1.5px #3a3d44,
+    var(--lift);
+}
+.lv-status {
+  display: flex;
+  align-items: end;
+  height: 40px;
+  padding: 0 24px 6px;
+  font:
+    700 14px system-ui,
+    sans-serif;
+}
+.tb-phone.lv-phone {
+  width: 268px;
+  height: 540px;
+}
+@container (min-width: 861px) {
+  .lv[data-app="tabs"] .lv-cap {
+    max-width: calc(100% - 280px);
+  }
+}
+@container (min-width: 1100px) {
+  .lv[data-app="tabs"] .lv-cap {
+    max-width: 64ch;
+  }
+}
+@container (max-width: 700px) {
+  .lv[data-app] .lv-stage {
+    height: 620px;
+  }
+  .lv-still {
+    left: -5.7143%;
+    width: 111.4286%;
+    margin-top: -5.7143%;
+  }
+  .rp.lv-phone {
+    width: 100%;
+    max-width: 340px;
+    height: 100%;
+  }
+  .lv[data-app="ridepool"] .lv-stage {
+    height: 660px;
+  }
+  .lv[data-app="ridepool"] .lv-cap {
+    margin-top: 18px;
+  }
+}

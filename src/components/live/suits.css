@@ -1,0 +1,242 @@
+.su {
+  --s-bg: #0a0a0b;
+  --s-up: #151518;
+  --s-ink: #f4f4f5;
+  --s-mid: #adadb5;
+  --s-line: rgb(255 255 255 / 0.16);
+  --s-serif: "Cormorant Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+  height: 100%;
+  display: grid;
+  grid-template: minmax(0, 1fr) / 210px minmax(0, 1fr);
+  color: var(--s-ink);
+  background: var(--s-bg);
+  font:
+    400 15px/1.6 system-ui,
+    sans-serif;
+  transition:
+    background-color 300ms,
+    color 300ms;
+}
+.su[data-light] {
+  --s-bg: #fff;
+  --s-up: #f3f3f4;
+  --s-ink: #0b0b0c;
+  --s-mid: #56565e;
+  --s-line: rgb(0 0 0 / 0.16);
+}
+.su aside {
+  padding: 20px 16px;
+  border-right: 1px solid var(--s-line);
+}
+.su aside > svg {
+  width: 44px;
+  margin: 0 auto 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+}
+.su aside text {
+  fill: currentColor;
+  stroke: none;
+  font: 18px var(--s-serif);
+}
+.su button svg,
+.su a svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.su aside button,
+.su form button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  border-radius: 99px;
+  color: var(--s-bg);
+  background: var(--s-ink);
+  font-weight: 550;
+}
+.su aside button {
+  width: 100%;
+}
+.su h5 {
+  margin: 24px 6px 6px;
+  color: var(--s-mid);
+  font-size: 14px;
+}
+.su aside li {
+  padding: 5px 6px;
+  font-size: 14px;
+}
+.su-main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+}
+.su header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--s-line);
+}
+.su h4 {
+  font: 500 24px/1 var(--s-serif);
+  white-space: nowrap;
+}
+.su header p {
+  margin-left: auto;
+  color: var(--s-mid);
+  font-size: 14px;
+}
+.su header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--s-line);
+  border-radius: 50%;
+  color: inherit;
+}
+.su-thread {
+  position: relative;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  padding: 26px 22px;
+}
+.su-thread > * {
+  width: 100%;
+  max-width: 660px;
+  margin-inline: auto;
+}
+.su-hi p:first-child {
+  font: 500 clamp(28px, 4cqw, 42px) / 1.1 var(--s-serif);
+}
+.su-hi p:last-child {
+  margin-top: 8px;
+  color: var(--s-mid);
+}
+.dl .su-you {
+  width: fit-content;
+  max-width: 480px;
+  margin-right: max(0px, (100% - 660px) / 2);
+  margin-left: auto;
+  padding: 11px 18px;
+  border-radius: 20px 20px 4px;
+  background: var(--s-up);
+}
+.su-ai {
+  display: grid;
+  gap: 12px;
+  padding-left: 20px;
+  border-left: 1px solid var(--s-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .su-ai > *,
+  .su-you {
+    animation: su-in 420ms var(--ease-out) both;
+  }
+  .su-ai > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .su-ai > :nth-child(3) {
+    animation-delay: 110ms;
+  }
+  .su-ai > :nth-child(n + 4) {
+    animation-delay: 150ms;
+  }
+}
+@keyframes su-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.su-ai ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.su-ai li {
+  padding: 2px 11px;
+  border: 1px solid var(--s-line);
+  border-radius: 99px;
+  font-size: 13px;
+}
+.su-ai a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: var(--s-up);
+}
+.su-dim {
+  color: var(--s-mid);
+}
+.su-ai p button {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.su form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin: 0 22px 20px;
+  padding: 8px 8px 8px 18px;
+  border: 1px solid var(--s-line);
+  border-radius: 26px;
+  background: var(--s-up);
+}
+.su form:focus-within {
+  border-color: var(--s-ink);
+}
+.dl .su textarea {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  color: inherit;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.su form button {
+  padding: 0 18px;
+}
+.su button:disabled {
+  opacity: 0.45;
+}
+@container (max-width: 700px) {
+  .su {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .su aside {
+    display: none;
+  }
+  .su header {
+    padding: 8px 14px;
+  }
+  .su header p {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .su-thread {
+    padding: 18px 14px;
+  }
+  .su form {
+    margin: 0 12px 12px;
+  }
+}

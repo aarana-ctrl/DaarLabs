@@ -1,0 +1,372 @@
+.rp-set {
+  height: 100%;
+}
+.rp-two {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 7cqw, 96px);
+}
+.rp-pick {
+  display: none;
+}
+/* one stands a little lower than the other, like two people holding theirs */
+.rp[data-who="sarah"] {
+  translate: 0 26px;
+}
+.rp {
+  --r-ink: #121317;
+  --r-mid: #62656e;
+  --r-line: #e6e6ea;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  color: var(--r-ink);
+  background: #f3f3f5;
+  font:
+    500 13px/1.35 system-ui,
+    sans-serif;
+}
+.rp svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.rp-page {
+  overflow: hidden auto;
+  scrollbar-width: none;
+  padding: 6px 15px 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rp-page {
+    animation: dl-fade 220ms var(--ease-out);
+  }
+}
+.rp h4 {
+  margin: 8px 0 12px;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.rp h5 {
+  margin: 16px 2px 8px;
+  font-size: 15px;
+  font-weight: 750;
+}
+.rp-card {
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgb(20 20 30 / 0.06);
+}
+.rp-hi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  color: var(--r-mid);
+  font-size: 14px;
+}
+.rp-hi b {
+  display: block;
+  color: var(--r-ink);
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.rp-page i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 750;
+}
+.rp-hi i,
+.rp-ride p i,
+.rp-note i {
+  border-radius: 50%;
+}
+.rp-events button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 70px;
+  padding: 8px 12px;
+  color: var(--r-mid);
+  text-align: left;
+}
+.rp-events li + li {
+  border-top: 1px solid var(--r-line);
+}
+.rp-events span {
+  flex: 1;
+  min-width: 0;
+}
+.rp-events b {
+  display: block;
+  color: var(--r-ink);
+  font-size: 14px;
+  font-weight: 720;
+  line-height: 1.2;
+}
+.rp-events button > svg {
+  opacity: 0.4;
+}
+.rp-back {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-left: -4px;
+  border-radius: 50%;
+  color: inherit;
+  background: #fff;
+}
+.rp-title {
+  margin: 10px 0 12px;
+  padding-left: 12px;
+  border-left: 4px solid;
+  color: var(--r-mid);
+}
+.rp-title h4 {
+  margin: 0 0 2px;
+  color: var(--r-ink);
+  font-size: 20px;
+}
+.rp-facts {
+  padding: 4px 14px;
+}
+.rp-facts li {
+  display: flex;
+  gap: 12px;
+  padding: 9px 0;
+  color: var(--r-mid);
+}
+.rp-facts li + li {
+  border-top: 1px solid var(--r-line);
+}
+.rp-facts svg {
+  color: var(--r-ink);
+}
+.rp-ride {
+  display: grid;
+  gap: 11px;
+  padding: 13px;
+  color: var(--r-mid);
+}
+.rp-ride p {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.rp-page span b {
+  display: block;
+  color: var(--r-ink);
+  font-size: 14px;
+  font-weight: 720;
+}
+.rp-seats {
+  height: 4px;
+  overflow: clip;
+  border-radius: 4px;
+  background: var(--r-line);
+}
+.rp-page .rp-seats i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: var(--r-ink);
+  transform-origin: left;
+  transition: transform 420ms var(--ease-out);
+}
+.rp-go {
+  min-height: 42px;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--r-ink);
+  font-weight: 700;
+  transition: transform 160ms var(--ease-out);
+}
+.rp-go:active {
+  transform: scale(0.97);
+}
+.rp-go:disabled {
+  color: var(--r-mid);
+  background: #ebebef;
+}
+.rp-soft {
+  color: var(--r-ink);
+  background: #ebebef;
+}
+.rp-none {
+  display: grid;
+  gap: 3px;
+  padding: 24px 18px;
+  color: var(--r-mid);
+  text-align: center;
+}
+.rp-none b {
+  color: var(--r-ink);
+  font-size: 15px;
+}
+.rp-list {
+  display: grid;
+  gap: 9px;
+}
+.rp-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  color: var(--r-mid);
+}
+.rp-list span {
+  flex: 1;
+  min-width: 0;
+}
+.rp-list div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+.rp-list em {
+  padding: 4px 10px;
+  border-radius: 99px;
+  color: #0c5c39;
+  background: #d9f2e4;
+  font-style: normal;
+  font-weight: 750;
+}
+.rp-credits {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px;
+  color: var(--r-mid);
+}
+.rp-credits svg {
+  fill: var(--r-ink);
+  color: var(--r-ink);
+}
+.rp-credits b {
+  font-size: 17px !important;
+}
+.rp-shop {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 12px;
+}
+.rp-shop li {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  color: var(--r-mid);
+}
+.rp-shop li > span {
+  font-size: 24px;
+}
+.rp-shop b {
+  color: var(--r-ink);
+}
+.rp-shop button {
+  margin-top: 8px;
+}
+.rp-shop li:not([data-can]) > span {
+  opacity: 0.4;
+}
+.rp-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 4px 6px 12px;
+  background: #fff;
+}
+.rp-tabs button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 46px;
+  color: #737680;
+  font-size: 11px;
+  font-weight: 650;
+}
+.rp-tabs button[aria-pressed="true"] {
+  color: var(--r-ink);
+}
+.rp-tabs i,
+.rp-pick i {
+  position: absolute;
+  top: 2px;
+  left: 56%;
+  min-width: 17px;
+  padding: 1px 4px;
+  border-radius: 99px;
+  color: #fff;
+  background: #c92f49;
+  font-size: 11px;
+  font-style: normal;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rp-tabs i {
+    animation: rp-ping 520ms var(--ease-out);
+  }
+}
+@keyframes rp-ping {
+  from {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@container (max-width: 700px) {
+  .rp-set {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 14px;
+  }
+  .rp-pick {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 99px;
+    background: #0b0304;
+    color: #eef4fb;
+  }
+  .rp-pick button {
+    position: relative;
+    min-height: 44px;
+    border-radius: 99px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .rp-pick button[aria-pressed="true"] {
+    color: #0b0304;
+    background: #eef4fb;
+  }
+  .rp-pick i {
+    left: auto;
+    right: 12px;
+    top: 6px;
+    min-width: 10px;
+    height: 10px;
+    padding: 0;
+  }
+  .rp-set[data-side="rana"] .rp[data-who="sarah"],
+  .rp-set[data-side="sarah"] .rp[data-who="rana"] {
+    display: none;
+  }
+  .rp[data-who="sarah"] {
+    translate: none;
+  }
+}
