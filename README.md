@@ -14,19 +14,26 @@ cp .env.example .env   # only needed for the contact form
 npm run dev            # http://localhost:8080
 ```
 
-| Script                             | What it does                                                            |
-| ---------------------------------- | ----------------------------------------------------------------------- |
-| `npm run dev`                      | Dev server                                                              |
-| `npm run build`                    | Production build                                                        |
-| `npm run preview`                  | Serve the build                                                         |
-| `npm run lint`                     | ESLint                                                                  |
-| `python3 scripts/make-pictures.py` | Light copies of the screenshots; run it after adding one (needs Pillow) |
-| `npx tsc --noEmit`                 | Types                                                                   |
+| Script                             | What it does                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------ |
+| `npm run dev`                      | Dev server                                                               |
+| `npm run build`                    | Production build                                                         |
+| `npm run preview`                  | Serve the build                                                          |
+| `npm run lint`                     | ESLint                                                                   |
+| `node scripts/make-stills.mjs`     | Photographs the working products for previews; run it after changing one |
+| `python3 scripts/make-pictures.py` | Light copies of those photographs; run it next (needs Pillow)            |
+| `python3 scripts/make-ground.py`   | Draws the red ground and its torn edges                                  |
+| `npx tsc --noEmit`                 | Types                                                                    |
 
 ## Built with
 
 TanStack Start (React 19, server rendering, file routes), TypeScript, Vite, three.js with hand-written
 GLSL, plain CSS. Messages go out through Resend. Hosted on Vercel.
+
+## The products on the pages
+
+Each product runs on the site as a small working copy, in `src/components/live`, with made-up data and
+nothing saved. A page loads one only when it is about to come into view; until then a still stands in.
 
 ## Pages
 
