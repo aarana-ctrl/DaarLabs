@@ -214,27 +214,33 @@ export function createTrident(maps: TridentMaps, opts: { depth?: number } = {}) 
     /** Where the shaft fades out, as shares of the picture's height. */
     uCut: { value: new THREE.Vector2(0.9, 0.995) },
   };
-  const make = (side: 1 | -1) =>
-    new THREE.ShaderMaterial({
-      vertexShader: VERT,
-      fragmentShader: FRAG,
-      uniforms: { ...uniforms, uSide: { value: side } },
-      transparent: true,
-      premultipliedAlpha: true,
-      side: THREE.DoubleSide,
+  const mats: THREE.ShaderMaterial[] = [];
+  /** The same trident, in the same place and light, finished another way. */
+  const dress = (fragmentShader: string, extra: Record<string, THREE.IUniform> = {}) => {
+    const group = new THREE.Group();
+    [-1, 1].forEach((side, i) => {
+      const m = new THREE.ShaderMaterial({
+        vertexShader: VERT,
+        fragmentShader,
+        uniforms: { ...uniforms, ...extra, uSide: { value: side } },
+        transparent: true,
+        premultipliedAlpha: true,
+        side: THREE.DoubleSide,
+      });
+      mats.push(m);
+      const mesh = new THREE.Mesh(geo, m);
+      mesh.renderOrder = i;
+      mesh.frustumCulled = false;
+      group.add(mesh);
     });
-  const group = new THREE.Group();
-  const mats = [make(-1), make(1)];
-  mats.forEach((m, i) => {
-    const mesh = new THREE.Mesh(geo, m);
-    mesh.renderOrder = i;
-    mesh.frustumCulled = false;
-    group.add(mesh);
-  });
+    return group;
+  };
+  const group = dress(FRAG);
   const v = new THREE.Vector3();
   return {
     group,
     uniforms,
+    dress,
     /** A place on it, on the screen, in CSS pixels. */
     screen(k: Place, camera: THREE.Camera, w: number, h: number) {
       group.localToWorld(placeOf(k, v)).project(camera);

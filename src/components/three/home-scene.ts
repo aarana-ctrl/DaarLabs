@@ -38,8 +38,6 @@ export type Pose = {
 
 export type HomeHandle = {
   charge: () => void;
-  /** Flood the second screen with the chart, or with the storm again, from a place on the page. */
-  chart: (on: boolean, x: number, y: number) => void;
   destroy: () => void;
 };
 
@@ -68,8 +66,6 @@ export async function mountHome(o: {
     words: HTMLElement[];
     /** Its width there, in pixels. */
     width: (w: number, h: number, narrow: boolean) => number;
-    /** With a chart of it under the storm, for the liquid to show. */
-    chart?: boolean;
     /** It has landed, and struck. */
     landed: () => void;
   };
@@ -105,14 +101,15 @@ export async function mountHome(o: {
     { tDrawn: { value: drawn.texture } },
   );
 
-  const chart = o.under?.chart
-    ? (await import("./chart")).createChart(renderer, metal, maps, drawn)
+  // under the second screen lies the same trident in black, on hot ground, for the liquid to let through
+  const under = o.under
+    ? (await import("./under")).createUnder(renderer, metal, maps, drawn)
     : null;
 
   await Promise.all([
     renderer.compileAsync(solid, camera),
     screen.ready(renderer, sky.material),
-    chart?.ready(camera),
+    under?.ready(camera),
     o.settled,
   ]);
 
@@ -186,7 +183,7 @@ export async function mountHome(o: {
       flat.updateProjectionMatrix();
       drawn.setSize(Math.round(w * ratio), Math.round(h * ratio));
       bolts.resize(w, h, ratio);
-      chart?.resize(w, h, ratio);
+      under?.resize(w, h, ratio);
       sky.uniforms.uSize.value.set(w, h);
       narrow = window.matchMedia(NARROW).matches;
       pose = o.pose(narrow);
@@ -454,19 +451,16 @@ export async function mountHome(o: {
         renderer.render(solid, camera);
       });
       bolts.draw(renderer, drawn);
-      if (!chart || !ways || !rise) return screen.render(renderer, lay, null);
-      chart.draw({
+      if (!under || !ways || !rise) return screen.render(renderer, lay, null);
+      under.draw({
         dt,
         t: tt,
         w,
         h,
         camera,
-        stand: [main[0], main[1], main[2]],
-        tips,
-        feet: ways.map((b) => ({
-          x: b.left - view.left + b.width / 2,
-          y: b.bottom - view.top + 20,
-        })),
+        stand: main,
+        tip: tips[0]!,
+        roof: Math.max(...ways.map((b) => b.bottom)) - view.top + 24,
         words: o.under!.words.map((el) => {
           const b = el.getBoundingClientRect();
           return {
@@ -476,7 +470,6 @@ export async function mountHome(o: {
             b: b.bottom - view.top,
           };
         }),
-        way: wanted && target ? o.under!.ways.findIndex((el) => el.contains(target)) : -1,
         hand: { x: p.x, y: p.y, on: p.on > 0.2 },
         open: rise > 0.72,
         reduced,
@@ -495,13 +488,9 @@ export async function mountHome(o: {
       flash = reduced ? 0.4 : 1.4;
       shake = reduced ? 0 : 1;
     },
-    chart(on, x, y) {
-      const b = canvas.getBoundingClientRect();
-      chart?.pour(on, x - b.left, y - b.top);
-    },
     destroy() {
       gone = true;
-      chart?.dispose();
+      under?.dispose();
       loop.stop();
       stage.removeEventListener("pointerover", onOver);
       stage.removeEventListener("pointerleave", onAway);

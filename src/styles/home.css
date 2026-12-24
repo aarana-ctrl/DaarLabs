@@ -433,20 +433,6 @@
   }
 }
 
-/* over the chart the words turn to ink, as it reaches them */
-.hx[data-gl="on"] .hx-three[data-chart] :is(.hx-ways, .hx-end, .hx-mean > div) {
-  mix-blend-mode: difference;
-}
-.hx-three[data-chart] .dl-charged svg {
-  filter: none;
-}
-.hx-mean .dl-choice {
-  margin-top: 16px;
-}
-.hx:not([data-gl="on"]) .hx-mean .dl-choice {
-  display: none;
-}
-
 /* only while they are being compared */
 .hx-trial {
   position: fixed;

@@ -9,17 +9,20 @@ import { createPass, NOISE_GLSL, pass, pingPong } from "./live";
  * retreat is a number that can be set.
  */
 
-/** Drops that feed it each frame. */
-export const DROPS = 10;
-
 export type Drop = { ax: number; ay: number; bx: number; by: number; r: number };
 
 export function createLiquid(
   renderer: THREE.WebGLRenderer,
-  opts: { rows?: number; steps?: number } = {},
+  opts: {
+    rows?: number;
+    steps?: number;
+    /** The most drops that feed it in one frame. */
+    drops?: number;
+  } = {},
 ) {
   const ROWS = opts.rows ?? 420;
   const STEPS = opts.steps ?? 5;
+  const DROPS = opts.drops ?? 10;
   const fluid = createFluid(renderer, { sim: 112, dye: 8, drag: 2.4, curl: 7 });
   const screen = createPass();
   let w = 1600;

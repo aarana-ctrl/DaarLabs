@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useRef } from "react";
 import { Charged } from "@/components/site/Charged";
 import { Current } from "@/components/site/Current";
 import { Pic } from "@/components/site/Pic";
@@ -15,13 +15,12 @@ import { CONTACT_EMAIL } from "@/lib/contact-shared";
 import { projects } from "@/lib/projects-data";
 import homeCss from "@/styles/home.css?url";
 
-/** Trial: what follows the first screen. 2: the trident's current runs on down the page; 3: its three prongs;
-    4: the prongs, with a chart of them under the storm for the liquid to show. */
-type End = 2 | 3 | 4;
+/** Trial: what follows the first screen. 2: the trident's current runs on down the page; 3: its three prongs. */
+type End = 2 | 3;
 
 export const Route = createFileRoute("/")({
   validateSearch: (q: Record<string, unknown>): { end?: End } =>
-    [2, 3, 4].includes(Number(q.end)) ? { end: Number(q.end) as End } : {},
+    [2, 3].includes(Number(q.end)) ? { end: Number(q.end) as End } : {},
   head: () =>
     siteHead({
       title: "DaarLabs",
@@ -75,7 +74,7 @@ function Home() {
 
   const asked = Route.useSearch().end;
   const end = asked ?? 3;
-  const { canvasRef, gl, handle } = useStage<HomeHandle>(async (canvas, reduced) => {
+  const { canvasRef, gl } = useStage<HomeHandle>(async (canvas, reduced) => {
     const [{ mountHome }] = await Promise.all([
       scene(),
       document.fonts?.load('200px "Special Gothic Expanded One"').catch(() => undefined),
@@ -97,18 +96,12 @@ function Home() {
           words: [...stage.querySelectorAll<HTMLElement>(".hx-mean > *, .hx-end")],
           width: (w: number, h: number, narrow: boolean) =>
             narrow ? Math.min(w * 0.74, h * 0.4) : Math.min(h * 0.56, w * 0.4),
-          chart: end === 4,
           landed: () => stage.querySelector(".hx-ways")?.setAttribute("data-struck", ""),
         },
       }),
       unit,
     });
   });
-
-  const onChart = (on: boolean, e: MouseEvent<HTMLElement>) => {
-    const b = e.currentTarget.getBoundingClientRect();
-    handle.current?.chart(on, b.left + b.width / 2, b.top + b.height / 2);
-  };
 
   return (
     <div className="dl hx" data-gl={gl} data-end={end} ref={rootRef}>
@@ -145,7 +138,7 @@ function Home() {
             </div>
           </section>
 
-          {end === 2 ? <Rest /> : <Prongs onChart={end === 4 ? onChart : undefined} />}
+          {end === 2 ? <Rest /> : <Prongs />}
         </div>
       </main>
       {end === 2 && <SiteFooter />}
@@ -155,7 +148,6 @@ function Home() {
             [
               [2, "The current"],
               [3, "Three prongs"],
-              [4, "Prongs + map"],
             ] as const
           ).map(([n, name]) => (
             <a key={n} href={`/?end=${n}`} aria-current={end === n ? "true" : undefined}>
@@ -237,22 +229,10 @@ function Rest() {
 }
 
 /** The second and last screen: each prong holds a current to one way on. */
-function Prongs({ onChart }: { onChart?: (on: boolean, e: MouseEvent<HTMLElement>) => void }) {
-  const [chart, setChart] = useState(false);
-  // the words are ink while any of the chart is up, so for as long as it takes to go, too
-  const [ink, setInk] = useState(false);
-  useEffect(() => {
-    if (chart) return setInk(true);
-    const off = window.setTimeout(() => setInk(false), 1300);
-    return () => window.clearTimeout(off);
-  }, [chart]);
+function Prongs() {
   const { copied, copy } = useCopy(CONTACT_EMAIL);
   return (
-    <section
-      className="hx-three"
-      data-chart={chart || ink ? "" : undefined}
-      aria-label="Where to go next"
-    >
+    <section className="hx-three" aria-label="Where to go next">
       <ul className="hx-ways">
         <li data-prong>
           <h2 className="hx-way">
@@ -299,23 +279,6 @@ function Prongs({ onChart }: { onChart?: (on: boolean, e: MouseEvent<HTMLElement
         <div>
           <h2 className="hx-h3">Daar is Hindi for fear.</h2>
           <p className="hx-p">It was never the obstacle. It was the map.</p>
-          {onChart && (
-            <div className="dl-choice" role="group" aria-label="Show the trident as">
-              {(["Storm", "Map"] as const).map((n, i) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={chart === !!i}
-                  onClick={(e) => {
-                    setChart(!!i);
-                    onChart(!!i, e);
-                  }}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
       </div>
       <div className="hx-end">
