@@ -63,11 +63,11 @@ void main() {
 }`;
 
 /** How much ground round the trident is worked out, in trident widths. */
-const FIELD = 7;
+export const FIELD = 7;
 
 /** How far the ground has fallen at each place: the distance from the trident, made uneven. Worked out once. */
 const FALL = /* glsl */ `
-uniform sampler2D tFar; varying vec2 vUv;
+uniform sampler2D tFar; uniform float uRough; varying vec2 vUv;
 ${NOISE_GLSL}
 float away(vec2 q) {
   float d = texture2D(tFar, vec2((q.x + 1.6) / 3.2, (q.y + 2.) / 3.2)).r;
@@ -77,8 +77,8 @@ void main() {
   vec2 q = (vUv - .5) * ${FIELD}. + vec2(0., -.4);
   float d = away(q);
   vec2 bend = vec2(fbm(q * 1.3 + 9.), fbm(q * 1.3 + 31.)) - .47;
-  d = mix(d, away(q + bend * .9), smoothstep(.04, .5, d));
-  gl_FragColor = vec4(d + (fbm(q * 1.7 + 4.) - .46) * .62 * smoothstep(-.12, .7, d), 0., 0., 1.);
+  d = mix(d, away(q + bend * .9 * uRough), smoothstep(.04, .5, d));
+  gl_FragColor = vec4(d + (fbm(q * 1.7 + 4.) - .46) * .62 * uRough * smoothstep(-.12, .7, d), 0., 0., 1.);
 }`;
 
 const GROUND = /* glsl */ `
@@ -175,6 +175,8 @@ export function createHeat(
   maps: TridentMaps,
   /** Whether there is writing on it: the ground stays light then, and calmer the further out. */
   written: boolean,
+  /** Ground of another make, that moves: it is given how far everything has fallen, uSize and uAt. */
+  own?: (fall: THREE.Texture) => THREE.ShaderMaterial,
 ) {
   const far = farMap(maps.outline);
   const screen = createPass();
@@ -185,14 +187,16 @@ export function createHeat(
     type: THREE.HalfFloatType,
     depthBuffer: false,
   });
-  const fall = pass(FALL, { tFar: { value: far } });
-  const ground = pass(GROUND, {
-    tFall: { value: fallen.texture },
-    uSize: { value: new THREE.Vector2(1, 1) },
-    uAt: { value: new THREE.Vector4(0, 0, 1, 0) },
-    uDeep: { value: written ? 0 : 1 },
-    uCalm: { value: written ? 2.6 : 0.01 },
-  });
+  const fall = pass(FALL, { tFar: { value: far }, uRough: { value: own ? 0.16 : 1 } });
+  const ground =
+    own?.(fallen.texture) ??
+    pass(GROUND, {
+      tFall: { value: fallen.texture },
+      uSize: { value: new THREE.Vector2(1, 1) },
+      uAt: { value: new THREE.Vector4(0, 0, 1, 0) },
+      uDeep: { value: written ? 0 : 1 },
+      uCalm: { value: written ? 2.6 : 0.01 },
+    });
   const target = new THREE.WebGLRenderTarget(1, 1, { samples: 4 });
   // the ground is the dear part, and it only changes when the trident is stood somewhere else: once it
   // has stayed put for a frame it is kept, and laid down as it is
@@ -230,7 +234,7 @@ export function createHeat(
       now.set(...at);
       const still = now.equals(last);
       last.copy(now);
-      if (!still) have = false;
+      if (!still || own) have = false;
       else if (!have) {
         screen.render(renderer, ground, kept);
         have = true;

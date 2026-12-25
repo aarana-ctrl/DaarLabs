@@ -20,13 +20,59 @@
 .hs[data-gl="on"] .hs-canvas {
   opacity: 1;
 }
-/* where a scene can't run, its picture */
+/* where a scene can't run, its picture: --x, --y and --u are where homes.$n.tsx stands the trident */
 .hs[data-gl="off"]::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 12% 0 0 50%;
-  background: url("/trident/art-1120.webp") 50% 0 / auto 130% no-repeat;
+  left: calc(var(--x, 50%) - 0.5833 * var(--u));
+  top: calc(var(--y) - 0.8064 * var(--u));
+  width: calc(1.16667 * var(--u));
+  height: calc(2.3375 * var(--u));
+  max-height: calc(100svh - var(--y) + 0.8064 * var(--u));
+  background: url("/trident/art-1120.webp") 50% 0 / 100% auto no-repeat;
+}
+[data-design="sides"] {
+  --y: 52svh;
+  --u: 64svh;
+}
+[data-design="rings"] {
+  --x: 74.5%;
+  --y: 54.5svh;
+  --u: min(47svh, 27vw);
+}
+[data-design="rings"]::before {
+  filter: grayscale(1) brightness(0.4);
+}
+[data-design="under"] {
+  --y: 62svh;
+  --u: min(74svh, 50vw);
+}
+[data-design="stages"] {
+  --u: min(76vw, 132svh);
+  --y: calc(13svh + 0.739 * var(--u));
+}
+@media (max-width: 860px) and (max-aspect-ratio: 1/1) {
+  .hs[data-gl="off"]::before {
+    mask: linear-gradient(#000 62%, transparent 74%);
+  }
+  [data-design="sides"] {
+    --y: 46svh;
+    --u: min(74vw, 40svh);
+  }
+  [data-design="rings"] {
+    --x: 50%;
+    --y: 34.5svh;
+    --u: min(60vw, 30svh);
+  }
+  [data-design="under"] {
+    --y: 46svh;
+    --u: min(84vw, 42svh);
+  }
+  [data-design="stages"] {
+    --u: min(142vw, 78svh);
+    --y: calc(20svh + 0.739 * var(--u));
+  }
 }
 .hs-stage {
   position: relative;
@@ -34,9 +80,8 @@
   padding: calc(var(--nav-h) + 3svh) var(--edge) max(6svh, 40px);
 }
 .hs-name,
-.hs-count,
-.hs-ways a,
-.hs-say {
+.hs-half,
+.hs-three {
   font-family: var(--display);
   font-weight: 400;
   line-height: 0.84;
@@ -96,53 +141,83 @@
   color: #fff;
 }
 
-/* --- 1, the seam ---------------------------------------------------------- */
-[data-design="seam"] .hs-name span:not(.dl-sr) {
-  position: absolute;
-  bottom: max(7svh, 72px);
-  font-size: min(11.3vw, 28svh);
+/* the grounds are there before the scene is, and where it can't run */
+[data-design="sides"] {
+  background: linear-gradient(90deg, #05070a 50%, #fa3614 0);
 }
-[data-design="seam"] .hs-name span:nth-child(2) {
-  right: calc(50% + 23.5svh);
+[data-design="stages"] {
+  --half: calc(0.134 * min(76vw, 132svh));
+  background: linear-gradient(
+    90deg,
+    #fa3614 calc(50% - var(--half)),
+    #0b0304 0 calc(50% + var(--half)),
+    #05070a 0
+  );
+}
+
+/* --- 1, two sides: one sentence, broken where the page is --------------------- */
+[data-design="sides"] :is(.hs-lede, .dl-btn) {
+  position: absolute;
+  left: var(--edge);
+}
+[data-design="sides"] .hs-lede {
+  top: 21svh;
+  max-width: 13ch;
+  font-size: clamp(24px, 2.5vw, 42px);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+.hs-half {
+  position: absolute;
+  bottom: max(9svh, 84px);
+  font-size: min(11.6vw, 30svh);
+}
+.hs-half:nth-of-type(1) {
+  right: calc(50% + 25svh);
   color: #eef4fb;
 }
-[data-design="seam"] .hs-name span:nth-child(3) {
-  left: calc(50% + 23.5svh);
+.hs-half:nth-of-type(2) {
+  left: calc(50% + 25svh);
   color: #0b0304;
 }
-.hs-side {
+/* they are the way on, and say so when they are pointed at */
+.hs-half::after {
+  content: "";
   position: absolute;
-  top: 24svh;
-  left: var(--edge);
-  display: grid;
-  gap: 24px;
+  inset: auto 0.04em -0.12em;
+  height: 0.055em;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 320ms var(--ease-out);
 }
-.hs-side + .hs-side {
+.hs-half:focus-visible::after {
+  transform: none;
+}
+@media (hover: hover) {
+  .hs-half:hover::after {
+    transform: none;
+  }
+}
+[data-design="sides"] .dl-btn {
+  top: 21svh;
   left: auto;
   right: var(--edge);
-  color: #0b0304;
+  background: #0b0304;
+  border-color: #0b0304;
+  color: #fff;
 }
-[data-design="seam"] .hs-side + .hs-side .hs-numbers {
-  display: grid;
-  gap: 6px;
-  justify-items: end;
-  font-size: 22px;
+[data-design="sides"] .dl-nav {
+  background: none;
 }
-[data-design="seam"] .hs-side + .hs-side b {
-  font-size: 3.6em;
-  line-height: 0.95;
-}
-[data-design="seam"] .dl-nav nav {
+[data-design="sides"] .dl-nav nav {
   --fg: #0b0304;
   --fg-2: #0b0304;
 }
-[data-design="seam"] .dl-nav {
-  background: none;
-}
 
-/* --- 2, the heat ---------------------------------------------------------- */
-[data-design="heat"] {
-  --bg: #fa3614;
+/* --- 2, six rings ------------------------------------------------------------- */
+[data-design="rings"] {
+  --bg: #ed2a0f;
   --fg: #0b0304;
   --fg-2: #1c0406;
   --loud: #0b0304;
@@ -155,194 +230,204 @@
   max-width: 100%;
   margin-top: 17svh;
 }
-/* the scene draws these itself, so they can turn white over the storm */
-[data-design="heat"][data-gl="on"] :is([data-ink], .dl-nav-in a) {
-  -webkit-text-fill-color: transparent;
-}
-[data-design="heat"] .dl-wordmark svg {
-  filter: drop-shadow(0 0 0.6px #fff);
-}
-[data-design="heat"] .hs-name {
+[data-design="rings"] .hs-name {
   margin-left: -0.05em;
-  font-size: min(9.3vw, 24svh);
+  font-size: min(7.6vw, 20svh);
 }
-[data-design="heat"] .hs-lede {
+[data-design="rings"] .hs-lede {
   font-weight: 500;
 }
-[data-design="heat"] .dl-btn-primary {
-  background: #0b0304;
-  color: #fff;
-}
-[data-design="heat"] .dl-btn:not(.dl-btn-primary) {
-  background: #fa3614;
+[data-design="rings"] .dl-btn {
+  background: transparent;
   border-color: #0b0304;
   color: #0b0304;
 }
-[data-design="heat"] .hs-foot,
-[data-design="sentence"] .hs-foot {
+[data-design="rings"] .dl-btn-primary {
+  background: #0b0304;
+  color: #fff;
+}
+[data-design="rings"] .hs-numbers {
   position: absolute;
   left: var(--edge);
   bottom: max(6svh, 40px);
-}
-[data-design="heat"] .hs-numbers {
+  gap: 34px;
+  font-size: 20px;
   font-weight: 500;
 }
+[data-design="rings"] .hs-numbers b {
+  font-size: 3.2em;
+}
+[data-design="rings"] .hs-numbers span {
+  cursor: default;
+}
 
-/* --- 3, the count --------------------------------------------------------- */
-[data-design="count"] .hs-lede {
-  max-width: none;
+/* --- 3, underneath ------------------------------------------------------------ */
+[data-design="under"] .hs-stage > * {
+  position: absolute;
 }
-.hs-count {
-  display: grid;
-  gap: 2.4svh;
-  margin-top: 7svh;
-  font-size: min(10.4vw, 19.5svh);
+[data-design="under"] .hs-name {
+  left: 50%;
+  bottom: max(9svh, 82px);
+  font-size: min(16.6vw, 44svh);
+  text-shadow: 0 0 0.16em rgb(4 5 6 / 0.55);
+  translate: -50%;
 }
-.hs-count li {
-  width: max-content;
+[data-design="under"] .hs-lede {
+  left: var(--edge);
+  top: 24svh;
 }
-.hs-count a {
-  display: inline-block;
-  padding-block: 0.05em;
+[data-design="under"] .hs-act {
+  right: var(--edge);
+  top: 24svh;
 }
-.hs-count b {
-  display: inline-block;
-  width: 0.86em;
-  font-weight: 400;
-  color: #8fd3ff;
+[data-design="under"] .dl-btn:not(.dl-btn-primary) {
+  background: #0b0e12;
 }
-.hs-corner {
+
+/* --- 4, three stages ---------------------------------------------------------- */
+[data-design="stages"] .hs-stage {
+  padding: 0;
+}
+[data-design="stages"] .dl-nav {
+  background: none;
+}
+[data-design="stages"] .dl-wordmark {
+  color: #0b0304;
+}
+[data-design="stages"] .hs-lede {
   position: absolute;
   left: var(--edge);
-  bottom: max(6svh, 40px);
+  top: 15svh;
+  max-width: 11ch;
+  color: #0b0304;
+  font-size: clamp(20px, 1.9vw, 32px);
+  font-weight: 550;
+  line-height: 1.2;
 }
-
-/* --- 4, level ------------------------------------------------------------- */
-[data-design="level"] .hs-name {
-  font-size: min(6vw, 11svh);
-}
-.hs-ways {
-  /* three rows as far apart as the prongs */
-  --u: min(60svh, 34vw);
+[data-design="stages"] .hs-act {
   position: absolute;
-  left: 61vw;
-  top: calc(52% - 0.63 * var(--u));
+  right: var(--edge);
+  top: 15svh;
   display: grid;
-  grid-auto-rows: calc(0.42 * var(--u));
-  align-items: center;
+  justify-items: end;
 }
-.hs-ways li {
-  display: grid;
-  align-content: center;
-  gap: 12px;
-}
-.hs-ways a {
-  font-size: min(5.4vw, 11svh);
-}
-.hs-ways .hs-numbers b {
-  font: inherit;
-  letter-spacing: 0;
-}
-.hs-ways p {
-  gap: 16px;
-  font-size: 17px;
-}
-[data-design="level"] .hs-lede {
+.hs-three {
   position: absolute;
-  left: var(--edge);
-  bottom: max(6svh, 40px);
+  inset: auto 0 0;
+  display: grid;
+  /* the prongs' own columns (homes-scene.ts) */
+  --u: min(76vw, 132svh);
+  grid-template-columns: minmax(0, 1fr) calc(0.268 * var(--u)) minmax(0, 1fr);
+  font-size: min(3.1vw, 6svh);
 }
-
-/* --- 5, the sentence ------------------------------------------------------ */
-.hs-say {
-  max-width: 11.5em;
-  margin-top: 4svh;
-  font-size: min(7.7vw, 15.4svh);
-  line-height: 0.96;
-  text-wrap: balance;
-  text-shadow: 0 0 0.3em rgb(4 5 6 / 0.7);
+.hs-three li {
+  padding: 0 0.5em max(8.5svh, 78px);
+  text-align: center;
 }
-[data-design="sentence"] .hs-foot {
-  display: flex;
-  align-items: center;
-  gap: 36px;
+.hs-three li:first-child {
+  color: #0b0304;
+}
+.hs-three li:nth-child(2) {
+  color: #ff4a1f;
+}
+/* each on its own ground, clear of what is behind it */
+.hs-three span {
+  display: inline-block;
+  padding: 0.32em 0.5em 0.36em;
+  background: #fa3614;
+}
+.hs-three li:nth-child(2) span {
+  background: #0b0304;
+}
+.hs-three li:nth-child(3) span {
+  background: #05070a;
 }
 
 @media (max-width: 860px) and (max-aspect-ratio: 1/1) {
   .hs-stage {
     padding-bottom: 84px;
   }
-  [data-design="seam"] .hs-name span:not(.dl-sr) {
-    top: calc(var(--nav-h) + 14px);
-    bottom: auto;
-    font-size: 14.2vw;
+  [data-design="sides"] .hs-lede {
+    top: calc(var(--nav-h) + 20px);
+    max-width: 9ch;
+    font-size: 23px;
   }
-  [data-design="seam"] .hs-name span:nth-child(2) {
-    right: calc(58% + 7px);
+  .hs-half {
+    bottom: 96px;
+    font-size: 15.6vw;
   }
-  [data-design="seam"] .hs-name span:nth-child(3) {
-    left: calc(42% + 9px);
+  .hs-half:nth-of-type(1) {
+    right: calc(50% + 14px);
   }
-  .hs-side {
-    top: auto;
-    bottom: 84px;
-    width: 36vw;
+  .hs-half:nth-of-type(2) {
+    left: calc(50% + 12px);
   }
-  .hs-side .hs-act,
-  [data-design="sentence"] .hs-act {
-    display: grid;
-    justify-items: start;
+  [data-design="sides"] .dl-btn {
+    top: calc(var(--nav-h) + 20px);
   }
   /* it stands on the seam itself */
-  [data-design="seam"] .dl-nav nav li:first-child a {
+  [data-design="sides"] .dl-nav nav li:first-child a {
     color: #fff;
   }
-  [data-design="sentence"] .hs-numbers {
-    display: grid;
-    gap: 4px;
-  }
-  [data-design="heat"] .hs-block {
+  [data-design="rings"] .hs-block {
     position: absolute;
     left: var(--edge);
-    bottom: 140px;
+    bottom: 172px;
     margin: 0;
     gap: 16px;
   }
-  [data-design="heat"] .hs-name {
-    font-size: 17.4vw;
+  [data-design="rings"] .hs-name {
+    font-size: 15.4vw;
   }
-  [data-design="heat"] .hs-foot,
-  .hs-corner,
-  [data-design="level"] .hs-lede,
-  [data-design="sentence"] .hs-foot {
+  [data-design="rings"] .hs-numbers {
+    bottom: 78px;
+    font-size: 18px;
+  }
+  [data-design="under"] .hs-lede {
+    top: calc(var(--nav-h) + 16px);
+  }
+  [data-design="under"] .hs-name {
+    bottom: 158px;
+    font-size: 16.4vw;
+  }
+  [data-design="under"] .hs-act {
+    top: auto;
+    right: auto;
+    left: var(--edge);
     bottom: 84px;
   }
-  .hs-count {
-    font-size: 13.2vw;
-    white-space: nowrap;
+  [data-design="stages"] {
+    --half: calc(0.134 * min(142vw, 78svh));
   }
-  [data-design="level"] .hs-name {
-    font-size: 15vw;
+  /* three narrow columns are no ground for the menu */
+  [data-design="stages"] .dl-nav {
+    --fg: #0b0304;
+    --fg-2: #0b0304;
+    background: #fa3614;
   }
-  .hs-ways {
-    --u: min(40svh, 86vw);
-    left: 53vw;
+  [data-design="stages"] .dl-btn:not(.dl-btn-primary) {
+    background: #0b0304;
+    border-color: #eef4fb;
   }
-  .hs-ways a {
-    font-size: 8.8vw;
+  .hs-three {
+    --u: min(142vw, 78svh);
+    bottom: 134px;
+    font-size: 4.3vw;
   }
-  .hs-ways li {
-    gap: 6px;
+  .hs-three li {
+    padding: 0;
   }
-  .hs-ways p {
-    font-size: 15px;
+  [data-design="stages"] .hs-lede {
+    top: calc(var(--nav-h) + 8px);
+    max-width: 8ch;
+    font-size: 17px;
   }
-  .hs-say {
-    font-size: 14.2vw;
-    margin-top: 2svh;
-  }
-  [data-design="sentence"] .hs-foot {
-    display: grid;
-    gap: 18px;
+  [data-design="stages"] .hs-act {
+    top: auto;
+    right: 0;
+    left: 0;
+    bottom: 72px;
+    display: flex;
+    justify-content: center;
   }
 }

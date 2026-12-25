@@ -17,15 +17,15 @@ export function createUnder(
   metal: ReturnType<typeof createTrident>,
   maps: TridentMaps,
   storm: THREE.WebGLRenderTarget,
-  /** The heat is what is seen, and the liquid lets the storm through. */
-  over = false,
+  /** What the liquid lets through, where that isn't the heat. */
+  below?: THREE.Texture,
 ) {
-  const heat = createHeat(renderer, metal, maps, over);
+  const heat = below ? null : createHeat(renderer, metal, maps, false);
   const liquid = createLiquid(renderer, { rows: 380 });
   const screen = createPass();
   const mix = pass(`#define BEND 90.\n${LIQUID_MIX}`, {
-    tTop: { value: over ? heat.texture : storm.texture },
-    tUnder: { value: over ? storm.texture : heat.texture },
+    tTop: { value: storm.texture },
+    tUnder: { value: below ?? heat!.texture },
     tPhi: { value: null },
     tBody: { value: null },
     uSize: { value: new THREE.Vector2(1, 1) },
@@ -38,14 +38,13 @@ export function createUnder(
   let size = 0;
 
   return {
-    heat,
     /** Build everything it draws with ahead of time, so nothing stops when it is first shown. */
     async ready(camera: THREE.Camera) {
-      await Promise.all([heat.ready(camera), liquid.ready(), screen.ready(renderer, mix)]);
+      await Promise.all([heat?.ready(camera), liquid.ready(), screen.ready(renderer, mix)]);
     },
     resize(w: number, h: number, ratio: number) {
       liquid.resize(w, h);
-      heat.resize(w, h, ratio);
+      heat?.resize(w, h, ratio);
       mix.uniforms.uSize!.value.set(w, h);
     },
     /** Lay the storm on the screen with the heat under it. */
@@ -104,7 +103,7 @@ export function createUnder(
         }
       }
       liquid.step(dt, drops, { at: [0, 0], reach: 0 }, 0.5);
-      heat.draw(o.camera, o.stand);
+      heat?.draw(o.camera, o.stand);
       const m = mix.uniforms;
       m.tPhi!.value = liquid.field;
       m.tBody!.value = liquid.body;
@@ -113,7 +112,7 @@ export function createUnder(
     },
     dispose() {
       liquid.dispose();
-      heat.dispose();
+      heat?.dispose();
       screen.dispose();
       mix.dispose();
     },
