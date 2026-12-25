@@ -30,6 +30,7 @@ const ALONE = `
   .lv-stage, .lv-stage * { visibility: visible !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; }`;
 const COVER = `
+  .tb-set { --live-h: 612px; }
   .lv .lv-stage { height: 680px !important; padding: 34px 0; box-sizing: border-box; border-radius: 0; background: radial-gradient(90% 90% at 50% 100%, #234062, #0b111a 75%); }`;
 
 const browser = await chromium.launch({
