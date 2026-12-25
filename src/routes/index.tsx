@@ -126,7 +126,7 @@ function Home() {
             </h1>
             {/* the name says itself where it stands: the word, what stands in the middle, the word */}
             <p className="dl-sr">
-              Daar is Hindi for fear. The trident is what you take to it. The lab is where it gets
+              Daar is Hindi for fear. The trident is what I face it with. The lab is where it gets
               built.
             </p>
             <div className="hx-says" aria-hidden>
@@ -134,8 +134,8 @@ function Home() {
                 Hindi for fear
               </p>
               <p data-of="trident" data-arrive>
-                what you <br />
-                take to it
+                what I <br />
+                face it with
               </p>
               <p data-of="labs" data-arrive>
                 where it gets built
@@ -295,7 +295,8 @@ function Prongs() {
         <div>
           <h2 className="hx-h3">Why a trident?</h2>
           <p className="hx-p">
-            One point has to be right. Three give you a chance in water you can&rsquo;t see into.
+            Everything here starts with a fear. The three points are how I go at it: name it, build
+            the answer, put it live.
           </p>
         </div>
       </div>
