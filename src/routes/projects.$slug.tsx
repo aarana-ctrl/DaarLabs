@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Live } from "@/components/live/Live";
 import { Onward } from "@/components/site/Onward";
 import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
+import { Fear } from "@/components/site/Fear";
 import { Ground } from "@/components/site/Ground";
 import { SITE_URL, siteHead } from "@/components/site/head";
 import { useScripted } from "@/components/site/hooks";
@@ -56,6 +57,7 @@ function CaseStudy() {
             <Link to="/projects" viewTransition className="dl-link cs-back">
               All the work
             </Link>
+            <Fear>{p.fear}</Fear>
             <h1 className="cs-name">
               <span style={{ viewTransitionName: vtName(p) }}>{p.name}</span>
             </h1>

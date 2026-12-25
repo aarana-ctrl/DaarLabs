@@ -11,6 +11,8 @@ export type Project = {
   highlights: string[];
   /** Grouped feature write-up, rendered as sections on the detail page. */
   features?: FeatureGroup[];
+  /** The everyday fear it goes after: what the studio's name means, one product at a time. */
+  fear: string;
   /** One sentence in plain words: what it is and the problem it answers. Used in lists. */
   line: string;
   /** A still of its working copy (src/components/live), for the places too small to run it in. */
@@ -36,6 +38,7 @@ export const projects: Project[] = [
   {
     slug: "liquid",
     name: "Liquid",
+    fear: "Graduating a term late",
     cover: "/projects/liquid.jpg",
     tag: "Web / React",
     category: "Web",
@@ -142,6 +145,7 @@ export const projects: Project[] = [
   {
     slug: "tabs",
     name: "Tabs",
+    fear: "Money between friends",
     cover: "/projects/tabs.jpg",
     tag: "iOS & Web / Swift",
     category: "iOS",
@@ -237,6 +241,7 @@ export const projects: Project[] = [
   {
     slug: "taskflow",
     name: "TaskFlow",
+    fear: "The deadline you forgot",
     cover: "/projects/taskflow.jpg",
     tag: "Web / React",
     category: "Tool",
@@ -312,6 +317,7 @@ export const projects: Project[] = [
   {
     slug: "ridepool",
     name: "RidePool",
+    fear: "Having no way to get there",
     cover: "/projects/ridepool.jpg",
     tag: "iOS / Swift",
     category: "iOS",
@@ -336,6 +342,7 @@ export const projects: Project[] = [
   {
     slug: "daarforce",
     name: "DaarForce",
+    fear: "Getting hacked on day one",
     cover: "/projects/daarforce.jpg",
     tag: "Web / TypeScript",
     category: "Tool",
@@ -429,6 +436,7 @@ export const projects: Project[] = [
   {
     slug: "suits-ai",
     name: "Suits AI",
+    fear: "Breaking a rule you never read",
     cover: "/projects/suits-ai.jpg",
     tag: "Web / RAG",
     category: "Research",
