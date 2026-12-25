@@ -7,7 +7,7 @@ import { Ground } from "@/components/site/Ground";
 import { siteHead } from "@/components/site/head";
 import { reducedMotion, useScripted } from "@/components/site/hooks";
 import { liveProjects, word, Word } from "@/components/site/project";
-import { WorkList } from "@/components/site/WorkList";
+import { CHOICES, WorkList } from "@/components/site/WorkList";
 import type { RiverHandle } from "@/components/three/river-scene";
 import { projects } from "@/lib/projects-data";
 import workCss from "@/styles/work.css?url";
@@ -17,6 +17,9 @@ const COUNT = `${Word(projects.length)} products, ${word(liveProjects.length)} o
 const SAY = `${Word(projects.length)} everyday fears, and what I built to go after each one. ${Word(liveProjects.length)} are live.`;
 
 export const Route = createFileRoute("/projects/")({
+  // a way in can ask for one platform only: /projects?on=iOS
+  validateSearch: (s: Record<string, unknown>): { on?: string } =>
+    CHOICES.some((c) => c.on && c.on === s.on) ? { on: s.on as string } : {},
   head: () =>
     siteHead({
       title: "Work — DaarLabs",
@@ -39,7 +42,10 @@ function Work() {
   const [called, setCalled] = useState<number | null>(null);
   const on = hover ?? called;
   /** The tool being followed down the river. */
-  const [tool, setTool] = useState<number | null>(null);
+  const { on: asked } = Route.useSearch();
+  const [tool, setTool] = useState<number | null>(() =>
+    asked ? CHOICES.findIndex((c) => c.on === asked) : null,
+  );
   const { canvasRef, gl, handle } = useStage<RiverHandle>(async (canvas, reduced) => {
     const { mountRiver } = await scene();
     const page = pageRef.current!;
