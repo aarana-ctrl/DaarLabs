@@ -11,6 +11,8 @@ import { reducedMotion } from "@/components/site/hooks";
 import type { Project } from "@/lib/projects-data";
 import { show, SHOWS } from "./demo";
 import { Device, type DeviceKind } from "./Device";
+// with the code that needs it, so that the two can never be of different ages
+import "@/styles/live.css";
 
 /*
  * A product, working, where its picture would be. Each one is the product's own screens with made-up
@@ -206,7 +208,15 @@ export function Live({ p, lead = false }: { p: Project; lead?: boolean }) {
           still
         )}
         <span className="lv-tip" ref={tipRef} data-on={playing ? "" : undefined} aria-hidden>
-          <i />
+          <svg viewBox="0 0 22 26">
+            <path
+              d="M3 2v18.6l4.7-4.3 3 6.9 3.6-1.6-3-6.7 6.5-.6Z"
+              fill="#0b0b0d"
+              stroke="#fff"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            />
+          </svg>
           <i />
         </span>
       </div>

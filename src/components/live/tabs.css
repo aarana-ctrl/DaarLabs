@@ -425,10 +425,11 @@
 /* the iPhone beside it */
 .dv.tb-phone {
   position: absolute;
-  right: -5%;
-  bottom: -5%;
+  --tilt: 4deg;
+  right: -3%;
+  bottom: 1%;
   z-index: 1;
-  height: 84%;
+  height: 80%;
 }
 .tb-phone .tb-body {
   height: 100%;

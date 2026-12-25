@@ -370,7 +370,8 @@ function Phone({
 
   return (
     <Device
-      kind={mine ? "phone" : "phone-blue"}
+      kind="phone"
+      data-tilt=""
       className={`rp-phone rp-${who}`}
       bar="light"
       role="group"

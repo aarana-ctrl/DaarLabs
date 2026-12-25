@@ -10,7 +10,6 @@ import { liveProjects, word, Word } from "@/components/site/project";
 import { WorkList } from "@/components/site/WorkList";
 import type { RiverHandle } from "@/components/three/river-scene";
 import { projects } from "@/lib/projects-data";
-import liveCss from "@/styles/live.css?url";
 import workCss from "@/styles/work.css?url";
 
 const COUNT = `${Word(projects.length)} products, ${word(liveProjects.length)} of them live.`;
@@ -23,7 +22,7 @@ export const Route = createFileRoute("/projects/")({
       title: "Work — DaarLabs",
       description: `${COUNT} Apps, web tools and research built by Aaditya Rana.`,
       path: "/projects",
-      css: [workCss, liveCss],
+      css: [workCss],
     }),
   component: Work,
 });

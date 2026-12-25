@@ -12,7 +12,6 @@ import { platformOf, stateOf, vtName } from "@/components/site/project";
 import { idOf, ReadingMap } from "@/components/site/ReadingMap";
 import { getProject, type FeatureGroup, type Project } from "@/lib/projects-data";
 import caseCss from "@/styles/case.css?url";
-import liveCss from "@/styles/live.css?url";
 import mapCss from "@/styles/map.css?url";
 
 export const Route = createFileRoute("/projects/$slug")({
@@ -28,7 +27,7 @@ export const Route = createFileRoute("/projects/$slug")({
       description: p?.line ?? "A DaarLabs product.",
       path: p ? `/projects/${p.slug}` : undefined,
       image: p?.cover,
-      css: [caseCss, mapCss, liveCss],
+      css: [caseCss, mapCss],
       data: p && {
         "@type": "SoftwareApplication",
         name: p.name,

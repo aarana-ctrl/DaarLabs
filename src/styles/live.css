@@ -32,64 +32,73 @@
   height: auto;
 }
 
-/* what a product runs on: Device.tsx. The numbers are where its screen is in the picture */
+/* what a product runs on: Device.tsx. Every length is a share of the thing's own width, taken from the
+   real one's; with nothing else said it is an iPhone 18 Pro, 71.9 by 150 mm */
 .dv {
-  --ratio: 0.50258;
-  --screen: 3.876% 9.126% 2.584% 5.27%;
-  --round: 15.5% / 7.1%;
+  --ratio: 0.4793;
+  --screen: 3.7cqw;
+  --round: 14.3cqw;
+  container-type: size;
   position: relative;
+  flex: none;
   aspect-ratio: var(--ratio);
   height: min(100%, 100cqw / var(--ratio));
 }
-.dv[data-kind="tablet"] {
-  --ratio: 1.39978;
-  --screen: 6.544% 4.93% 5.344% 3.834%;
-  --round: 1.9% / 2.8%;
-}
-.dv[data-kind="laptop"] {
-  --ratio: 1.35338;
-  --screen: 1.992% 8.056% 24.286% 8.056%;
-  --round: 0.9% / 1.4%;
-}
-.dv[data-kind="ultrabook"] {
-  --ratio: 1.36;
-  --screen: 3.8% 7.853% 24.56% 7.853%;
-  --round: 0.4% / 0.64%;
-}
-.dv[data-kind="desktop"] {
-  --ratio: 1.31393;
-  --screen: 3.763% 2.769% 26.424% 2.769%;
-  --round: 0;
-}
-.dv-body {
+.dv-frame,
+.dv-frame::before,
+.dv-frame::after,
+.dv-stand,
+.dv-stand::before,
+.dv-stand::after {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
+  pointer-events: none;
 }
-.dv-body[data-small] {
-  display: none;
-}
-/* the shade under it */
-.dv::before {
+.dv-frame::before,
+.dv-frame::after,
+.dv-stand::before,
+.dv-stand::after {
   content: "";
-  position: absolute;
-  inset: 88% -3% -9%;
-  background: radial-gradient(
-    50% 50% at 50% 50%,
-    rgb(6 0 2 / 0.62),
-    rgb(6 0 2 / 0.2) 55%,
-    transparent
-  );
 }
-.dv:is([data-kind^="phone"], [data-kind="tablet"])::before {
-  inset: 6%;
-  border-radius: 40px;
-  background: none;
+/* a dark metal band, and the black glass inside it */
+.dv-frame {
+  inset: 0;
+  border-radius: 18cqw;
+  background: linear-gradient(
+    90deg,
+    #85868b,
+    #3a3b3f 1.2%,
+    #222326 4%,
+    #2a2b2e 50%,
+    #222326 96%,
+    #3a3b3f 98.8%,
+    #7a7b80
+  );
   box-shadow:
-    0 10px 24px rgb(20 0 4 / 0.4),
-    0 34px 70px rgb(20 0 4 / 0.5);
+    0 0 0 0.5px rgb(0 0 0 / 0.5),
+    0 2.5cqw 5cqw rgb(24 0 4 / 0.3),
+    0 10cqw 22cqw -3cqw rgb(24 0 4 / 0.5),
+    0 22cqw 44cqw -8cqw rgb(24 0 4 / 0.45);
+}
+.dv-frame::before {
+  inset: 0.95cqw;
+  border-radius: 17.05cqw;
+  background: #050506;
+  box-shadow: 0 0 0 0.3cqw #101113;
+}
+/* its buttons: action and volume on the left, side and camera on the right */
+.dv-frame::after {
+  --m: #3b3c40, #1c1d1f;
+  z-index: -1;
+  inset: 0 -0.75cqw;
+  background:
+    linear-gradient(var(--m)) 0 20.2% / 1.4cqw 3.7% no-repeat,
+    linear-gradient(var(--m)) 0 28.4% / 1.4cqw 6.6% no-repeat,
+    linear-gradient(var(--m)) 0 37.2% / 1.4cqw 6.6% no-repeat,
+    linear-gradient(var(--m)) 100% 34% / 1.4cqw 10.4% no-repeat,
+    linear-gradient(var(--m)) 100% 64% / 1.4cqw 7% no-repeat;
+}
+.dv-stand {
+  display: none;
 }
 .dv-screen {
   container-type: size;
@@ -102,29 +111,178 @@
   border-radius: var(--round);
   background: #000;
 }
-/* the light on the glass; it is never in the way */
-.dv-screen::after {
-  content: "";
-  position: absolute;
-  z-index: 40;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-    118deg,
-    rgb(255 255 255 / 0.075),
-    rgb(255 255 255 / 0.015) 26%,
-    transparent 40%
-  );
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.35);
-  pointer-events: none;
+
+/* one ground under the bar and the page, or a hairline would show between them when it leans */
+.dv[data-kind="phone"] > .dv-screen {
+  background: var(--bar, #f3f3f5);
+}
+
+/* held at a slight angle, and put straight for whoever takes hold of it */
+.dv[data-tilt] {
+  rotate: var(--tilt);
+  transition: rotate 520ms var(--ease-out);
+}
+.lv-stage[data-used] .dv[data-tilt] {
+  rotate: 0deg;
+}
+
+@container lv (min-width: 701px) {
+  /* an 11 inch iPad Pro on its side */
+  .dv[data-kind="tablet"] {
+    --ratio: 1.4067;
+    --screen: 3.35cqw;
+    --round: 1.9cqw;
+  }
+  .dv[data-kind="tablet"] > .dv-frame {
+    border-radius: 5.1cqw;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.5),
+      0 1cqw 2.4cqw rgb(24 0 4 / 0.3),
+      0 4cqw 9cqw -1cqw rgb(24 0 4 / 0.5);
+  }
+  .dv[data-kind="tablet"] > .dv-frame::before {
+    inset: 0.36cqw;
+    border-radius: 4.74cqw;
+    background:
+      radial-gradient(
+        circle at 50% 1.55cqw,
+        #1c2233 0 0.2cqw,
+        #0d0e12 0.24cqw 0.42cqw,
+        transparent 0.46cqw
+      ),
+      #050506;
+    box-shadow: 0 0 0 0.1cqw #101113;
+  }
+  .dv[data-kind="tablet"] > .dv-frame::after {
+    display: none;
+  }
+
+  /* laptops: the lid, then the front edge of the base with its shadow on the table */
+  .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) {
+    --ratio: 1.718;
+    --lid: 7cqw;
+    --edge-w: 1.05cqw;
+    --lid-round: 2.1cqw;
+    --base: 2.15cqw;
+    --metal: #f4f5f6, #cfd1d4 22%, #b3b5b9 62%, #84868b 88%, #55575c;
+    --rim: #c9cbcf;
+    --screen: 1.4cqw calc(var(--lid) + var(--edge-w)) calc(var(--base) + 2.2cqw);
+    --round: 1cqw 1cqw 0 0;
+  }
+  .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) > .dv-frame {
+    inset: 0 var(--lid) calc(var(--base) + 0.2cqw);
+    border-radius: var(--lid-round) var(--lid-round) 0.3cqw 0.3cqw;
+    background: var(--rim);
+    box-shadow: 0 1cqw 6cqw rgb(24 0 4 / 0.36);
+  }
+  .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) > .dv-frame::before {
+    inset: 0.16cqw 0.16cqw 0;
+    border-radius: calc(var(--lid-round) - 0.16cqw) calc(var(--lid-round) - 0.16cqw) 0 0;
+    background: linear-gradient(transparent calc(100% - 0.7cqw), #1b1c1e 0), #050506;
+    box-shadow: none;
+  }
+  .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) > .dv-frame::after {
+    display: none;
+  }
+  .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) > .dv-stand {
+    display: block;
+    z-index: 1;
+    inset: auto 0 0;
+    height: var(--base);
+    border-radius: 0.25cqw 0.25cqw 1.7cqw 1.7cqw / 0.25cqw 0.25cqw 1.5cqw 1.5cqw;
+    background:
+      linear-gradient(
+        90deg,
+        rgb(0 0 0 / 0.42),
+        rgb(255 255 255 / 0.35) 1.1%,
+        transparent 3.4% 96.6%,
+        rgb(255 255 255 / 0.35) 98.9%,
+        rgb(0 0 0 / 0.42)
+      ),
+      linear-gradient(var(--metal));
+  }
+  /* where a thumb opens it */
+  .dv[data-kind="laptop"] > .dv-stand::before {
+    left: 50%;
+    top: 0;
+    width: 13.4cqw;
+    height: 0.95cqw;
+    border-radius: 0 0 0.9cqw 0.9cqw;
+    background: linear-gradient(90deg, #7c7e83, #b9bbbf 9%, #c9cbce 50%, #b9bbbf 91%, #7c7e83);
+    translate: -50%;
+  }
+  .dv:is([data-kind="laptop"], [data-kind="ultrabook"], [data-kind="desktop"]) > .dv-stand::after {
+    z-index: -1;
+    inset: calc(100% - 0.7cqw) 1cqw -3.2cqw;
+    border-radius: 50%;
+    background: rgb(20 0 3 / 0.62);
+    filter: blur(1.3cqw);
+  }
+  /* a Windows laptop: next to no edge round the screen, square corners, graphite */
+  .dv[data-kind="ultrabook"] {
+    --lid: 6cqw;
+    --edge-w: 0.6cqw;
+    --lid-round: 0.9cqw;
+    --base: 1.75cqw;
+    --metal: #8f9297, #5d6065 24%, #45474c 66%, #2a2b2f;
+    --rim: #6d7076;
+    --screen: 1.05cqw calc(var(--lid) + var(--edge-w)) calc(var(--base) + 1.7cqw);
+    --round: 0.3cqw;
+  }
+  .dv[data-kind="ultrabook"] > .dv-stand {
+    border-radius: 0.2cqw 0.2cqw 0.8cqw 0.8cqw;
+  }
+  .dv[data-kind="ultrabook"] > .dv-stand::before {
+    left: 50%;
+    top: 0;
+    width: 10cqw;
+    height: 0.42cqw;
+    border-radius: 0 0 0.3cqw 0.3cqw;
+    background: #2f3135;
+    translate: -50%;
+  }
+
+  /* a 27 inch display on its stand */
+  .dv[data-kind="desktop"] {
+    --ratio: 1.45;
+    --screen: 1.9cqw 1.9cqw calc(68.97cqw - 56.1cqw);
+    --round: 0.15cqw;
+  }
+  .dv[data-kind="desktop"] > .dv-frame {
+    inset: 0 0 calc(68.97cqw - 58cqw);
+    border-radius: 0.9cqw;
+    background: #c4c6ca;
+    box-shadow: 0 1cqw 6cqw rgb(24 0 4 / 0.36);
+  }
+  .dv[data-kind="desktop"] > .dv-frame::before {
+    inset: 0.16cqw;
+    border-radius: 0.76cqw;
+    box-shadow: none;
+  }
+  .dv[data-kind="desktop"] > .dv-frame::after {
+    display: none;
+  }
+  .dv[data-kind="desktop"] > .dv-stand {
+    display: block;
+    inset: 57cqw 37.5cqw 0;
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.22), transparent 3% 97%, rgb(0 0 0 / 0.22)),
+      linear-gradient(#5f6166, #a6a8ac 26%, #cdcfd2 78%, #dfe0e2);
+  }
+  /* its foot, towards you */
+  .dv[data-kind="desktop"] > .dv-stand::before {
+    inset: auto 0 0;
+    height: 1.5cqw;
+    border-radius: 0 0 0.3cqw 0.3cqw;
+    background: linear-gradient(#f6f7f8 0 46%, #b6b8bc 52%, #8b8d92);
+  }
+  .dv[data-kind="desktop"] > .dv-stand::after {
+    inset: calc(100% - 1cqw) -3cqw -3cqw;
+  }
 }
 .dv-app {
   flex: 1;
   min-height: 0;
-}
-.dv-bar,
-.dv-home {
-  display: none;
 }
 .dv {
   --sb: #0a0a0c;
@@ -132,7 +290,7 @@
 .dv:is([data-bar="dark"], :has(> .dv-screen > .dv-app > [data-dark])):not(:has([data-light])) {
   --sb: #fff;
 }
-.dv[data-kind^="phone"] .dv-bar {
+.dv-bar {
   position: relative;
   z-index: 3;
   display: flex;
@@ -155,26 +313,36 @@
   position: absolute;
   left: 50%;
   top: 1.65cqh;
-  width: 23.5cqw;
+  width: 27cqw;
   height: 3.95cqh;
   border-radius: 99px;
   background:
-    radial-gradient(circle at 84% 50%, #1b2440 0 1.1cqw, #07080c 1.3cqw 2.1cqw, transparent 2.3cqw),
+    radial-gradient(circle at 86% 50%, #17203a 0 0.9cqw, #0a0b10 1.1cqw 1.9cqw, transparent 2.1cqw),
     #000;
   translate: -50%;
 }
-.dv[data-kind^="phone"] .dv-home {
+.dv-home {
   position: absolute;
   z-index: 3;
   left: 50%;
   bottom: 0.95cqh;
-  display: block;
   width: 36cqw;
   height: 0.62cqh;
   border-radius: 99px;
   background: var(--sb);
   translate: -50%;
   pointer-events: none;
+}
+/* the products made for bigger things run under the phone's bar, on their own ground */
+.dv:not([data-kind="phone"]) .dv-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  background: none;
+}
+@container lv (min-width: 701px) {
+  .dv:not([data-kind="phone"]) :is(.dv-bar, .dv-home) {
+    display: none;
+  }
 }
 
 /* what to do in it, and the way to have it shown */
@@ -219,50 +387,9 @@
 /* on a small screen everything is in the phone */
 @container lv (max-width: 700px) {
   .lv-stage {
-    height: min(100cqw / 0.50258, 740px);
+    height: min(100cqw / 0.4793, 740px);
   }
-  .lv .dv[data-kind] {
-    --ratio: 0.50258;
-    --screen: 3.876% 9.126% 2.584% 5.27%;
-    --round: 15.5% / 7.1%;
-  }
-  .dv-body {
-    display: none;
-  }
-  .dv-body[data-small],
-  .dv[data-kind^="phone"] .dv-body {
-    display: block;
-  }
-  /* the phone's own bar and its swipe line, over the product's own ground */
-  .lv .dv[data-kind] :is(.dv-bar, .dv-home) {
-    display: flex;
-  }
-  .lv .dv:not([data-kind^="phone"]) .dv-bar {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 3;
-    align-items: center;
-    justify-content: space-between;
-    height: 7cqh;
-    padding: 0.8cqh 8cqw 0 11.5cqw;
-    color: var(--sb);
-    font:
-      650 4.3cqw/1 system-ui,
-      sans-serif;
-  }
-  .lv .dv:not([data-kind^="phone"]) .dv-home {
-    position: absolute;
-    z-index: 3;
-    left: 50%;
-    bottom: 0.95cqh;
-    width: 36cqw;
-    height: 0.62cqh;
-    border-radius: 99px;
-    background: var(--sb);
-    translate: -50%;
-    pointer-events: none;
-  }
-  .dv:not([data-kind^="phone"]) .dv-app > :is(.tf, .tb, .df, .su) {
+  .dv:not([data-kind="phone"]) .dv-app > :is(.tf, .tb, .df, .su) {
     box-sizing: border-box;
     padding-top: 7cqh;
   }
@@ -278,7 +405,7 @@
   }
 }
 
-/* the fingertip that shows how it is used (demo.ts) */
+/* the pointer that shows how it is used (demo.ts): small, so what it presses can still be read */
 .lv-tip {
   position: absolute;
   z-index: 30;
@@ -294,23 +421,25 @@
 .lv-tip[data-on][data-near] {
   opacity: 1;
 }
-.lv-tip i {
+.lv-tip > * {
   position: absolute;
-  left: -17px;
-  top: -17px;
+  left: 0;
+  top: 0;
+}
+.lv-tip svg {
+  width: 22px;
+  height: 26px;
+  margin: -2px 0 0 -3px;
+  overflow: visible;
+  transform-origin: 3px 2px;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+}
+.lv-tip i {
   width: 34px;
   height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 2.5px solid #fa3614;
   border-radius: 50%;
-}
-.lv-tip i:first-child {
-  border: 2px solid #fff;
-  background: rgb(250 54 20 / 0.72);
-  box-shadow:
-    0 0 0 1.5px rgb(11 3 4 / 0.55),
-    0 6px 16px rgb(0 0 0 / 0.4);
-}
-.lv-tip i:last-child {
-  border: 3px solid #fa3614;
   opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {
