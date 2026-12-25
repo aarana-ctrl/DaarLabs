@@ -109,9 +109,10 @@ void main() {
 
 export async function mountRiver(o: {
   canvas: HTMLCanvasElement;
-  /** The whole page the canvas stands behind, and its first screen. */
+  /** The whole page the canvas stands behind. */
   page: HTMLElement;
-  stage: HTMLElement;
+  /** The still picture of the trident: the live one stands exactly where it does. */
+  spear: HTMLElement;
   names: () => HTMLElement[];
   /** The products, in the order the river passes them. */
   products: () => HTMLElement[];
@@ -189,7 +190,7 @@ export async function mountRiver(o: {
   let cx = 0;
   let cy = 0;
   let unit = 1;
-  let narrow = false;
+  let slim = false;
   let head = 1;
   let foot = 1;
   let boxes: Pool[] = [];
@@ -214,38 +215,36 @@ export async function mountRiver(o: {
         h: b.height / 2,
       };
     };
-    head = o.stage.getBoundingClientRect().height;
     const W = P.width;
-    const slim = W <= 1100;
+    slim = W <= 1100;
+    unit = o.spear.offsetWidth / ART.w;
+    cx = o.spear.offsetLeft - ART.left * unit;
+    cy = o.spear.offsetTop + ART.top * unit;
+    if (slim) u.uCut.value.set(0.61, 0.69);
+    else u.uCut.value.set(0.86, 0.98);
+    head = cy + unit * (slim ? 0.75 : 1.5);
     const pad = slim ? 34 : 68;
     const thin = Math.min(100, W * 0.075);
-    // it opens just under the first screen, round the foot of the shaft
-    const spring: Pool = { x: W / 2, y: head + 290, w: Math.min(W * 0.17, 270), h: 125 };
-    boxes = o.products().map((el) => {
+    boxes = o.products().map((el, i) => {
       const b = at(el);
-      const l = b.x - b.w - pad;
+      // the first one opens beside the trident, clear of it
+      const l = b.x - b.w - (i || slim ? pad : -34);
       const r = b.x + b.w + pad;
       // it comes in from the side of the page the product is on
       const left = slim || b.x < W / 2 ? -240 : l;
       const right = slim || b.x >= W / 2 ? W + 240 : r;
       return { x: (left + right) / 2, y: b.y, w: (right - left) / 2, h: b.h + pad };
     });
-    const mids = [
-      { x: spring.x, y: spring.y },
-      ...boxes.map((b) => ({ x: Math.min(W * 0.62, Math.max(W * 0.38, b.x)), y: b.y })),
-    ];
-    const side = head + 480;
+    const mids = boxes.map((b) => ({ x: Math.min(W * 0.62, Math.max(W * 0.38, b.x)), y: b.y }));
     runs = mids.slice(1).map((b, i) => {
       const a = mids[i]!;
       // on one column the words are to the right of the way down
-      return slim ? [8, i ? a.y : side, 8, b.y, 26] : [a.x, a.y, b.x, b.y, thin];
+      return slim ? [8, a.y, 8, b.y, 26] : [a.x, a.y, b.x, b.y, thin];
     });
-    if (slim) runs.unshift([spring.x, spring.y, 8, side, 40]);
     const last = mids.at(-1)!;
     foot = P.height - Math.max(W, 1400) * 0.1083;
     if (slim) runs.push([W + 8, last.y, W + 8, P.height + 60, 24]);
     else runs.push([last.x, last.y, W * 0.7, P.height + 60, thin * 1.3]);
-    boxes.unshift(spring);
     boxes.push({ x: W / 2, y: P.height + 120, w: W, h: 90 });
   };
 
@@ -258,13 +257,7 @@ export async function mountRiver(o: {
     ease: 18,
     resize(w, h, ratio) {
       fitPixelCamera(camera, w, h);
-      narrow = w <= 860;
       measure();
-      cx = w / 2;
-      unit = narrow ? Math.min(w * 0.46, head * 0.21) : Math.min(head * 0.56, w * 0.36);
-      cy = narrow ? 88 + unit * 0.745 : 92 + unit * 0.75;
-      if (narrow) u.uCut.value.set(0.61, 0.69);
-      else u.uCut.value.set(2, 3);
       maps.sharpen(unit * ART.w * ratio);
       storm.setSize(Math.round(w * ratio), Math.round(h * ratio));
       splitAt.setSize(Math.round(w / 2), Math.round(h / 2));
@@ -290,8 +283,7 @@ export async function mountRiver(o: {
       let tips: { x: number; y: number }[] = [];
       let box: Pool | null = null;
       if (shown) {
-        const el =
-          target === null ? null : o.names()[target]?.querySelector<HTMLElement>("[data-word]");
+        const el = target === null ? null : o.names()[target];
         if (el) {
           const b = el.getBoundingClientRect();
           box = {
@@ -317,14 +309,12 @@ export async function mountRiver(o: {
       let lx = cx;
       let ly = cy - off;
       if (box && wake > 0.6) {
-        const left = box.x < cx;
-        const ex = narrow || left ? box.x + box.w + 12 : box.x - box.w - 12;
-        const ey = box.y;
-        const from = narrow
-          ? tri.screen("junction", camera, w, h)
-          : tips.reduce((a, b) =>
-              Math.hypot(a.x - ex, a.y - ey) < Math.hypot(b.x - ex, b.y - ey) ? a : b,
-            );
+        // the names stand over it
+        const ex = box.x;
+        const ey = box.y + box.h * 0.62;
+        const from = tips.reduce((a, b) =>
+          Math.hypot(a.x - ex, a.y - ey) < Math.hypot(b.x - ex, b.y - ey) ? a : b,
+        );
         const seed = 3 + target!;
         bolts.strike(from.x, from.y, ex, ey, tt, { width: 3.2, jag: 0.085, forks: 5, seed, reach });
         bolts.strike(from.x, from.y, ex, ey, tt, {
@@ -335,14 +325,6 @@ export async function mountRiver(o: {
           power: 0.55,
           reach,
         });
-        if (reach >= 1 && !reduced)
-          drops.push({
-            ax: box.x - box.w + 8,
-            ay: box.y,
-            bx: box.x + box.w - 8,
-            by: box.y,
-            r: box.h * (narrow ? 0.72 : 0.92),
-          });
         lx = ex;
         ly = ey;
         power = 1;
