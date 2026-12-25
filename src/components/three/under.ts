@@ -19,6 +19,8 @@ export function createUnder(
   storm: THREE.WebGLRenderTarget,
   /** What the liquid lets through, where that isn't the heat. */
   below?: THREE.Texture,
+  /** How big the drop is, against the usual. */
+  big = 1,
 ) {
   const heat = below ? null : createHeat(renderer, metal, maps, false);
   const liquid = createLiquid(renderer, { rows: 380 });
@@ -65,7 +67,7 @@ export function createUnder(
     }) {
       const { dt, t, w, h, tip } = o;
       size += ((o.open ? 1 : 0) - size) * (1 - Math.exp(-dt * 4));
-      const R = Math.min(h * 0.15, w * 0.2) * (1 + 0.05 * Math.sin(t * 1.9));
+      const R = Math.min(h * 0.15, w * 0.2) * big * (1 + 0.05 * Math.sin(t * 1.9));
       const goal = o.hand.on
         ? o.hand
         : {

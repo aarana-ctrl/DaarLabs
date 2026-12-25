@@ -3,17 +3,15 @@ import { useRef, type ReactNode } from "react";
 import { SiteNav } from "@/components/site/Chrome";
 import { siteHead } from "@/components/site/head";
 import { useScripted } from "@/components/site/hooks";
-import { liveProjects } from "@/components/site/project";
 import { DESCRIPTION, LEDE } from "@/components/site/studio";
 import { early, useStage } from "@/components/site/useStage";
 import type { Design, Stand } from "@/components/three/homes-scene";
-import { projects } from "@/lib/projects-data";
 import homesCss from "@/styles/homes.css?url";
 
 /* Trial home pages, side by side with the one in use. Nothing links here but their own switch. */
 
-const PAGES = [Sides, Rings, Under, Stages];
-const NAMES = ["Two sides", "Six rings", "Underneath", "Three stages"];
+const PAGES = [Sides, Under];
+const NAMES = ["Two sides", "Underneath"];
 
 export const Route = createFileRoute("/homes/$n")({
   loader: ({ params }) => {
@@ -54,10 +52,12 @@ function Homes() {
 function Frame({
   design,
   stand,
+  touch,
   children,
 }: {
   design: Design;
   stand: (w: number, h: number, narrow: boolean) => Stand;
+  touch?: boolean;
   children: ReactNode;
 }) {
   const root = useScripted<HTMLDivElement>();
@@ -69,12 +69,12 @@ function Frame({
       reduced,
       picks: [...root.current!.querySelectorAll<HTMLElement>("[data-pick]")],
       boxes: [...root.current!.querySelectorAll<HTMLElement>("[data-box]")],
-      count: [projects.length, liveProjects.length],
+      name: [...root.current!.querySelectorAll<HTMLElement>("[data-name]")],
     }),
   );
   return (
     <div className="dl hs" data-design={design} data-gl={gl} ref={root}>
-      <SiteNav />
+      <SiteNav touch={touch} />
       <canvas className="hs-canvas" ref={canvasRef} aria-hidden />
       <main id="main" tabIndex={-1} className="hs-stage">
         {children}
@@ -83,83 +83,36 @@ function Frame({
   );
 }
 
-const Contact = ({ loud = false }: { loud?: boolean }) => (
-  <Link to="/contact" viewTransition className={loud ? "dl-btn dl-btn-primary" : "dl-btn"} data-box>
-    Get in touch
-  </Link>
-);
-const Work = () => (
-  <Link to="/projects" viewTransition className="dl-btn dl-btn-primary" data-box>
-    See the work
-  </Link>
-);
-
-/** One sentence set across a page in two halves, because the work is for two things. */
+/** The name across a page torn in two, because the work is for two things: a half of it to each. */
 function Sides() {
   return (
     <Frame
       design="sides"
+      touch
       stand={(w, h, narrow) =>
         narrow
-          ? [w * 0.5, h * 0.46, Math.min(w * 0.74, h * 0.4), 0]
+          ? [w * 0.5, h * 0.44, Math.min(w * 0.7, h * 0.38), 0]
           : [w / 2, h * 0.52, h * 0.64, 0]
       }
     >
-      <h1 className="hs-across">
+      <h1 className="hs-split">
+        <span className="dl-sr">DaarLabs</span>
+        <span data-name aria-hidden>
+          Daar
+        </span>
+        <span data-name aria-hidden>
+          Labs
+        </span>
+      </h1>
+      <p className="hs-for">
         <span className="hs-lede">Aaditya Rana builds apps for</span>{" "}
-        <Link
-          to="/projects"
-          search={{ on: "iOS" }}
-          hash="list"
-          viewTransition
-          className="hs-half"
-          data-pick
-        >
+        <Link to="/projects" search={{ on: "iOS" }} hash="list" viewTransition data-pick>
           iOS
         </Link>
         <span className="dl-sr"> and </span>
-        <Link
-          to="/projects"
-          search={{ on: "web" }}
-          hash="list"
-          viewTransition
-          className="hs-half"
-          data-pick
-        >
+        <Link to="/projects" search={{ on: "web" }} hash="list" viewTransition data-pick>
           Web
         </Link>
-      </h1>
-      <Contact />
-    </Frame>
-  );
-}
-
-/** Six products are six rings, and the live ones carry the trident's current. */
-function Rings() {
-  return (
-    <Frame
-      design="rings"
-      stand={(w, h, narrow) =>
-        narrow
-          ? [w * 0.5, h * 0.345, Math.min(w * 0.6, h * 0.3), 0]
-          : [w * 0.745, h * 0.545, Math.min(h * 0.47, w * 0.27), 0]
-      }
-    >
-      <div className="hs-block">
-        <h1 className="hs-name">DaarLabs</h1>
-        <p className="hs-lede">{LEDE}</p>
-        <div className="hs-act">
-          <Work />
-          <Contact />
-        </div>
-      </div>
-      <p className="hs-numbers">
-        <span data-pick>
-          <b>{projects.length}</b> products
-        </span>
-        <span data-pick>
-          <b>{liveProjects.length}</b> live
-        </span>
       </p>
     </Frame>
   );
@@ -183,35 +136,12 @@ function Under() {
         {LEDE}
       </p>
       <div className="hs-act">
-        <Work />
-        <Contact />
-      </div>
-    </Frame>
-  );
-}
-
-/** A prong to each stage a product goes through: drawn, in code, finished. */
-function Stages() {
-  return (
-    <Frame
-      design="stages"
-      stand={(w, h, narrow) => {
-        const U = narrow ? Math.min(w * 1.42, h * 0.78) : Math.min(w * 0.76, h * 1.32);
-        return [w / 2, (narrow ? h * 0.2 : h * 0.13) + U * 0.739, U, 0];
-      }}
-    >
-      <h1 className="dl-sr">DaarLabs</h1>
-      <p className="hs-lede">{LEDE}</p>
-      <ul className="hs-three">
-        {["Designed", "Coded", "Live"].map((x) => (
-          <li key={x} data-pick>
-            <span>{x}</span>
-          </li>
-        ))}
-      </ul>
-      <div className="hs-act">
-        <Work />
-        <Contact />
+        <Link to="/projects" viewTransition className="dl-btn dl-btn-primary" data-box>
+          See the work
+        </Link>
+        <Link to="/contact" viewTransition className="dl-btn" data-box>
+          Get in touch
+        </Link>
       </div>
     </Frame>
   );
