@@ -3,6 +3,9 @@
   "private": true,
   "sideEffects": false,
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "node scripts/generate-safelist.mjs && vite dev",
     "build": "node scripts/generate-safelist.mjs && vite build",
