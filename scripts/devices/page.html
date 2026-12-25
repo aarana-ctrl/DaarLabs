@@ -1,0 +1,26 @@
+<!doctype html><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/","three/examples/jsm/":"/node_modules/three/examples/jsm/","three-mesh-bvh":"/node_modules/three-mesh-bvh/build/index.module.js","three-gpu-pathtracer":"/node_modules/three-gpu-pathtracer/build/index.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three'; import * as D from './model.js'; import { WebGLPathTracer } from 'three-gpu-pathtracer';
+const KIND = {
+  silver: () => D.phone({ body: 0xdfe1e4, dark: 0xb9bbbf }), glacier: () => D.phone({ body: 0xa9c4d8, dark: 0x8ba6ba }), black: () => D.phone({ body: 0x2b2c2f, dark: 0x1d1e20 }), burgundy: () => D.phone({ body: 0x5d1626, dark: 0x43101c }),
+  tablet: () => D.tablet({ body: 0xc9cbcf }), mac: () => D.laptop({ kind: 'mac' }), xps: () => D.laptop({ kind: 'xps' }), desktop: () => D.desktop(), ball: () => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.SphereGeometry(30,64,64), D.metal(0xffffff,.02))); return { g, screen: [1,1,0,0] }; },
+};
+const VIEW = { ball: [[-32,32,-32,32],[0,0,900]], // frame on the screen's plane, and the lens
+  phone: [[-37.4, 40.4, -76.4, 78.4], [128, 90, 330]], tablet: [[-126.4, 129.2, -90.2, 92.4], [330, 240, 900]],
+  mac: [[-180, 180, -54, 212], [0, 330, 2150]], xps: [[-170, 170, -52, 198], [0, 330, 2050]], desktop: [[-316, 316, -295, 186], [0, 300, 2600]],
+};
+window.shoot = async (name, px, samples, fast) => {
+  const m = KIND[name](), v = VIEW[name] ?? VIEW.phone, [l,r,b,t] = v[0], H = Math.round(px*(t-b)/(r-l));
+  const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(px, H); R.setClearColor(0,0);
+  R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .95;
+  const s = new THREE.Scene(); s.add(m.g); s.environment = D.studio(); const c = D.lens(...v); let color, n = 0;
+  if (fast) { R.render(s, c); color = R.domElement.toDataURL(); }
+  else { const P = new WebGLPathTracer(R); P.renderToCanvas = true; P.bounces = 6; P.filterGlossyFactor = .4; P.dynamicLowRes = false; P.tiles.set(2,2); P.rasterizeScene = false; P.minSamples = 0; P.fadeDuration = 0; P.setScene(s, c);
+    while (P.samples < samples) { P.renderSample(); if (++n % 24 === 0) await new Promise(q => setTimeout(q)); } color = R.domElement.toDataURL(); }
+  // the shape, cut clean: 4x supersampled
+  const A = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); A.setSize(px*2, H*2); A.setClearColor(0,0); s.overrideMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, side: 2 }); s.environment = null; A.render(s, c);
+  const [sw, sh, sx, sy] = m.screen;
+  return { color, mask: A.domElement.toDataURL(), w: px, h: H, screen: { left: (sx-sw/2-l)/(r-l), top: (t-sy-sh/2)/(t-b), width: sw/(r-l), height: sh/(t-b) } };
+};
+window.ready = true;
+</script>

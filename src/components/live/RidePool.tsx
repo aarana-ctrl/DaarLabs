@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { Device } from "./Device";
 import "./ridepool.css";
 
 type Who = "rana" | "sarah";
@@ -368,35 +369,35 @@ function Phone({
   }
 
   return (
-    <div
-      className="lv-phone rp"
-      data-who={who}
+    <Device
+      kind={mine ? "phone" : "phone-blue"}
+      className={`rp-phone rp-${who}`}
+      bar="light"
       role="group"
       aria-label={mine ? "Rana’s phone" : "Sarah’s phone"}
     >
-      <div className="lv-status" aria-hidden>
-        <b>9:41</b>
+      <div className="rp">
+        <div className="rp-page" key={`${tab}${at}`}>
+          {page}
+        </div>
+        <div className="rp-tabs" role="group" aria-label="Tabs">
+          {TABS.map(([t, Icon]) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={tab === t}
+              onClick={() => {
+                setTab(t);
+                setAt(null);
+              }}
+            >
+              <Icon aria-hidden />
+              {t}
+              {t === "Inbox" && fresh > 0 && tab !== "Inbox" && <i>{fresh}</i>}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="rp-page" key={`${tab}${at}`}>
-        {page}
-      </div>
-      <div className="rp-tabs" role="group" aria-label="Tabs">
-        {TABS.map(([t, Icon]) => (
-          <button
-            key={t}
-            type="button"
-            aria-pressed={tab === t}
-            onClick={() => {
-              setTab(t);
-              setAt(null);
-            }}
-          >
-            <Icon aria-hidden />
-            {t}
-            {t === "Inbox" && fresh > 0 && tab !== "Inbox" && <i>{fresh}</i>}
-          </button>
-        ))}
-      </div>
-    </div>
+    </Device>
   );
 }

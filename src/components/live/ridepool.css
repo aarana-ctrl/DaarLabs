@@ -1,4 +1,5 @@
 .rp-set {
+  width: 100%;
   height: 100%;
 }
 .rp-two {
@@ -12,7 +13,10 @@
   display: none;
 }
 /* one stands a little lower than the other, like two people holding theirs */
-.rp[data-who="sarah"] {
+.rp-phone {
+  height: min(100%, 640px);
+}
+.rp-sarah {
   translate: 0 26px;
 }
 .rp {
@@ -20,7 +24,8 @@
   --r-mid: #62656e;
   --r-line: #e6e6ea;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
   color: var(--r-ink);
   background: #f3f3f5;
   font:
@@ -331,12 +336,17 @@
 @container (max-width: 700px) {
   .rp-set {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: 14px;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 16px;
+  }
+  .rp-phone {
+    height: 100%;
   }
   .rp-pick {
+    justify-self: center;
     display: grid;
     grid-template-columns: 1fr 1fr;
+    width: min(100%, 360px);
     gap: 4px;
     padding: 4px;
     border-radius: 99px;
@@ -362,11 +372,11 @@
     height: 10px;
     padding: 0;
   }
-  .rp-set[data-side="rana"] .rp[data-who="sarah"],
-  .rp-set[data-side="sarah"] .rp[data-who="rana"] {
+  .rp-set[data-side="rana"] .rp-sarah,
+  .rp-set[data-side="sarah"] .rp-rana {
     display: none;
   }
-  .rp[data-who="sarah"] {
+  .rp-sarah {
     translate: none;
   }
 }

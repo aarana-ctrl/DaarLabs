@@ -9,6 +9,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { useState } from "react";
+import { Device } from "./Device";
 import { money, useReorder } from "./kit";
 import "./tabs.css";
 
@@ -143,114 +144,127 @@ export default function Tabs() {
 
   return (
     <div className="tb-set">
-      <div className="tb" data-dark={dark ? "" : undefined}>
-        <aside className="tb-side">
-          <p className="tb-logo">Tabs</p>
-          <div role="group" aria-label="Pages">
-            <button type="button" aria-pressed={page === "table"} onClick={() => setPage("table")}>
-              My Tables
+      <Device kind="laptop" bar={dark ? "dark" : "light"}>
+        <div className="tb tb-web" data-dark={dark ? "" : undefined}>
+          <aside className="tb-side">
+            <p className="tb-logo">Tabs</p>
+            <div role="group" aria-label="Pages">
+              <button
+                type="button"
+                aria-pressed={page === "table"}
+                onClick={() => setPage("table")}
+              >
+                My Tables
+              </button>
+              <button
+                type="button"
+                aria-pressed={page === "stats"}
+                onClick={() => setPage("stats")}
+              >
+                Analytics
+              </button>
+            </div>
+            <button type="button" className="tb-mode" onClick={() => setDark(!dark)}>
+              {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
+              <span>{dark ? "Light" : "Dark"}</span>
             </button>
-            <button type="button" aria-pressed={page === "stats"} onClick={() => setPage("stats")}>
-              Analytics
-            </button>
-          </div>
-          <button type="button" className="tb-mode" onClick={() => setDark(!dark)}>
-            {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
-            <span>{dark ? "Light" : "Dark"}</span>
-          </button>
-        </aside>
-        <div className="tb-main">
-          <header>
-            <h4>{page === "stats" ? "Analytics" : night ? "Session 10" : "Poker Club"}</h4>
-            {page === "table" && <span>{night ? "Live" : "123456"}</span>}
-          </header>
-          <div className="tb-body">
-            {page === "stats" ? (
-              <Stats />
-            ) : night ? (
-              <>
-                {balance}
-                <h5>Submitted</h5>
-                <div className="tb-card tb-list">{inPlay.map((p) => entry(p, web))}</div>
-                {waiting.length > 0 && (
-                  <>
-                    <h5>Waiting for</h5>
-                    <div className="tb-card tb-list">{waiting.map((p) => entry(p, web))}</div>
-                  </>
-                )}
-                {asked && !even ? (
-                  <div className="tb-ask">
-                    <p>The night is off by {money(net, false)}. Who takes it?</p>
-                    <button type="button" className="tb-big" onClick={() => settle("split")}>
-                      Split evenly
+          </aside>
+          <div className="tb-main">
+            <header>
+              <h4>{page === "stats" ? "Analytics" : night ? "Session 10" : "Poker Club"}</h4>
+              {page === "table" && <span>{night ? "Live" : "123456"}</span>}
+            </header>
+            <div className="tb-body">
+              {page === "stats" ? (
+                <Stats />
+              ) : night ? (
+                <>
+                  {balance}
+                  <h5>Submitted</h5>
+                  <div className="tb-card tb-list">{inPlay.map((p) => entry(p, web))}</div>
+                  {waiting.length > 0 && (
+                    <>
+                      <h5>Waiting for</h5>
+                      <div className="tb-card tb-list">{waiting.map((p) => entry(p, web))}</div>
+                    </>
+                  )}
+                  {asked && !even ? (
+                    <div className="tb-ask">
+                      <p>The night is off by {money(net, false)}. Who takes it?</p>
+                      <button type="button" className="tb-big" onClick={() => settle("split")}>
+                        Split evenly
+                      </button>
+                      <button type="button" className="tb-line" onClick={() => settle("fund")}>
+                        Dispute fund
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="tb-big"
+                      disabled={waiting.length > 0}
+                      onClick={() => (even ? settle("even") : setAsked(true))}
+                    >
+                      {waiting.length ? `Settle (${waiting.length} missing)` : "Settle Session"}
                     </button>
-                    <button type="button" className="tb-line" onClick={() => settle("fund")}>
-                      Dispute fund
+                  )}
+                </>
+              ) : (
+                <>
+                  <button type="button" className="tb-big" onClick={begin}>
+                    Start New Session
+                  </button>
+                  <p className="tb-said" role="status">
+                    {said}
+                  </p>
+                  <div className="tb-card tb-fund">
+                    <span>
+                      Dispute Fund
+                      <b data-t="down">{money(fund, false)}</b>
+                    </span>
+                    <button type="button" onClick={() => setFund(0)} disabled={!fund}>
+                      Clear
                     </button>
                   </div>
-                ) : (
-                  <button
-                    type="button"
-                    className="tb-big"
-                    disabled={waiting.length > 0}
-                    onClick={() => (even ? settle("even") : setAsked(true))}
-                  >
-                    {waiting.length ? `Settle (${waiting.length} missing)` : "Settle Session"}
-                  </button>
-                )}
-              </>
-            ) : (
-              <>
-                <button type="button" className="tb-big" onClick={begin}>
-                  Start New Session
-                </button>
-                <p className="tb-said" role="status">
-                  {said}
-                </p>
-                <div className="tb-card tb-fund">
-                  <span>
-                    Dispute Fund
-                    <b data-t="down">{money(fund, false)}</b>
-                  </span>
-                  <button type="button" onClick={() => setFund(0)} disabled={!fund}>
-                    Clear
-                  </button>
-                </div>
-                <h5>Leaderboard</h5>
-                <div className="tb-card tb-list" ref={board}>
-                  {ranked.map((p, i) => (
-                    <div className="tb-row" key={p.id} data-key={p.id}>
-                      <small>#{i + 1}</small>
-                      <Face p={p} />
-                      <span className="tb-who">
-                        {p.name}
-                        {p.admin && <em>Admin</em>}
-                      </span>
-                      <b data-t={tone(p.all)}>{money(p.all)}</b>
-                    </div>
-                  ))}
-                </div>
-                <h5>Guests</h5>
-                <div className="tb-card tb-list">
-                  {guests.map((p) => (
-                    <div className="tb-row" key={p.id}>
-                      <Face p={p} />
-                      <span className="tb-who">{p.name}</span>
-                      <b data-t={tone(p.all)}>{money(p.all)}</b>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
+                  <h5>Leaderboard</h5>
+                  <div className="tb-card tb-list" ref={board}>
+                    {ranked.map((p, i) => (
+                      <div className="tb-row" key={p.id} data-key={p.id}>
+                        <small>#{i + 1}</small>
+                        <Face p={p} />
+                        <span className="tb-who">
+                          {p.name}
+                          {p.admin && <em>Admin</em>}
+                        </span>
+                        <b data-t={tone(p.all)}>{money(p.all)}</b>
+                      </div>
+                    ))}
+                  </div>
+                  <h5>Guests</h5>
+                  <div className="tb-card tb-list">
+                    {guests.map((p) => (
+                      <div className="tb-row" key={p.id}>
+                        <Face p={p} />
+                        <span className="tb-who">{p.name}</span>
+                        <b data-t={tone(p.all)}>{money(p.all)}</b>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      </Device>
 
-      <div className="lv-phone tb-phone" role="group" aria-label="The same table on an iPhone">
+      <Device
+        kind="phone"
+        className="tb-phone"
+        bar="light"
+        role="group"
+        aria-label="The same table on an iPhone"
+      >
         <div className="tb">
-          <div className="lv-status" aria-hidden>
-            <b>9:41</b>
-          </div>
           <div className="tb-body">
             {night ? (
               <>
@@ -288,7 +302,7 @@ export default function Tabs() {
             )}
           </div>
         </div>
-      </div>
+      </Device>
     </div>
   );
 }

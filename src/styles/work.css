@@ -222,12 +222,6 @@
   letter-spacing: -0.035em;
   margin-left: -0.03em;
 }
-.wl-key {
-  max-width: 52ch;
-  font-size: clamp(18px, 1.4vw, 21px);
-  line-height: 1.42;
-  text-wrap: pretty;
-}
 .wl .dl-choice button {
   border-width: 1.5px;
   font-weight: 600;
@@ -250,7 +244,7 @@
   grid-template-columns: minmax(0, 0.31fr) minmax(0, 0.69fr);
 }
 .wl-item > .lv {
-  --live-h: 540px;
+  --live-h: clamp(420px, 40vw, 690px);
   grid-row: 1;
 }
 .wl-item[data-side="left"] > .lv {
@@ -267,7 +261,7 @@
 .wl-state {
   margin-top: 14px;
   font-size: 16px;
-  color: var(--fg-2);
+  color: var(--fg);
 }
 .wl-state[data-live] {
   color: var(--live);
@@ -297,7 +291,7 @@
   max-width: 44ch;
   margin-top: 6px;
   font-size: 16px;
-  color: var(--fg-2);
+  color: var(--fg);
   text-wrap: pretty;
 }
 .wl-act {
@@ -312,9 +306,6 @@
 .wl-item > .lv {
   position: relative;
   color: var(--soot);
-}
-.wl-item > .lv .lv-cap span {
-  color: #240508;
 }
 .wl-item > .lv::before {
   content: "";
@@ -344,6 +335,9 @@
 
 /* one column: the words, the product, then a short way down to the next */
 @media (max-width: 1100px) {
+  .wl-item > .lv {
+    --live-h: min(68vw, 680px);
+  }
   .wl-item,
   .wl-item[data-side="right"] {
     grid-template-columns: minmax(0, 1fr);
@@ -366,12 +360,5 @@
   .wl-head {
     grid-template-columns: minmax(0, 0.69fr) minmax(0, 0.31fr);
     column-gap: var(--gap);
-  }
-  .wl-head > :not(.wl-key) {
-    grid-column: 1;
-  }
-  .wl-key {
-    grid-area: 1 / 2 / 3 / 3;
-    align-self: end;
   }
 }

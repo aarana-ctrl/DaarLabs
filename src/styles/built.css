@@ -99,16 +99,11 @@
   background: radial-gradient(60% 60% at 45% 45%, #10233a, var(--bg));
   padding: 56px max(var(--gutter), (100vw - var(--max)) / 2) 0 64px;
 }
-.bt-torn .lv {
-  --live-h: 540px;
-  position: relative;
-}
-.bt-torn .lv-cap {
+/* the way in is the row; there is no room here for a word on how to use it */
+.bt-torn .lv-plate {
   display: none;
 }
-.bt-torn .lv[data-app="ridepool"] .lv-stage {
-  height: 540px;
-}
-.bt-torn .lv[data-app="ridepool"] .lv-sign {
-  margin-top: 28px;
+.bt-torn .lv {
+  --live-h: 610px;
+  position: relative;
 }

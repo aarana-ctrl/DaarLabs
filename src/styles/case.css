@@ -56,7 +56,7 @@
 .cs-top {
   /* how tall what leads the page is, from its width */
   --w: min(100cqw - 2 * var(--gutter), var(--max));
-  --lead: calc(clamp(540px, var(--w) * 0.515, 700px) + 58px);
+  --lead: calc(clamp(420px, var(--w) * 0.6, 760px) + 90px);
   position: relative;
   isolation: isolate;
 }
@@ -83,7 +83,7 @@
   margin-inline: auto;
 }
 .cs-lead .lv {
-  --live-h: clamp(540px, 51.5cqw, 700px);
+  --live-h: clamp(420px, 60cqw, 760px);
 }
 
 .cs-sec {

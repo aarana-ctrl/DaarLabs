@@ -363,6 +363,15 @@
   min-height: 34px;
 }
 /* five quarters side by side leave no room for each course's credits; the quarter has the sum */
+@container (max-width: 860px) {
+  .lq-board {
+    gap: 6px;
+  }
+  .lq-q > p b {
+    font-size: 11.5px;
+    letter-spacing: -0.02em;
+  }
+}
 @container (min-width: 701px) and (max-width: 1099px) {
   .lq-in {
     grid-template-columns: 52px minmax(0, 1fr) 180px;

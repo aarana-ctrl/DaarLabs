@@ -10,6 +10,7 @@ import {
 import { reducedMotion } from "@/components/site/hooks";
 import type { Project } from "@/lib/projects-data";
 import { show, SHOWS } from "./demo";
+import { Device, type DeviceKind } from "./Device";
 
 /*
  * A product, working, where its picture would be. Each one is the product's own screens with made-up
@@ -23,33 +24,45 @@ type Demo = {
   about: string;
   /** What is in it isn't made up. */
   real?: boolean;
+  /** What it runs on. The ones that show two at once place their own. */
+  on?: DeviceKind;
+  /** The phone's status bar over it, on a small screen. */
+  bar?: "light" | "dark";
 };
 const DEMOS: Record<string, Demo | undefined> = {
   liquid: {
     load: () => import("./Liquid"),
-    about: "Move a course to another quarter, or press Auto Plan. The audit keeps count.",
+    about: "Press Auto Plan, or move a course to another quarter.",
+    on: "tablet",
+    bar: "dark",
   },
   tabs: {
     load: () => import("./Tabs"),
-    about: "Start a session and log the last player. The web and the iPhone share one ledger.",
+    about: "Start a session and log the last player.",
   },
   taskflow: {
     load: () => import("./TaskFlow"),
-    about: "Type a task the way you’d say it, like “CS hw tuesday at 11pm”.",
+    about: "Type a task the way you’d say it: “CS hw tuesday at 11pm”.",
+    on: "ultrabook",
+    bar: "light",
   },
   ridepool: {
     load: () => import("./RidePool"),
-    about: "Ask for a seat on one phone, and accept it on the other.",
+    about: "Ask for a seat on one phone, accept it on the other.",
   },
   daarforce: {
     load: () => import("./DaarForce"),
-    about: "Run the scan. The findings come from a real run on DaarForce’s own test app.",
+    about: "Run the scan. The findings are from a real one.",
     real: true,
+    on: "desktop",
+    bar: "dark",
   },
   "suits-ai": {
     load: () => import("./SuitsAI"),
-    about: "Ask the sample question. The part that answers any question is still being built.",
+    about: "Ask the sample question. Answering any question is still being built.",
     real: true,
+    on: "laptop",
+    bar: "dark",
   },
 };
 
@@ -181,7 +194,13 @@ export function Live({ p, lead = false }: { p: Project; lead?: boolean }) {
       >
         {App ? (
           <Safe still={still}>
-            <App key={take} />
+            {demo.on ? (
+              <Device kind={demo.on} bar={demo.bar}>
+                <App key={take} />
+              </Device>
+            ) : (
+              <App key={take} />
+            )}
           </Safe>
         ) : (
           still
@@ -191,20 +210,17 @@ export function Live({ p, lead = false }: { p: Project; lead?: boolean }) {
           <i />
         </span>
       </div>
-      {App && (
-        <button
-          type="button"
-          className="lv-sign"
-          data-playing={playing ? "" : undefined}
-          onClick={playing ? stop : play}
-        >
-          <i aria-hidden />
-          {playing ? "Showing you. Tap to take over" : "Live. Try it, or watch the demo"}
-        </button>
-      )}
-      <figcaption className="lv-cap">
-        <strong>Try it.</strong> {demo.about}{" "}
-        <span>{demo.real ? "Nothing" : "Made-up data, nothing"} is saved.</span>
+      {/* on a plate of its own: what is behind it changes with the pointer, and it has to be read on all of it */}
+      <figcaption className="lv-plate">
+        <span>
+          {demo.about}
+          {!demo.real && <small> Sample data.</small>}
+        </span>
+        {App && (
+          <button type="button" onClick={playing ? stop : play}>
+            {playing ? "Take over" : "Watch it"}
+          </button>
+        )}
       </figcaption>
     </figure>
   );

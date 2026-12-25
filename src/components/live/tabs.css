@@ -30,7 +30,7 @@
   --b-up: #3dbf71;
   --b-down: #ff5f5f;
 }
-.tb-set > .tb {
+.tb-web {
   display: grid;
   grid-template: minmax(0, 1fr) / 152px minmax(0, 1fr);
 }
@@ -423,15 +423,16 @@
 }
 
 /* the iPhone beside it */
-.tb-phone {
+.dv.tb-phone {
   position: absolute;
-  right: -34px;
-  bottom: -46px;
+  right: -5%;
+  bottom: -5%;
   z-index: 1;
+  height: 84%;
 }
 .tb-phone .tb-body {
-  height: calc(100% - 40px);
-  padding: 4px 14px 20px;
+  height: 100%;
+  padding: 4px 13px 28px;
 }
 .tb-phone h4 {
   margin: 6px 2px 12px;
@@ -495,30 +496,19 @@
 .tb-phone .tb-balance svg {
   display: none;
 }
-@container (min-width: 861px) {
-  .tb-set > .tb .tb-body {
-    padding-right: 254px;
+/* the web page keeps its last columns clear of the iPhone in front of it */
+@container (min-width: 701px) {
+  .tb-web .tb-body {
+    padding-right: 25cqw;
   }
 }
-@container (min-width: 1100px) {
-  .tb-set > .tb {
-    grid-template-columns: 196px minmax(0, 1fr);
-  }
-  .tb-set > .tb .tb-body {
-    padding-right: 318px;
-  }
-  .tb-phone {
-    right: 28px;
-    bottom: -56px;
-  }
-}
-@container (max-width: 860px) {
-  .tb-phone {
+@container lv (max-width: 860px) {
+  .dv.tb-phone {
     display: none;
   }
 }
 @container (max-width: 700px) {
-  .tb-set > .tb {
+  .tb-web {
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
   }
   .tb-side {
@@ -535,6 +525,8 @@
   }
   .tb-side button {
     min-height: 44px;
+    padding-inline: 10px;
+    white-space: nowrap;
   }
   .tb-mode {
     width: 44px;
@@ -556,5 +548,20 @@
   .tb-sum {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
+  }
+}
+/* the iPhone when it is small beside a small laptop */
+@container (max-width: 225px) {
+  .tb-phone .tb-row {
+    gap: 7px;
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+  .tb-phone .tb-row > svg,
+  .tb-phone .tb-row > small {
+    display: none;
+  }
+  .tb-phone .tb-who {
+    white-space: nowrap;
   }
 }

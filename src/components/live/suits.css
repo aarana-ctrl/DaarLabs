@@ -92,6 +92,7 @@
   font-size: 14px;
 }
 .su header button {
+  flex: none;
   display: grid;
   place-items: center;
   width: 44px;
@@ -231,12 +232,16 @@
   }
   .su header p {
     font-size: 13px;
-    white-space: nowrap;
+    line-height: 1.25;
   }
   .su-thread {
     padding: 18px 14px;
   }
+  .su-main {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
   .su form {
-    margin: 0 12px 12px;
+    margin: 0 12px 26px;
   }
 }

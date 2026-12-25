@@ -65,6 +65,14 @@ export async function show(stage: HTMLElement, tip: HTMLElement, steps: Step[], 
     const b = el.getBoundingClientRect();
     const x = Math.min(s.width - 20, Math.max(20, b.left - s.left + b.width * across));
     const y = Math.min(s.height - 20, Math.max(20, b.top - s.top + b.height / 2));
+    // it comes in from close by what it is about to press
+    if (!tip.dataset.near) {
+      tip.style.transition = "none";
+      tip.style.transform = `translate(${x + 70}px, ${y + 90}px)`;
+      void tip.offsetWidth;
+      tip.style.transition = "";
+      tip.dataset.near = "yes";
+    }
     tip.style.transform = `translate(${x}px, ${y}px)`;
     await wait(720);
     tip.firstElementChild?.animate(
@@ -80,6 +88,7 @@ export async function show(stage: HTMLElement, tip: HTMLElement, steps: Step[], 
     );
     await wait(130);
   };
+  delete tip.dataset.near;
   try {
     for (const step of steps) {
       if ("type" in step) {
