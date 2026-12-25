@@ -89,7 +89,9 @@ export function createFluid(
     r: number;
   }[] = [];
 
+  const all = [splat, advect, curlForce, divergence, pressure, project];
   return {
+    ready: () => Promise.all(all.map((m) => screen.ready(renderer, m))),
     resize(w: number, h: number) {
       const a = w / h;
       if (Math.abs(a - aspect) < 0.02) return;
@@ -163,7 +165,7 @@ export function createFluid(
     },
     dispose() {
       [vel, dye, prs, div].forEach((t) => t.dispose());
-      [splat, advect, curlForce, divergence, pressure, project].forEach((m) => m.dispose());
+      all.forEach((m) => m.dispose());
       screen.dispose();
     },
   };

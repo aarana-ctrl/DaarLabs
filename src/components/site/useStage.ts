@@ -33,7 +33,7 @@ const TRIES = 3;
  * A canvas is used by one scene only: two on the same one wipe each other's pictures, so a second
  * start (React in development, or a browser that took the graphics away) gets a canvas of its own.
  */
-export function useStage<H extends { destroy: () => void }>(
+export function useStage<H extends { destroy: () => void | Promise<void> }>(
   mount: (canvas: HTMLCanvasElement, reduced: boolean) => Promise<H>,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -72,9 +72,9 @@ export function useStage<H extends { destroy: () => void }>(
         own.removeEventListener("webglcontextlost", lost);
         // one still being set up is cleared away when it is done (below): pulling it out halfway breaks it
         if (!handle.current) return;
-        handle.current.destroy();
+        const ended = handle.current.destroy();
         handle.current = null;
-        release(own);
+        void Promise.resolve(ended).finally(() => release(own));
       };
       end = finish;
       const wait = () => {
@@ -86,9 +86,9 @@ export function useStage<H extends { destroy: () => void }>(
       late = window.setTimeout(wait, 12000);
       mountRef
         .current(own, reducedMotion())
-        .then((h) => {
+        .then(async (h) => {
           if (over) {
-            h.destroy();
+            await h.destroy();
             return release(own);
           }
           handle.current = h;

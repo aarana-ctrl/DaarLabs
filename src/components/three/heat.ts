@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createPass, NOISE_GLSL, pass } from "./live";
+import { createPass, createSheet, NOISE_GLSL, pass } from "./live";
 import { ART, type createTrident, type TridentMaps } from "./trident-live";
 
 /*
@@ -176,7 +176,7 @@ export function createHeat(
   /** Whether there is writing on it: the ground stays light then, and calmer the further out. */
   written: boolean,
 ) {
-  const far = farMap(maps.art.value.image as CanvasImageSource);
+  const far = farMap(maps.outline);
   const screen = createPass();
   const black = metal.dress(BLACK);
   black.matrixAutoUpdate = false;
@@ -194,35 +194,51 @@ export function createHeat(
     uCalm: { value: written ? 2.6 : 0.01 },
   });
   const target = new THREE.WebGLRenderTarget(1, 1, { samples: 4 });
+  // the ground is the dear part, and it only changes when the trident is stood somewhere else: once it
+  // has stayed put for a frame it is kept, and laid down as it is
+  const kept = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  const lay = pass(
+    /* glsl */ `
+    uniform sampler2D tKept; varying vec2 vUv;
+    void main() { gl_FragColor = vec4(texture2D(tKept, vUv).rgb, 1.); }`,
+    { tKept: { value: kept.texture } },
+  );
+  const fresh = createSheet(ground, -10);
+  const laid = createSheet(lay, -10);
+  solid.add(fresh, laid);
+  const last = new THREE.Vector4(Infinity);
+  let have = false;
   return {
     texture: target.texture,
     async ready(camera: THREE.Camera) {
-      await Promise.all([
-        screen.ready(renderer, fall),
-        screen.ready(renderer, ground),
-        renderer.compileAsync(solid, camera),
-      ]);
+      await Promise.all([screen.ready(renderer, fall), renderer.compileAsync(solid, camera)]);
       screen.render(renderer, fall, fallen);
+      fall.dispose();
       renderer.setRenderTarget(null);
     },
     resize(w: number, h: number, ratio: number) {
       target.setSize(Math.round(w * ratio), Math.round(h * ratio));
+      kept.setSize(Math.round(w * ratio), Math.round(h * ratio));
+      have = false;
       ground.uniforms.uSize!.value.set(w, h);
     },
     /** Its middle on the screen, its width and its lean: where the trident was last stood. */
-    draw(
-      camera: THREE.Camera,
-      at: [number, number, number, number],
-      /** Anything drawn on the ground, under the trident. */
-      marks?: () => void,
-    ) {
-      ground.uniforms.uAt!.value.set(...at);
+    draw(camera: THREE.Camera, at: [number, number, number, number]) {
+      const now = ground.uniforms.uAt!.value as THREE.Vector4;
+      now.set(...at);
+      const still = now.equals(last);
+      last.copy(now);
+      if (!still) have = false;
+      else if (!have) {
+        screen.render(renderer, ground, kept);
+        have = true;
+      }
+      fresh.visible = !have;
+      laid.visible = have;
       black.matrix.copy(metal.group.matrixWorld);
       black.matrixWorldNeedsUpdate = true;
       renderer.setRenderTarget(target);
       renderer.clear();
-      screen.render(renderer, ground, target);
-      marks?.();
       renderer.render(solid, camera);
       renderer.setRenderTarget(null);
     },
@@ -232,6 +248,10 @@ export function createHeat(
       fall.dispose();
       ground.dispose();
       target.dispose();
+      kept.dispose();
+      lay.dispose();
+      fresh.geometry.dispose();
+      laid.geometry.dispose();
       screen.dispose();
     },
   };

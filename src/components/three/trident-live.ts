@@ -31,6 +31,8 @@ export const placeOf = (k: Place, out = new THREE.Vector3()) =>
   out.set((AT[k][0] - OX) / GRID, (OY - AT[k][1]) / GRID, 0);
 
 export type TridentMaps = {
+  /** The small picture of it, for reading its shape. */
+  outline: CanvasImageSource;
   art: { value: THREE.Texture };
   form: THREE.Texture;
   charge: THREE.Texture;
@@ -58,20 +60,39 @@ export async function loadTrident(renderer: THREE.WebGLRenderer): Promise<Triden
     await (t.image as HTMLImageElement).decode?.().catch(() => undefined);
     return dress(t);
   };
-  /** A big one, unpacked off the main thread so nothing on the page stops for it. */
+  /**
+   * A big one, unpacked off the main thread and handed over a strip at a time, one to a frame: all at
+   * once it holds the page up for a tenth of a second.
+   */
   const getBig = async (url: string) => {
     try {
+      const as = { premultiplyAlpha: "none", colorSpaceConversion: "none" } as const;
       const blob = await (await fetch(url)).blob();
-      const t = new THREE.Texture(
-        await createImageBitmap(blob, {
-          imageOrientation: "flipY",
-          premultiplyAlpha: "none",
-          colorSpaceConversion: "none",
-        }),
-      );
-      t.flipY = false;
+      const whole = await createImageBitmap(blob, { ...as, imageOrientation: "flipY" });
+      const { width, height } = whole;
+      const t = new THREE.DataTexture(null, width, height);
+      t.source.dataReady = false;
       t.needsUpdate = true;
-      return dress(t);
+      dress(t);
+      const gl = renderer.getContext();
+      const { __webglTexture: name } = renderer.properties.get(t) as {
+        __webglTexture?: WebGLTexture;
+      };
+      const TALL = 512;
+      for (let y = 0; y < height && !gone; y += TALL) {
+        const tall = Math.min(TALL, height - y);
+        const strip = await createImageBitmap(whole, 0, y, width, tall, as);
+        await new Promise(requestAnimationFrame);
+        if (gone) break;
+        renderer.state.bindTexture(gl.TEXTURE_2D, name!);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, strip);
+        if (y + tall === height) gl.generateMipmap(gl.TEXTURE_2D);
+        strip.close();
+      }
+      whole.close();
+      return t;
     } catch {
       return get(url);
     }
@@ -88,6 +109,7 @@ export async function loadTrident(renderer: THREE.WebGLRenderer): Promise<Triden
   const thin = line?.saveData || (line?.effectiveType && line.effectiveType !== "4g");
   return {
     art,
+    outline: first.image as HTMLImageElement,
     form,
     charge,
     sharpen(pixels) {

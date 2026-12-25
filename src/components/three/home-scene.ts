@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { createBolts } from "./bolts";
-import { createPass, live, pass } from "./live";
+import { createPass, known, live, pass } from "./live";
 import { createSky } from "./sky";
 import {
   ART,
@@ -38,7 +38,8 @@ export type Pose = {
 
 export type HomeHandle = {
   charge: () => void;
-  destroy: () => void;
+  /** Done once everything it holds has been let go. */
+  destroy: () => Promise<void>;
 };
 
 /** Where on the trident the lightning can leave from, to a button. */
@@ -79,16 +80,18 @@ export async function mountHome(o: {
   });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.autoClear = false;
+  // asking each program how it went makes the page wait for the answer
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   const maps = await loadTrident(renderer);
   const metal = createTrident(maps, { depth: 0.075 });
   const camera = pixelCamera(1, 1);
   const flat = new THREE.OrthographicCamera(0, 1, 0, -1, -10, 10);
   const solid = new THREE.Scene().add(metal.group);
   const words = o.words.map((el) => createWords(el, "#eef4fb", "#040608"));
-  const writing = new THREE.Scene();
-  words.forEach((x) => writing.add(x.mesh));
   const sky = createSky();
   const bolts = createBolts();
+  const writing = new THREE.Scene().add(sky.mesh, ...words.map((x) => x.mesh));
+  solid.add(bolts.mesh);
   const screen = createPass();
   // drawn aside first, for smooth edges, then laid on the page
   const drawn = new THREE.WebGLRenderTarget(1, 1, { samples: 4, depthBuffer: true });
@@ -99,17 +102,38 @@ export async function mountHome(o: {
     { tDrawn: { value: drawn.texture } },
   );
 
-  // under the second screen lies the same trident in black, on hot ground, for the liquid to let through
-  const under = o.under
-    ? (await import("./under")).createUnder(renderer, metal, maps, drawn)
-    : null;
-
+  // under the second screen lies the same trident in black, on hot ground, for the liquid to let
+  // through. The first screen doesn't wait for it
+  let gone = false;
+  let sized: [number, number, number] | null = null;
+  let under: ReturnType<typeof import("./under").createUnder> | null = null;
   await Promise.all([
     renderer.compileAsync(solid, camera),
-    screen.ready(renderer, sky.material),
-    under?.ready(camera),
+    renderer.compileAsync(writing, flat),
+    screen.ready(renderer, lay),
+    sky.ready(renderer),
+    bolts.ready(renderer),
     o.settled,
   ]);
+  known(renderer);
+
+  // not until the first screen is up and running: they'd hold each other up
+  let up: () => void = () => undefined;
+  const settled = new Promise<void>((done) => (up = done));
+  const deep = o.under
+    ? Promise.all([import("./under"), settled])
+        .then(async ([{ createUnder }]) => {
+          if (gone) return;
+          const x = createUnder(renderer, metal, maps, drawn);
+          await x.ready(camera);
+          known(renderer);
+          if (gone) return x.dispose();
+          if (sized) x.resize(...sized);
+          under = x;
+        })
+        // without it there is still the storm
+        .catch(() => undefined)
+    : null;
 
   const m = metal.uniforms;
   m.uKeyDir.value.set(-0.2, 0.9, 0.45);
@@ -181,8 +205,9 @@ export async function mountHome(o: {
       flat.updateProjectionMatrix();
       drawn.setSize(Math.round(w * ratio), Math.round(h * ratio));
       bolts.resize(w, h, ratio);
+      sized = [w, h, ratio];
       under?.resize(w, h, ratio);
-      sky.uniforms.uSize.value.set(w, h);
+      sky.resize(w, h);
       narrow = window.matchMedia(NARROW).matches;
       pose = o.pose(narrow);
       unit = o.unit(w, h, narrow);
@@ -250,6 +275,7 @@ export async function mountHome(o: {
       const lean = P.lean + (reduced ? 0 : Math.sin(t * 0.62) * 0.008);
       const bob = reduced ? 0 : Math.sin(t * 0.85) * 5;
       const places: [number, number, number, number][] = [];
+      let rest: [number, number, number, number] = [0, 0, 1, 0];
       if (first) places.push([P.x * w + sx, P.y * h - lift + bob + sy, unit * P.size, lean]);
       if (o.under && ways && rise > 0) {
         const U2 = o.under.width(w, h, narrow);
@@ -257,6 +283,7 @@ export async function mountHome(o: {
         // its middle prong stops short of the row it points at
         const y = foot + h * 0.1 + U2 * 0.74 + Math.pow(1 - rise, 4) * h;
         places.push([w / 2 + sx, y + bob + sy, U2, lean]);
+        rest = [w / 2, y, U2, P.lean];
       }
       const main = places[places.length - 1] ?? [P.x * w, P.y * h - lift, unit * P.size, lean];
       stand(...main, w, h);
@@ -440,15 +467,18 @@ export async function mountHome(o: {
       S.uHitOn.value = called;
       S.uRain.value = reduced ? 0 : 1;
 
+      sky.drift(renderer);
+      bolts.draw(renderer);
+      const lit = bolts.mesh.visible;
       renderer.setRenderTarget(drawn);
       renderer.clear();
-      screen.render(renderer, sky.material, drawn);
       renderer.render(writing, flat);
-      places.forEach((q) => {
+      metal.group.visible = places.length > 0;
+      (places.length ? places : lit ? [main] : []).forEach((q, i, all) => {
         stand(...q, w, h);
+        bolts.mesh.visible = lit && i === all.length - 1;
         renderer.render(solid, camera);
       });
-      bolts.draw(renderer, drawn);
       if (!under || !ways || !rise) return screen.render(renderer, lay, null);
       under.draw({
         dt,
@@ -456,7 +486,7 @@ export async function mountHome(o: {
         w,
         h,
         camera,
-        stand: main,
+        stand: rest,
         tip: tips[0]!,
         hand: { x: p.rx, y: p.ry, on: p.on > 0.2 },
         open: rise > 0.72,
@@ -465,7 +495,7 @@ export async function mountHome(o: {
     },
   });
   await loop.first;
-  let gone = false;
+  window.setTimeout(up, 500);
   void document.fonts?.ready.then(() => {
     if (!gone) loop.refresh();
   });
@@ -476,15 +506,18 @@ export async function mountHome(o: {
       flash = reduced ? 0.4 : 1.4;
       shake = reduced ? 0 : 1;
     },
-    destroy() {
+    async destroy() {
       gone = true;
-      under?.dispose();
+      up();
       loop.stop();
       stage.removeEventListener("pointerover", onOver);
       stage.removeEventListener("pointerleave", onAway);
       stage.removeEventListener("focusin", onFocus);
       zap.dispose();
       stage.removeEventListener("focusout", onAway);
+      // what is still being built is let finish first
+      await deep;
+      under?.dispose();
       words.forEach((x) => x.dispose());
       drawn.dispose();
       bolts.dispose();

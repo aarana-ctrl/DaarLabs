@@ -16,6 +16,8 @@ export function createWords(el: HTMLElement, color: string, shade?: string) {
   const canvas = document.createElement("canvas");
   let off = { x: 0, y: 0, w: 1, h: 1 };
   let tex: THREE.CanvasTexture | null = null;
+  // so that what draws it can be built before there is a picture of the words
+  mat.map = new THREE.Texture();
   return {
     mesh,
     material: mat,

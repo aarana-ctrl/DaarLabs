@@ -38,9 +38,7 @@ export function createUnder(
   return {
     /** Build everything it draws with ahead of time, so nothing stops when it is first shown. */
     async ready(camera: THREE.Camera) {
-      await Promise.all([heat.ready(camera), screen.ready(renderer, mix)]);
-      liquid.step(0.016, [], { at: [0, 0], reach: 0 }, 0.2);
-      liquid.clear();
+      await Promise.all([heat.ready(camera), liquid.ready(), screen.ready(renderer, mix)]);
     },
     resize(w: number, h: number, ratio: number) {
       liquid.resize(w, h);

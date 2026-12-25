@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { createBolts } from "./bolts";
 import { createHeat } from "./heat";
 import { createLiquid, type Drop } from "./liquid";
-import { createPass, live, NOISE_GLSL, pass } from "./live";
+import { createPass, known, live, NOISE_GLSL, pass } from "./live";
 import { createSky } from "./sky";
 import {
   ART,
@@ -126,6 +126,8 @@ export async function mountRiver(o: {
   });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.autoClear = false;
+  // asking each program how it went makes the page wait for the answer
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   const [maps, tile] = await Promise.all([
     loadTrident(renderer),
     new THREE.TextureLoader().loadAsync("/trident/ground-tile.webp"),
@@ -134,11 +136,11 @@ export async function mountRiver(o: {
   tile.anisotropy = 4;
   renderer.initTexture(tile);
   const tri = createTrident(maps, { depth: 0.075 });
-  const solid = new THREE.Scene().add(tri.group);
   const camera = pixelCamera(1, 1);
   const heat = createHeat(renderer, tri, maps, true);
   const sky = createSky();
   const bolts = createBolts();
+  const solid = new THREE.Scene().add(sky.mesh, tri.group, bolts.mesh);
   const liquid = createLiquid(renderer, { rows: 400, drops: 4 });
   const screen = createPass();
   const storm = new THREE.WebGLRenderTarget(1, 1, { samples: 4 });
@@ -168,12 +170,15 @@ export async function mountRiver(o: {
   });
   await Promise.all([
     heat.ready(camera),
-    screen.ready(renderer, sky.material),
+    liquid.ready(),
+    sky.ready(renderer),
+    bolts.ready(renderer),
     screen.ready(renderer, split),
     screen.ready(renderer, page),
     renderer.compileAsync(solid, camera),
     o.settled,
   ]);
+  known(renderer);
 
   const u = tri.uniforms;
   u.uKey.value.set(0.9, 1, 1.05);
@@ -266,7 +271,8 @@ export async function mountRiver(o: {
       heat.resize(w, h, ratio);
       liquid.resize(w, h);
       bolts.resize(w, h, ratio);
-      for (const m of [sky.material, split, page]) m.uniforms.uSize!.value.set(w, h);
+      sky.resize(w, h);
+      for (const m of [split, page]) m.uniforms.uSize!.value.set(w, h);
     },
     frame({ dt, t, w, h, p }) {
       const tt = reduced ? 2.2 : t;
@@ -398,7 +404,6 @@ export async function mountRiver(o: {
       sky.uniforms.uRing.value.set(cx, cy - off, h * 0.4);
       sky.uniforms.uHit.value.set(cx, cy - off);
       sky.uniforms.uHitOn.value = wake * (1.1 + 0.2 * Math.sin(tt * 1.7));
-      screen.render(renderer, sky.material, storm);
       if (shown) {
         u.uTime.value = tt;
         u.uUnit.value = unit;
@@ -415,13 +420,14 @@ export async function mountRiver(o: {
         u.uPos.value.set(cx - w / 2 + px, h / 2 - (cy - off) - py, unit * 0.36);
         const b = Math.max(power, p.on * 0.8) * 2.4;
         u.uPosCol.value.set(b * 0.55, b * 0.88, b * 1.05);
-        renderer.setRenderTarget(storm);
-        renderer.clearDepth();
-        renderer.render(solid, camera);
-        heat.draw(camera, [cx, cy - off, unit, 0]);
+        if (!liquid.gone) heat.draw(camera, [cx, cy - off, unit, 0]);
       }
-
-      if (shown || struck) bolts.draw(renderer, storm);
+      sky.drift(renderer);
+      bolts.draw(renderer);
+      tri.group.visible = shown;
+      renderer.setRenderTarget(storm);
+      renderer.clear();
+      renderer.render(solid, camera);
 
       // where it has split
       const su = split.uniforms;

@@ -1,9 +1,11 @@
 import * as THREE from "three";
-import { NOISE_GLSL, pass } from "./live";
+import { createPass, createSheet, NOISE_GLSL, pass } from "./live";
 
 /*
  * The storm: a black sky with rain in it, and half a ring of light. The half ring is a real tube, so
  * its light falls on the cloud near it and picks out the rain that crosses it.
+ *
+ * The cloud has nothing in it finer than a dozen pixels, so it is worked out small and spread.
  */
 export function createSky() {
   const uniforms = {
@@ -17,10 +19,28 @@ export function createSky() {
     uHit: { value: new THREE.Vector2(0, 0) },
     uHitOn: { value: 0 },
     uRain: { value: 1 },
+    tCloud: { value: null as THREE.Texture | null },
   };
+  const small = new THREE.WebGLRenderTarget(1, 1, {
+    type: THREE.HalfFloatType,
+    depthBuffer: false,
+  });
+  uniforms.tCloud.value = small.texture;
+  const screen = createPass();
+  const cloud = pass(
+    /* glsl */ `
+    uniform vec2 uSize; uniform float uTime; varying vec2 vUv;
+    ${NOISE_GLSL}
+    void main() {
+      vec2 cp = vec2(vUv.x, 1. - vUv.y) * uSize / uSize.y;
+      float c = fbm(cp * vec2(2.2, 3.4) + vec2(uTime * .018, -uTime * .01));
+      gl_FragColor = vec4(c * .65 + fbm(cp * 7. - uTime * .03) * .35, 0., 0., 1.);
+    }`,
+    { uSize: uniforms.uSize, uTime: uniforms.uTime },
+  );
   const material = pass(
     /* glsl */ `
-    uniform vec2 uSize, uHit; uniform vec3 uRing, uArc; uniform float uTime, uFlash, uHitOn, uRain;
+    uniform sampler2D tCloud; uniform vec2 uSize, uHit; uniform vec3 uRing, uArc; uniform float uTime, uFlash, uHitOn, uRain;
     varying vec2 vUv;
     ${NOISE_GLSL}
     vec3 aces(vec3 x) { return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
@@ -43,8 +63,7 @@ export function createSky() {
       float d = distance(p, near), w = max(2.2, R * .0125);
       float fall = d / R;
       float haze = exp(-fall * 5.2) * .5 + exp(-fall * 17.) * .9;
-      vec2 cp = px / uSize.y;
-      float cloud = fbm(cp * vec2(2.2, 3.4) + vec2(uTime * .018, -uTime * .01)); cloud = cloud * .65 + fbm(cp * 7. - uTime * .03) * .35;
+      float cloud = texture2D(tCloud, vUv).r;
       float dens = .28 + 1.35 * smoothstep(.28, .8, cloud);
       vec3 c = vec3(.0014, .0019, .0028) + vec3(.0016, .0036, .0065) * smoothstep(1.1, .1, length((px - uSize * vec2(.5, .42)) / uSize.y));
       float lit = haze * uArc.z * smoothstep(0., .5, uArc.x);
@@ -62,5 +81,24 @@ export function createSky() {
     }`,
     uniforms,
   );
-  return { material, uniforms, dispose: () => material.dispose() };
+  /** The sky, to stand behind everything in a scene. */
+  const mesh = createSheet(material, -10);
+  return {
+    mesh,
+    uniforms,
+    ready: (renderer: THREE.WebGLRenderer) => screen.ready(renderer, cloud),
+    resize(w: number, h: number) {
+      uniforms.uSize.value.set(w, h);
+      small.setSize(Math.ceil(w / 4), Math.ceil(h / 4));
+    },
+    /** Move the cloud on. Before the scene it stands in is drawn. */
+    drift: (renderer: THREE.WebGLRenderer) => screen.render(renderer, cloud, small),
+    dispose() {
+      small.dispose();
+      cloud.dispose();
+      material.dispose();
+      mesh.geometry.dispose();
+      screen.dispose();
+    },
+  };
 }

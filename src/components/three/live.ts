@@ -147,17 +147,37 @@ export function live(
   };
 }
 
-/** A full-screen pass. */
-export function createPass() {
-  const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+/**
+ * A pass as something that stands in a scene, behind or in front of the rest. Drawn with the rest it
+ * costs nothing extra; as a pass of its own over a smoothed target, the whole target is smoothed again.
+ */
+export function createSheet(material: THREE.Material, order = 0) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute(
     "position",
     new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
   );
-  const mesh = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(geo);
+  const mesh = new THREE.Mesh(geo, material);
   mesh.frustumCulled = false;
+  mesh.renderOrder = order;
+  return mesh;
+}
+
+/**
+ * Look up what every program that has been built takes. Left to its first draw, each one is asked
+ * while the graphics are busy with the last, and the page waits every time.
+ */
+export const known = (renderer: THREE.WebGLRenderer) =>
+  renderer.info.programs?.forEach((p) => {
+    p.getUniforms();
+    p.getAttributes();
+  });
+
+/** A full-screen pass. */
+export function createPass() {
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const mesh = createSheet(new THREE.Material());
   scene.add(mesh);
   return {
     render(
@@ -169,12 +189,15 @@ export function createPass() {
       renderer.setRenderTarget(target);
       renderer.render(scene, camera);
     },
-    /** Build a pass's program ahead of its first use, without holding the page up. */
+    /**
+     * Build a pass's program ahead of its first use, without holding the page up. Every pass needs
+     * this: one that is first built as it is drawn stops the page, for a third of a second in Safari.
+     */
     ready(renderer: THREE.WebGLRenderer, material: THREE.Material) {
       mesh.material = material;
       return renderer.compileAsync(scene, camera);
     },
-    dispose: () => geo.dispose(),
+    dispose: () => mesh.geometry.dispose(),
   };
 }
 

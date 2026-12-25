@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createPass, pass } from "./live";
+import { createSheet, pass } from "./live";
 
 /*
  * Lightning between two points, in page pixels. Each stroke is a jagged path whose shape re-forms
@@ -96,7 +96,9 @@ export function createBolts() {
     { tBolts: { value: rt.texture }, uTint: { value: new THREE.Vector3(0.25, 0.68, 1) } },
     { transparent: true, blending: THREE.AdditiveBlending },
   );
-  const screen = createPass();
+  /** What was struck, as light over everything in a scene. */
+  const light = createSheet(over, 10);
+  light.visible = false;
   let n = 0;
 
   const put = (x0: number, y0: number, x1: number, y1: number, w: number, p: number) => {
@@ -183,9 +185,11 @@ export function createBolts() {
       uSize.value.set(w, h);
       rt.setSize(Math.round(w * ratio), Math.round(h * ratio));
     },
-    tint: over.uniforms.uTint!.value as THREE.Vector3,
-    /** Draw what was struck since begin(), over the target. */
-    draw(renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget | null) {
+    mesh: light,
+    ready: (renderer: THREE.WebGLRenderer) => renderer.compileAsync(scene, cam),
+    /** Work out what was struck since begin(). Before the scene its light stands in is drawn. */
+    draw(renderer: THREE.WebGLRenderer) {
+      light.visible = n > 0;
       if (!n) return;
       quad.instanceCount = n;
       aSeg.needsUpdate = aPow.needsUpdate = true;
@@ -193,17 +197,13 @@ export function createBolts() {
       renderer.setClearColor(0, 1);
       renderer.clear();
       renderer.render(scene, cam);
-      const auto = renderer.autoClear;
-      renderer.autoClear = false;
-      screen.render(renderer, over, target);
-      renderer.autoClear = auto;
     },
     dispose() {
       quad.dispose();
       mat.dispose();
       rt.dispose();
       over.dispose();
-      screen.dispose();
+      light.geometry.dispose();
     },
   };
 }

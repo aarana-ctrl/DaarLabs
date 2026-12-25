@@ -102,7 +102,16 @@ export function createLiquid(
 
   let time = 0;
   let lastFlood = 0;
+  /** How long nothing has fed it. What is left has long drawn in by the time it is let rest. */
+  let dry = 0;
+  const REST = 6;
   return {
+    ready: () =>
+      Promise.all([fluid.ready(), ...[move, tension, blur].map((m) => screen.ready(renderer, m))]),
+    /** There is none on the page, so nothing seen through it needs drawing. */
+    get gone() {
+      return dry > REST;
+    },
     resize(nw: number, nh: number) {
       if (Math.abs(nw - w) < 2 && Math.abs(nh - h) < 2) return;
       w = nw;
@@ -131,6 +140,10 @@ export function createLiquid(
       shift = 0,
     ) {
       time += dt;
+      const rested = dry > REST;
+      dry = drops.length || flood.reach > 0 ? 0 : dry + dt;
+      if (rested && dry) return;
+      if (dry > REST) return this.clear();
       fluid.step(Math.min(dt, 0.022));
       const u = move.uniforms;
       u.tPhi!.value = phi.read.texture;
