@@ -1,5 +1,5 @@
 /* page: home · signature: the trident in the storm, all of it in view; the pointer lights the carving, the lightning goes to what you are about to press */
-/* four screens in ordinary scroll: the name, the person, the door to the work, how to reach him */
+/* two screens: the name, and the three ways on. No sentence but one */
 /* every word is in the page and in order before the scene loads, and stays there without it */
 
 .hx {
@@ -66,26 +66,6 @@
   right: calc(max(var(--gutter), min(var(--edge), 50vw - 23.5svh - 2.72em)) - 0.01em);
   top: 47svh;
 }
-/* what each part of the name means, beside that part: read across, it is one sentence */
-.hx-says p {
-  position: absolute;
-  font-size: clamp(18px, 1.5vw, 23px);
-  line-height: 1.2;
-  letter-spacing: -0.012em;
-  white-space: nowrap;
-}
-.hx-says [data-of="daar"] {
-  left: max(var(--gutter), min(var(--edge), 50vw - 25svh - 2.66 * var(--big)));
-  top: calc(23svh + 0.8 * var(--big) + 18px);
-}
-.hx-says [data-of="trident"] {
-  left: calc(49.4vw + min(22svh, 14.7vw));
-  top: calc(47svh - 0.1 * var(--big) - 2.4em - 14px);
-}
-.hx-says [data-of="labs"] {
-  right: max(var(--gutter), min(var(--edge), 50vw - 23.5svh - 2.72 * var(--big)));
-  top: calc(47svh + 0.8 * var(--big) + 18px);
-}
 .hx .dl-poster {
   --cx: 49.4cqw;
   --cy: 53cqh;
@@ -101,12 +81,11 @@
   bottom: max(6svh, 36px);
   width: min(25vw, 380px);
 }
-.hx-lede,
-.hx-p {
+.hx-lede {
   font-size: clamp(18px, 1.5vw, 23px);
   line-height: 1.4;
   letter-spacing: -0.012em;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .hx-act {
   display: flex;
@@ -119,239 +98,15 @@
   width: max-content;
 }
 
-.hx-h,
-.hx-h3,
 .hx-way {
   font-family: var(--display);
   font-weight: 400;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
-.hx-h {
-  font-size: clamp(40px, 5.6vw, 92px);
-  line-height: 0.98;
-}
-.hx-h3 {
-  font-size: clamp(24px, 2vw, 32px);
-  line-height: 1.08;
-}
-.hx-facts {
-  display: flex;
-  gap: clamp(20px, 2.2vw, 36px);
-}
-.hx-facts div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-.hx-facts dd {
-  font-family: var(--display);
-  font-size: clamp(28px, 2.5vw, 40px);
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-.hx-facts dt {
-  margin-top: 6px;
-  font-size: 15px;
-  white-space: nowrap;
-}
 
 /* =========================================================================
-   After the storm (2): the trident belongs to the first screen and leaves with it
-   ========================================================================= */
-.hx[data-end="2"] .hx-behind {
-  bottom: auto;
-  height: 100svh;
-  mask-image: linear-gradient(#000 70%, transparent);
-}
-.hx-rest {
-  position: relative;
-  isolation: isolate;
-}
-.hx-who {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: clamp(32px, 6vw, 112px);
-  align-items: center;
-  padding-block: calc(var(--nav-h) + 24px) 64px;
-}
-.hx-who .hx-h + .hx-p {
-  margin-top: 20px;
-}
-.hx-person {
-  margin-top: clamp(40px, 9svh, 96px);
-}
-.hx-person .hx-p {
-  max-width: 30ch;
-  margin-top: 12px;
-}
-.hx-person .hx-facts {
-  margin-block: 26px 30px;
-}
-.hx-photo {
-  justify-self: end;
-  width: min(100%, 60svh);
-  aspect-ratio: 4 / 5;
-  overflow: clip;
-  border-radius: 6px;
-}
-.hx-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.hx-into {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: center;
-  align-items: end;
-  gap: clamp(32px, 5vw, 88px);
-}
-.hx-door {
-  display: block;
-  margin-left: -0.02em;
-}
-.hx-word[data-w="work"] {
-  font-size: min(20vw, 50svh);
-  letter-spacing: -0.03em;
-}
-.hx-into .hx-p {
-  max-width: 24ch;
-  margin-bottom: 24px;
-}
-.hx-talk .dl-close {
-  min-height: 86svh;
-  display: grid;
-  align-content: center;
-}
-.hx-talk .dl-wrap {
-  width: 100%;
-}
-.hx-talk .dl-close-line {
-  color: var(--fg);
-}
-
-/* 2: its charge runs on down the page. Each stretch is struck once, then holds, with a pulse in it */
-.hx-current {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-}
-.hx-current[data-over] {
-  z-index: 1;
-}
-.hx-current svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.hx-current path {
-  fill: none;
-  stroke: #dff3ff;
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1.001;
-}
-.hx-current .hx-haze {
-  stroke: #3f9ce8;
-  stroke-width: 9;
-  stroke-opacity: 0.2;
-}
-.hx-current .hx-twig {
-  stroke: #8fd3ff;
-  stroke-width: 1;
-}
-.hx-current [data-on] path {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 300ms cubic-bezier(0.4, 0, 0.9, 0.6);
-}
-.hx-current [data-on] .hx-twig {
-  opacity: 0.35;
-  transition-delay: 200ms;
-}
-/* it lands with two flashes along another way, and settles into the first */
-.hx-current .hx-again {
-  opacity: 0;
-  stroke-width: 2.4;
-}
-.hx-current .hx-bolt {
-  opacity: 0.72;
-}
-.hx-current .hx-pulse {
-  stroke: #fff;
-  stroke-width: 2.6;
-  stroke-dasharray: 0.05 0.95;
-  stroke-dashoffset: 0.05;
-  opacity: 0;
-}
-.hx-current .hx-edge {
-  stroke: #bfe6ff;
-  stroke-width: 2;
-}
-.hx-current [data-on] .hx-edge {
-  transition: stroke-dashoffset 760ms var(--ease-in-out);
-}
-.hx-photo,
-.hx-door,
-.hx-talk .dl-copy {
-  transition: filter 600ms var(--ease-out) 260ms;
-}
-:is(.hx-photo, .hx-door, .hx-talk .dl-copy)[data-lit] {
-  filter: drop-shadow(0 0 22px rgb(74 168 255 / 0.5));
-}
-/* cold until the current gets to it */
-.hx[data-js] .hx-door {
-  color: #9fb0c0;
-  transition:
-    color 500ms var(--ease-out) 420ms,
-    filter 600ms var(--ease-out) 260ms;
-}
-.hx[data-js] .hx-door[data-lit] {
-  color: var(--fg);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .hx-current [data-on] .hx-again {
-    animation: hx-flash 520ms steps(1) 220ms;
-  }
-  .hx-current [data-on] .hx-pulse {
-    animation: hx-pulse 3.6s linear 1.4s infinite;
-  }
-}
-@keyframes hx-flash {
-  0%,
-  36% {
-    opacity: 1;
-  }
-  18%,
-  60% {
-    opacity: 0;
-  }
-}
-@keyframes hx-pulse {
-  0% {
-    opacity: 1;
-    stroke-dashoffset: 0.05;
-  }
-  38% {
-    opacity: 1;
-    stroke-dashoffset: -0.95;
-  }
-  38.1%,
-  100% {
-    opacity: 0;
-    stroke-dashoffset: -0.95;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hx-current [data-on] path {
-    transition: none;
-  }
-}
-
-/* =========================================================================
-   Three prongs (3): one to each way on
+   The second screen: a prong to each way on
    ========================================================================= */
 .hx-three {
   display: grid;
@@ -375,37 +130,30 @@
   font-size: clamp(34px, 4.2vw, 68px);
   line-height: 1;
 }
-.hx-ways .hx-p {
-  max-width: 27ch;
-  min-height: 4.2em;
-  margin-block: 16px 22px;
-  text-wrap: balance;
-}
-.hx-mean {
-  align-self: end;
-  display: grid;
-  justify-items: start;
-  gap: 18px;
-}
-.hx-mean img {
-  width: clamp(64px, min(9vw, 14svh), 150px);
-  aspect-ratio: 4 / 5;
-  height: auto;
-  object-fit: cover;
-  border-radius: 6px;
-}
-.hx-mean .hx-p {
-  margin-top: 8px;
-}
-.hx-end {
-  grid-column: 3;
-  align-self: end;
-  justify-self: end;
-}
-.hx-links {
+/* the one thing to know about each: numbers and links, never a sentence */
+.hx-key {
   display: flex;
-  gap: clamp(16px, 1.8vw, 28px);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 4px clamp(14px, 1.4vw, 24px);
   margin-top: 14px;
+  font-size: clamp(18px, 1.5vw, 23px);
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+.hx-key * {
+  color: var(--fg);
+}
+.hx-mail[data-short] {
+  display: none;
+}
+.hx-small {
+  position: absolute;
+  right: var(--edge);
+  bottom: max(4svh, 24px);
+  font-size: 15px;
 }
 /* the strike that lands on each runs once round its name; so does the one that is called */
 .hx-ways .dl-charged path {
@@ -453,38 +201,6 @@
   }
 }
 
-/* only while they are being compared */
-.hx-trial {
-  position: fixed;
-  z-index: 60;
-  bottom: 14px;
-  left: 50%;
-  display: flex;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 999px;
-  background: rgb(20 26 34 / 0.92);
-  font-size: 14px;
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-.hx-trial a {
-  padding: 7px 13px;
-  border-radius: 999px;
-}
-.hx-trial a[aria-current] {
-  background: var(--fg);
-  color: var(--bg);
-}
-@media (max-width: 480px) {
-  .hx-trial {
-    font-size: 13px;
-  }
-  .hx-trial a {
-    padding-inline: 10px;
-  }
-}
-
 @media (scripting: enabled) {
   /* the scene draws the big words itself, so the trident can stand in front of them */
   .hx[data-gl="on"] .hx-name .hx-word {
@@ -504,20 +220,6 @@
   }
   .hx-intro {
     animation: hx-rise 900ms var(--ease-out) 160ms both;
-  }
-  .hx[data-js] .hx-who {
-    & .hx-photo {
-      transition: clip-path 1000ms var(--ease-in-out);
-    }
-    & .hx-photo img {
-      transition: transform 1500ms var(--ease-out);
-    }
-    &:not([data-seen]) .hx-photo {
-      clip-path: inset(100% 0 0 0 round 6px);
-    }
-    &:not([data-seen]) .hx-photo img {
-      transform: scale(1.16);
-    }
   }
 }
 /* the name comes up from behind its own foot */
@@ -576,23 +278,6 @@
     --cut: 63%;
     --cut-end: 70%;
   }
-  .hx-says p {
-    font-size: min(17px, 4.3vw);
-  }
-  .hx-says [data-of="daar"] {
-    left: var(--edge);
-    top: calc(var(--nav-h) + 12px + 0.8 * var(--big) + 14px);
-  }
-  .hx-says [data-of="trident"] {
-    left: var(--edge);
-    top: auto;
-    bottom: calc(max(3svh, 20px) + 196px + 0.8 * var(--big) + 22px);
-  }
-  .hx-says [data-of="labs"] {
-    right: var(--edge);
-    top: auto;
-    bottom: calc(max(3svh, 20px) + 196px - 36px);
-  }
   .hx-intro {
     right: var(--edge);
     bottom: max(3svh, 20px);
@@ -601,36 +286,31 @@
   .hx-act {
     margin-top: 18px;
   }
-  .hx-who,
-  .hx-into {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .hx-photo {
-    order: -1;
-    justify-self: start;
-    width: 62vw;
-  }
-  .hx-person {
-    margin-top: 36px;
-  }
-  .hx-word[data-w="work"] {
-    font-size: 29.5vw;
-  }
   .hx-three {
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: 1fr;
     gap: 0 8px;
     padding-block: calc(var(--nav-h) + 16px) 0;
   }
   .hx-ways {
-    grid-row: 3;
     align-content: start;
-    margin-top: 5svh;
     /* room for the prongs under the names, however short the phone */
     min-height: max(36svh, 260px);
   }
-  .hx-ways .hx-p,
-  .hx-ways .dl-btn {
+  .hx-key {
+    display: grid;
+    justify-items: center;
+    margin-top: 2px;
+    font-size: 15px;
+  }
+  .hx-key > * {
+    min-height: 0;
+    padding-block: 11px;
+  }
+  .hx-mail {
     display: none;
+  }
+  .hx-mail[data-short] {
+    display: inline;
   }
   .hx-way {
     font-size: min(5.6vw, 26px);
@@ -638,42 +318,5 @@
   .hx-way a {
     display: block;
     padding: 14px 4px;
-  }
-  .hx-mean {
-    grid-column: 1 / -1;
-    grid-template-columns: 34vw minmax(0, 1fr);
-    align-items: end;
-  }
-  .hx-mean img {
-    width: 100%;
-  }
-  .hx-end {
-    grid-column: 1 / -1;
-    justify-self: start;
-    margin-top: 28px;
-  }
-  .hx-links {
-    margin-top: 6px;
-  }
-}
-
-/* on a short phone the trident is small, and there is room on its other side */
-@media (max-width: 860px) and (max-aspect-ratio: 1/1) and (max-height: 700px) {
-  .hx-says [data-of="trident"] {
-    left: auto;
-    right: var(--edge);
-    text-align: right;
-  }
-}
-
-/* the words of each screen settle as it comes up; the big ones belong to the scene */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .hx-who .hx-ink > *,
-    .hx-into .hx-ink > * {
-      animation: dl-settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry min(100%, 200px);
-    }
   }
 }

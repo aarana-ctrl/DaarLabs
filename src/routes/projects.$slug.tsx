@@ -3,7 +3,6 @@ import { ArrowUpRight } from "lucide-react";
 import { Live } from "@/components/live/Live";
 import { Onward } from "@/components/site/Onward";
 import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
-import { State } from "@/components/site/Points";
 import { Fear } from "@/components/site/Fear";
 import { Ground } from "@/components/site/Ground";
 import { SITE_URL, siteHead } from "@/components/site/head";
@@ -96,7 +95,7 @@ function CaseStudy() {
                 <div>
                   <dt>Status</dt>
                   <dd className="cs-state" data-live={p.liveUrl ? "" : undefined}>
-                    <State p={p} />
+                    {stateOf(p)}
                   </dd>
                 </div>
                 <div>

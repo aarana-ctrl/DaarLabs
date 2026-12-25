@@ -1,26 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef } from "react";
 import { Charged } from "@/components/site/Charged";
-import { Current } from "@/components/site/Current";
-import { Pic } from "@/components/site/Pic";
 import { Poster } from "@/components/site/Poster";
 import { early, landed, useStage } from "@/components/site/useStage";
-import { ContactClose, GITHUB, LINKEDIN, SiteFooter, SiteNav } from "@/components/site/Chrome";
+import { GITHUB, LINKEDIN, SiteNav } from "@/components/site/Chrome";
 import { SITE_URL, siteHead } from "@/components/site/head";
-import { useCopy, useScripted, useSeen } from "@/components/site/hooks";
-import { liveProjects, word, Word } from "@/components/site/project";
-import { DESCRIPTION, FACTS, LEDE } from "@/components/site/studio";
+import { useCopy, useScripted } from "@/components/site/hooks";
+import { liveProjects } from "@/components/site/project";
+import { DESCRIPTION, LEDE } from "@/components/site/studio";
 import type { HomeHandle, Pose } from "@/components/three/home-scene";
 import { CONTACT_EMAIL } from "@/lib/contact-shared";
 import { projects } from "@/lib/projects-data";
 import homeCss from "@/styles/home.css?url";
 
-/** Trial: what follows the first screen. 2: the trident's current runs on down the page; 3: its three prongs. */
-type End = 2 | 3;
-
 export const Route = createFileRoute("/")({
-  validateSearch: (q: Record<string, unknown>): { end?: End } =>
-    [2, 3].includes(Number(q.end)) ? { end: Number(q.end) as End } : {},
   head: () =>
     siteHead({
       title: "DaarLabs",
@@ -72,8 +65,6 @@ function Home() {
   const rootRef = useScripted<HTMLDivElement>();
   const stageRef = useRef<HTMLDivElement>(null);
 
-  const asked = Route.useSearch().end;
-  const end = asked ?? 3;
   const { canvasRef, gl } = useStage<HomeHandle>(async (canvas, reduced) => {
     const [{ mountHome }] = await Promise.all([
       scene(),
@@ -89,21 +80,19 @@ function Home() {
       settled: landed(),
       pose: (narrow) =>
         narrow ? between() : pose([0.494, 0.53, 1], [0, 0], [0.494, 0.5, 0.41, 0]),
-      ...(end !== 2 && {
-        lead: stage.querySelector<HTMLElement>(".hx-hero")!,
-        under: {
-          ways: [...stage.querySelectorAll<HTMLElement>("[data-prong]")],
-          width: (w: number, h: number, narrow: boolean) =>
-            narrow ? Math.min(w * 0.74, h * 0.4) : Math.min(h * 0.56, w * 0.4),
-          landed: () => stage.querySelector(".hx-ways")?.setAttribute("data-struck", ""),
-        },
-      }),
+      lead: stage.querySelector<HTMLElement>(".hx-hero")!,
+      under: {
+        ways: [...stage.querySelectorAll<HTMLElement>("[data-prong]")],
+        width: (w: number, h: number, narrow: boolean) =>
+          narrow ? Math.min(w * 0.74, h * 0.4) : Math.min(h * 0.56, w * 0.4),
+        landed: () => stage.querySelector(".hx-ways")?.setAttribute("data-struck", ""),
+      },
       unit,
     });
   });
 
   return (
-    <div className="dl hx" data-gl={gl} data-end={end} ref={rootRef}>
+    <div className="dl hx" data-gl={gl} ref={rootRef}>
       <SiteNav />
       <main id="main" tabIndex={-1}>
         <div className="hx-stage" ref={stageRef}>
@@ -124,23 +113,6 @@ function Home() {
                 Labs
               </span>
             </h1>
-            {/* the name says itself where it stands: the word, what stands in the middle, the word */}
-            <p className="dl-sr">
-              Daar is Hindi for fear. The trident is what I face it with. The lab is where it gets
-              built.
-            </p>
-            <div className="hx-says" aria-hidden>
-              <p data-of="daar" data-arrive>
-                Hindi for fear
-              </p>
-              <p data-of="trident" data-arrive>
-                what I <br />
-                face it with
-              </p>
-              <p data-of="labs" data-arrive>
-                where it gets built
-              </p>
-            </div>
             <div className="hx-intro" data-arrive>
               <p className="hx-lede">{LEDE}</p>
               <div className="hx-act">
@@ -154,98 +126,15 @@ function Home() {
             </div>
           </section>
 
-          {end === 2 ? <Rest /> : <Prongs />}
+          <Ways />
         </div>
       </main>
-      {end === 2 && <SiteFooter />}
-      {(import.meta.env.DEV || asked) && (
-        <nav className="hx-trial" aria-label="Try each version">
-          {(
-            [
-              [2, "The current"],
-              [3, "Three prongs"],
-            ] as const
-          ).map(([n, name]) => (
-            <a key={n} href={`/?end=${n}`} aria-current={end === n ? "true" : undefined}>
-              {name}
-            </a>
-          ))}
-        </nav>
-      )}
     </div>
   );
 }
 
-const PRODUCTS = `${Word(projects.length)} products, ${word(liveProjects.length)} of them live.`;
-
-function Facts() {
-  return (
-    <dl className="hx-facts">
-      {FACTS.map((f) => (
-        <div key={f.label}>
-          <dt>{f.label}</dt>
-          <dd>{f.n}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-/** The page after the storm: the person, the work, how to reach him, and one current through all of it. */
-function Rest() {
-  const whoRef = useSeen<HTMLElement>();
-  return (
-    <div className="hx-rest">
-      <Current />
-      <section className="hx-who" ref={whoRef} aria-labelledby="hx-who">
-        <div className="hx-ink">
-          <h2 id="hx-who" className="hx-h">
-            Daar is Hindi for fear.
-          </h2>
-          <p className="hx-p">It was never the obstacle. It was the map.</p>
-          <div className="hx-person">
-            <h3 className="hx-h3">Aaditya Rana</h3>
-            <p className="hx-p">One person, building across iOS, the web, tooling and research.</p>
-            <Facts />
-            <Link to="/founders" viewTransition className="dl-btn">
-              About Aaditya
-            </Link>
-          </div>
-        </div>
-        <figure className="hx-photo" data-current="frame">
-          <Pic
-            src="/founders/aaditya-rana.jpg"
-            alt="Aaditya Rana"
-            sizes="(max-width: 860px) 90vw, 560px"
-          />
-        </figure>
-      </section>
-      <section className="hx-into" aria-labelledby="hx-work">
-        <h2 id="hx-work">
-          <Link to="/projects" viewTransition className="hx-door" data-current="letters">
-            <span className="hx-word" data-w="work">
-              Work
-            </span>
-          </Link>
-        </h2>
-        <div className="hx-ink">
-          <p className="hx-p">
-            {PRODUCTS} What each one does, how it was built, and where to try it.
-          </p>
-          <Link to="/projects" viewTransition className="dl-btn dl-btn-primary">
-            See the work
-          </Link>
-        </div>
-      </section>
-      <div className="hx-talk">
-        <ContactClose />
-      </div>
-    </div>
-  );
-}
-
-/** The second and last screen: each prong holds a current to one way on. */
-function Prongs() {
+/** The second and last screen: a way on from each prong, and the one thing to know about each. */
+function Ways() {
   const { copied, copy } = useCopy(CONTACT_EMAIL);
   return (
     <section className="hx-three" aria-label="Where to go next">
@@ -256,12 +145,14 @@ function Prongs() {
               <Charged>Founder</Charged>
             </Link>
           </h2>
-          <p className="hx-p">
-            Aaditya Rana. One person, building across iOS, the web, tooling and research.
+          <p className="hx-key">
+            <a href={GITHUB} target="_blank" rel="noreferrer noopener" className="dl-link">
+              GitHub
+            </a>
+            <a href={LINKEDIN} target="_blank" rel="noreferrer noopener" className="dl-link">
+              LinkedIn
+            </a>
           </p>
-          <Link to="/founders" viewTransition className="dl-btn" data-strike>
-            About Aaditya
-          </Link>
         </li>
         <li data-prong>
           <h2 className="hx-way">
@@ -269,12 +160,10 @@ function Prongs() {
               <Charged>Work</Charged>
             </Link>
           </h2>
-          <p className="hx-p">
-            {PRODUCTS} What each one does, how it was built, and where to try it.
+          <p className="hx-key">
+            <span>{projects.length} products</span>
+            <span>{liveProjects.length} live</span>
           </p>
-          <Link to="/projects" viewTransition className="dl-btn dl-btn-primary" data-strike>
-            See the work
-          </Link>
         </li>
         <li data-prong>
           <h2 className="hx-way">
@@ -282,46 +171,30 @@ function Prongs() {
               <Charged>Contact</Charged>
             </Link>
           </h2>
-          <p className="hx-p">
-            Hiring, or building something? Email is the quickest way to reach me.
+          <p className="hx-key">
+            <button
+              type="button"
+              className="dl-link"
+              onClick={copy}
+              aria-label={copied ? "Email address copied" : `Copy the address, ${CONTACT_EMAIL}`}
+            >
+              {copied ? (
+                "Copied"
+              ) : (
+                <>
+                  <span className="hx-mail">{CONTACT_EMAIL}</span>
+                  <span className="hx-mail" data-short="">
+                    Copy email
+                  </span>
+                </>
+              )}
+            </button>
           </p>
-          <button type="button" className="dl-btn" onClick={copy} data-strike>
-            {copied ? "Copied" : CONTACT_EMAIL}
-          </button>
         </li>
       </ul>
-      <div className="hx-mean">
-        <Pic src="/founders/aaditya-rana.jpg" alt="Aaditya Rana" sizes="180px" />
-        <div>
-          <h2 className="hx-h3">Why a trident?</h2>
-          <p className="hx-p">
-            Everything here starts with a fear. The three points are how I go at it: name it, build
-            the answer, put it live.
-          </p>
-        </div>
-      </div>
-      <div className="hx-end">
-        <Facts />
-        <footer>
-          <ul className="hx-links">
-            <li>
-              <a href={GITHUB} target="_blank" rel="noreferrer noopener" className="dl-link">
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href={LINKEDIN} target="_blank" rel="noreferrer noopener" className="dl-link">
-                LinkedIn
-              </a>
-            </li>
-            <li>
-              <Link to="/privacy" viewTransition className="dl-link">
-                Privacy
-              </Link>
-            </li>
-          </ul>
-        </footer>
-      </div>
+      <Link to="/privacy" viewTransition className="dl-link hx-small">
+        Privacy
+      </Link>
     </section>
   );
 }

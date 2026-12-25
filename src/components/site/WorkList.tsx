@@ -4,8 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Live } from "@/components/live/Live";
 import { tools, trail } from "@/lib/trail";
 import { Fear } from "./Fear";
-import { State } from "./Points";
-import { vtName, word, Word } from "./project";
+import { stateOf, vtName, word, Word } from "./project";
 
 /**
  * The six products, each standing in the river that runs down the page (river-scene.ts), in an order
@@ -36,10 +35,6 @@ export function WorkList({
             </button>
           ))}
         </div>
-        <p className="wl-key">
-          The three points of the trident are how I make things: name the fear, build the answer,
-          put it live. On each one, the points that are lit are done.
-        </p>
         <p className="dl-sr" role="status">
           {stops.length} shown
         </p>
@@ -58,7 +53,7 @@ export function WorkList({
                 </h3>
                 <p className="wl-line">{p.line}</p>
                 <p className="wl-state" data-live={p.liveUrl ? "" : undefined}>
-                  <State p={p} />
+                  {stateOf(p)}
                 </p>
                 <p className="wl-stack">
                   <span className="dl-sr">Built in </span>

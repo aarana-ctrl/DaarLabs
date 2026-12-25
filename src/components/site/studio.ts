@@ -7,13 +7,7 @@ export const PLATFORMS = [...new Set(projects.flatMap((p) => platformOf(p).split
   (a, b) => Number(b === "iOS") - Number(a === "iOS"),
 );
 
-/** "The studio of Aaditya Rana. Six products across iOS and the web, three of them live." */
-export const LEDE = `The studio of Aaditya Rana. ${Word(projects.length)} products across ${PLATFORMS.join(" and ")}, ${word(liveProjects.length)} of them live.`;
+/** "Aaditya Rana builds apps for iOS and the web." The home page says no more than this. */
+export const LEDE = `Aaditya Rana builds apps for ${PLATFORMS.join(" and ")}.`;
 
 export const DESCRIPTION = `DaarLabs is the studio of Aaditya Rana: ${word(projects.length)} products across ${PLATFORMS.join(" and ")}, ${word(liveProjects.length)} of them live.`;
-
-export const FACTS = [
-  { label: "Products", n: projects.length },
-  { label: "Live", n: liveProjects.length },
-  { label: "Open source", n: projects.filter((p) => p.note === "Open source").length },
-].filter((f) => f.n > 0);
