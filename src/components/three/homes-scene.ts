@@ -14,6 +14,7 @@ import {
   type Place,
 } from "./trident-live";
 import { createUnder } from "./under";
+import { createWords } from "./words";
 
 /*
  * The scene for the trial home pages: one trident, stood anywhere at any lean, on the storm, on the
@@ -46,6 +47,8 @@ export async function mountDesign(o: {
   stand: (w: number, h: number, narrow: boolean) => Stand;
   /** What the left, middle and right prong each hold a current to. */
   ways?: HTMLElement[];
+  /** Words on the heat: black there, and white where the liquid lets the storm through behind them. */
+  inks?: HTMLElement[];
   reduced: boolean;
 }) {
   const { canvas, ground, reduced } = o;
@@ -81,6 +84,16 @@ export async function mountDesign(o: {
     uSeam: { value: 0 },
     uTime: { value: 0 },
   });
+  const inks = under
+    ? (o.inks ?? []).map((el) => [createWords(el, "#0b0304"), createWords(el, "#ffffff")] as const)
+    : [];
+  const page = new THREE.Group();
+  inks.forEach(([dark, light]) => {
+    dark.mesh.renderOrder = -1;
+    page.add(dark.mesh);
+    back.add(light.mesh);
+  });
+  under?.heat.scene.add(page);
   await Promise.all([
     renderer.compileAsync(solid, camera),
     renderer.compileAsync(back, flat),
@@ -106,11 +119,8 @@ export async function mountDesign(o: {
   /** Which way is about to be taken, and how much it is called. */
   let over = -1;
   const calls = ways.map(() => 0);
-  /** Whether the pointer is over words the liquid keeps away from. */
-  let calm = false;
   const onOver = (e: PointerEvent) => {
     const el = e.target as Element;
-    calm = !!el.closest("[data-calm], .dl-nav");
     over = ways.findIndex((x) => x.contains(el));
   };
   const onFocus = (e: FocusEvent) => {
@@ -135,6 +145,12 @@ export async function mountDesign(o: {
       under?.resize(w, h, ratio);
       split.uniforms.uSize!.value.set(w, h);
       const narrow = window.matchMedia("(max-width: 860px) and (max-aspect-ratio: 1/1)").matches;
+      page.position.set(-w / 2, h / 2, 0);
+      const box = canvas.getBoundingClientRect();
+      inks.flat().forEach((x) => {
+        x.draw(ratio);
+        x.place(box);
+      });
       at = o.stand(w, h, narrow);
       // upright on a phone, the shaft would run through the words under it
       cutFor(narrow && !at[3], m.uCut.value);
@@ -237,16 +253,22 @@ export async function mountDesign(o: {
           stand: rest,
           tip: tips[1]!,
           hand: { x: p.rx, y: p.ry, on: p.on > 0.2 },
-          open: !calm,
+          open: true,
           reduced,
         });
       screen.render(renderer, lay, null);
     },
   });
   await loop.first;
+  let gone = false;
+  void document.fonts?.ready.then(() => {
+    if (!gone) loop.refresh();
+  });
   return {
     async destroy() {
+      gone = true;
       loop.stop();
+      inks.flat().forEach((x) => x.dispose());
       document.removeEventListener("pointerover", onOver);
       document.removeEventListener("focusin", onFocus);
       under?.dispose();

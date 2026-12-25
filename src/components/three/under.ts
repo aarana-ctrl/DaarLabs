@@ -38,6 +38,7 @@ export function createUnder(
   let size = 0;
 
   return {
+    heat,
     /** Build everything it draws with ahead of time, so nothing stops when it is first shown. */
     async ready(camera: THREE.Camera) {
       await Promise.all([heat.ready(camera), liquid.ready(), screen.ready(renderer, mix)]);

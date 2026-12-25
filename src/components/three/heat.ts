@@ -210,6 +210,8 @@ export function createHeat(
   let have = false;
   return {
     texture: target.texture,
+    /** What stands on the ground: more can be put there, in pixels from the middle of the screen. */
+    scene: solid,
     async ready(camera: THREE.Camera) {
       await Promise.all([screen.ready(renderer, fall), renderer.compileAsync(solid, camera)]);
       screen.render(renderer, fall, fallen);

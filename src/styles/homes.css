@@ -155,6 +155,13 @@
   max-width: 100%;
   margin-top: 17svh;
 }
+/* the scene draws these itself, so they can turn white over the storm */
+[data-design="heat"][data-gl="on"] :is([data-ink], .dl-nav-in a) {
+  -webkit-text-fill-color: transparent;
+}
+[data-design="heat"] .dl-wordmark svg {
+  filter: drop-shadow(0 0 0.6px #fff);
+}
 [data-design="heat"] .hs-name {
   margin-left: -0.05em;
   font-size: min(9.3vw, 24svh);
@@ -167,7 +174,7 @@
   color: #fff;
 }
 [data-design="heat"] .dl-btn:not(.dl-btn-primary) {
-  background: none;
+  background: #fa3614;
   border-color: #0b0304;
   color: #0b0304;
 }

@@ -68,6 +68,7 @@ function Frame({
   const { canvasRef, gl } = useStage(async (canvas, reduced) =>
     (await own()).mountDesign({
       canvas,
+      inks: [...root.current!.querySelectorAll<HTMLElement>("[data-ink], .dl-nav-in a")],
       ground,
       stand,
       reduced,
@@ -133,10 +134,10 @@ const Act = () => (
 const Numbers = () => (
   <p className="hs-numbers">
     <span>
-      <b>{projects.length}</b> products
+      <b data-ink>{projects.length}</b> <span data-ink>products</span>
     </span>
     <span>
-      <b>{liveProjects.length}</b> live
+      <b data-ink>{liveProjects.length}</b> <span data-ink>live</span>
     </span>
   </p>
 );
@@ -181,12 +182,16 @@ function Heat() {
           : [w * 0.76, h * 0.65, Math.min(h * 0.68, w * 0.38), 0]
       }
     >
-      <div className="hs-block" data-calm>
-        <h1 className="hs-name">DaarLabs</h1>
-        <p className="hs-lede">{LEDE}</p>
+      <div className="hs-block">
+        <h1 className="hs-name" data-ink>
+          DaarLabs
+        </h1>
+        <p className="hs-lede" data-ink>
+          {LEDE}
+        </p>
         <Act />
       </div>
-      <div className="hs-foot" data-calm>
+      <div className="hs-foot">
         <Numbers />
       </div>
     </Frame>
