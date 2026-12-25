@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { createBolts } from "./bolts";
 import { createHeat, FIELD } from "./heat";
-import { createPass, known, live, NOISE_GLSL, pass } from "./live";
+import { compile, createPass, known, live, NOISE_GLSL, pass } from "./live";
 import { createSky } from "./sky";
 // the very lines that draw the trident, to draw it with
 import source from "./trident-live.ts?raw";
@@ -327,22 +327,17 @@ export async function mountDesign(o: {
   });
 
   await Promise.all([
-    renderer.compileAsync(solid, camera),
-    renderer.compileAsync(back, flat),
-    screen.ready(renderer, lay),
+    compile(renderer, solid, camera),
+    compile(renderer, back, flat),
+    ...[lay, sides && split, onHeat, coded && code, sketch && paper, sketch && three].map(
+      (x) => x && screen.ready(renderer, x),
+    ),
     sky.ready(renderer),
     bolts.ready(renderer),
+    heat?.ready(camera),
+    under?.ready(camera),
+    sketch && compile(renderer, page, camera),
   ]);
-  if (heat) await heat.ready(camera);
-  if (sides) await screen.ready(renderer, split);
-  if (onHeat) await screen.ready(renderer, onHeat);
-  if (coded) await screen.ready(renderer, code);
-  if (under) await under.ready(camera);
-  if (sketch) {
-    await renderer.compileAsync(page, camera);
-    await screen.ready(renderer, paper);
-    await screen.ready(renderer, three);
-  }
   known(renderer);
 
   const m = metal.uniforms;
