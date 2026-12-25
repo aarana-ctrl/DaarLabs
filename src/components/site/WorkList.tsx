@@ -4,7 +4,18 @@ import type { CSSProperties, ReactNode } from "react";
 import { Live } from "@/components/live/Live";
 import { tools, trail } from "@/lib/trail";
 import { Fear } from "./Fear";
-import { stateOf, vtName, word, Word } from "./project";
+import { platformOf, stateOf, vtName, word, Word } from "./project";
+
+/** What the list can be narrowed to: what a product runs on, then what it is built with. */
+export const CHOICES = [
+  ...["iOS", "web"].map((on) => ({
+    name: on === "web" ? "Web" : on,
+    held: `for ${on === "web" ? "the web" : on}`,
+    on,
+    stops: trail.flatMap((p, i) => (platformOf(p).includes(on) ? [i] : [])),
+  })),
+  ...tools.map((t) => ({ ...t, held: `with ${t.name}`, on: "" })),
+];
 
 /**
  * The six products, each standing in the river that runs down the page (river-scene.ts), in an order
@@ -17,19 +28,19 @@ export function WorkList({
   tool: number | null;
   follow: (tool: number | null) => void;
 }) {
-  const held = tool === null ? null : tools[tool]!;
+  const held = tool === null ? null : CHOICES[tool]!;
   const stops = held ? held.stops : trail.map((_, i) => i);
   return (
     <section className="dl-wrap wl" id="list" aria-labelledby="wl-h">
       <div className="wl-head">
         <h2 id="wl-h" className="wl-title">
-          {held ? `${Word(stops.length)} with ${held.name}` : `All ${word(trail.length)}, working`}
+          {held ? `${Word(stops.length)} ${held.held}` : `All ${word(trail.length)}, working`}
         </h2>
         <div className="dl-choice" role="group" aria-label="Show products built with">
           <button type="button" aria-pressed={!held} onClick={() => follow(null)}>
             Everything
           </button>
-          {tools.map((t, i) => (
+          {CHOICES.map((t, i) => (
             <button key={t.name} type="button" aria-pressed={i === tool} onClick={() => follow(i)}>
               {t.name}
             </button>
