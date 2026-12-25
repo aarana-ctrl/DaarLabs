@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { createBolts } from "./bolts";
-import { createPass, known, live, pass } from "./live";
+import { compile, createPass, known, live, pass } from "./live";
 import { createSky } from "./sky";
 import {
   ART,
@@ -108,8 +108,8 @@ export async function mountHome(o: {
   let sized: [number, number, number] | null = null;
   let under: ReturnType<typeof import("./under").createUnder> | null = null;
   await Promise.all([
-    renderer.compileAsync(solid, camera),
-    renderer.compileAsync(writing, flat),
+    compile(renderer, solid, camera),
+    compile(renderer, writing, flat),
     screen.ready(renderer, lay),
     sky.ready(renderer),
     bolts.ready(renderer),

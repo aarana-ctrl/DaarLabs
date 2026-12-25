@@ -164,6 +164,34 @@ export function createSheet(material: THREE.Material, order = 0) {
 }
 
 /**
+ * Build everything a scene needs without holding the page up. Chrome now and then never says that a
+ * program is done, with nothing wrong with it, and a scene that waits for the word never starts. So
+ * what is still unsaid after a while is asked for outright, one at a time: that always answers.
+ */
+export async function compile(
+  renderer: THREE.WebGLRenderer,
+  scene: THREE.Object3D,
+  camera: THREE.Camera,
+) {
+  let done = false;
+  const all = renderer.compileAsync(scene, camera).then(() => void (done = true));
+  const pause = (ms: number) => Promise.race([all, new Promise((r) => setTimeout(r, ms))]);
+  const gl = renderer.getContext();
+  await pause(silent.has(renderer) ? 200 : 2000);
+  while (!done && !gl.isContextLost()) {
+    const late = renderer.info.programs?.find((p) => !(p as unknown as Late).isReady());
+    if (late) {
+      silent.add(renderer);
+      gl.getProgramParameter(late.program as WebGLProgram, gl.LINK_STATUS);
+    }
+    await pause(30);
+  }
+}
+type Late = { isReady: () => boolean };
+/** The ones it has happened to already, which needn't be waited for that long again. */
+const silent = new WeakSet<THREE.WebGLRenderer>();
+
+/**
  * Look up what every program that has been built takes. Left to its first draw, each one is asked
  * while the graphics are busy with the last, and the page waits every time.
  */
@@ -195,7 +223,7 @@ export function createPass() {
      */
     ready(renderer: THREE.WebGLRenderer, material: THREE.Material) {
       mesh.material = material;
-      return renderer.compileAsync(scene, camera);
+      return compile(renderer, scene, camera);
     },
     dispose: () => mesh.geometry.dispose(),
   };
