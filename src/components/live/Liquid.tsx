@@ -130,7 +130,8 @@ export default function Liquid() {
       setHeld(d.id);
     }
     const b = root.current!.getBoundingClientRect();
-    ghost.current!.style.transform = `translate(${e.clientX - b.left}px, ${e.clientY - b.top}px) translate(-50%, -50%) rotate(-2deg)`;
+    const k = b.width / root.current!.offsetWidth;
+    ghost.current!.style.transform = `translate(${(e.clientX - b.left) / k}px, ${(e.clientY - b.top) / k}px) translate(-50%, -50%) rotate(-2deg)`;
     const col = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-q]");
     setOver(col && root.current!.contains(col) ? Number(col.dataset.q) : null);
   };

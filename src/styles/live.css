@@ -19,7 +19,7 @@
 }
 /* the page's wheel stays the page's until someone is using what is inside */
 .lv-stage:not([data-used])
-  :is(.tf-body, .tb-body, .lq-main, .rp-page, .df-list, .df-out, .su-thread) {
+  :is(.tf-body, .tb-body, .ti-page, .lq-main, .rp-page, .df-list, .df-out, .su-thread) {
   overflow: hidden;
 }
 /* what holds the place until the app has come; it is cut wider than the stage, for what hangs out of it */
@@ -36,8 +36,10 @@
    real one's; with nothing else said it is an iPhone 18 Pro, 71.9 by 150 mm */
 .dv {
   --ratio: 0.4793;
-  --screen: 3.7cqw;
-  --round: 14.3cqw;
+  --screen: 3.3cqw;
+  --round: 14.7cqw;
+  /* how wide the real one is in its own points: what runs in it is laid out at that width */
+  --wide: 402px;
   container-type: size;
   position: relative;
   flex: none;
@@ -97,7 +99,8 @@
     linear-gradient(var(--m)) 100% 34% / 1.4cqw 10.4% no-repeat,
     linear-gradient(var(--m)) 100% 64% / 1.4cqw 7% no-repeat;
 }
-.dv-stand {
+.dv-stand,
+.dv-deck {
   display: none;
 }
 .dv-screen {
@@ -105,11 +108,23 @@
   isolation: isolate;
   position: absolute;
   inset: var(--screen);
-  display: flex;
-  flex-direction: column;
   overflow: clip;
   border-radius: var(--round);
   background: #000;
+}
+/* everything on the screen at its real size, drawn as large as the screen is here */
+.dv-in {
+  --fit: tan(atan2(100cqw, var(--wide)));
+  container-type: size;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  width: var(--wide);
+  height: calc(100cqh / var(--fit));
+  transform: scale(var(--fit));
+  transform-origin: 0 0;
 }
 
 /* one ground under the bar and the page, or a hairline would show between them when it leans */
@@ -129,85 +144,120 @@
 @container lv (min-width: 701px) {
   /* an 11 inch iPad Pro on its side */
   .dv[data-kind="tablet"] {
-    --ratio: 1.4067;
-    --screen: 3.35cqw;
-    --round: 1.9cqw;
+    --ratio: 1.42;
+    --screen: 1.85cqw;
+    --round: 2.5cqw;
+    --wide: 1120px;
   }
   .dv[data-kind="tablet"] > .dv-frame {
-    border-radius: 5.1cqw;
+    border-radius: 4.35cqw;
+    background: linear-gradient(#a3a5aa, #5d5f64 6%, #45474b 50%, #38393d 94%, #6c6e73);
     box-shadow:
       0 0 0 0.5px rgb(0 0 0 / 0.5),
       0 1cqw 2.4cqw rgb(24 0 4 / 0.3),
       0 4cqw 9cqw -1cqw rgb(24 0 4 / 0.5);
   }
   .dv[data-kind="tablet"] > .dv-frame::before {
-    inset: 0.36cqw;
-    border-radius: 4.74cqw;
+    inset: 0.26cqw;
+    border-radius: 4.09cqw;
     background:
       radial-gradient(
-        circle at 50% 1.55cqw,
-        #1c2233 0 0.2cqw,
-        #0d0e12 0.24cqw 0.42cqw,
-        transparent 0.46cqw
+        circle at 50% 0.82cqw,
+        #1c2233 0 0.16cqw,
+        #0d0e12 0.2cqw 0.32cqw,
+        transparent 0.36cqw
       ),
       #050506;
-    box-shadow: 0 0 0 0.1cqw #101113;
+    box-shadow: none;
   }
   .dv[data-kind="tablet"] > .dv-frame::after {
     display: none;
   }
 
-  /* laptops: the lid, then the front edge of the base with its shadow on the table */
+  /* a 14 inch MacBook Pro, seen from just above its keyboard: the lid, its hinge, the deck coming
+     forward from it (Deck in Device.tsx), and the front edge */
   .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) {
-    --ratio: 1.718;
-    --lid: 7cqw;
-    --edge-w: 1.05cqw;
-    --lid-round: 2.1cqw;
-    --base: 2.15cqw;
-    --metal: #f4f5f6, #cfd1d4 22%, #b3b5b9 62%, #84868b 88%, #55575c;
-    --rim: #c9cbcf;
-    --screen: 1.4cqw calc(var(--lid) + var(--edge-w)) calc(var(--base) + 2.2cqw);
-    --round: 1cqw 1cqw 0 0;
+    --lid: 4cqw;
+    --edge: 0.72cqw;
+    --chin: 1.3cqw;
+    --deck: 4.64cqw;
+    --front: 1.35cqw;
+    --lid-round: 1.9cqw;
+    --below: calc(var(--deck) + var(--front) + 0.4cqw);
+    --ratio: 1.499;
+    --screen: 0.85cqw calc(var(--lid) + var(--edge)) calc(var(--below) + var(--chin));
+    --round: 1.1cqw 1.1cqw 0.15cqw 0.15cqw;
+    --wide: 1180px;
+    --rim: #d3d5d8;
+    --top: linear-gradient(90deg, #aeb0b4, #d8dadc 6% 94%, #aeb0b4);
+    --metal: #fbfbfc, #d5d7da 20%, #a9abaf 70%, #6b6d72;
   }
   .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) > .dv-frame {
-    inset: 0 var(--lid) calc(var(--base) + 0.2cqw);
-    border-radius: var(--lid-round) var(--lid-round) 0.3cqw 0.3cqw;
+    inset: 0 var(--lid) calc(var(--below) - 0.1cqw);
+    border-radius: var(--lid-round) var(--lid-round) 0.35cqw 0.35cqw;
     background: var(--rim);
     box-shadow: 0 1cqw 6cqw rgb(24 0 4 / 0.36);
   }
   .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) > .dv-frame::before {
-    inset: 0.16cqw 0.16cqw 0;
-    border-radius: calc(var(--lid-round) - 0.16cqw) calc(var(--lid-round) - 0.16cqw) 0 0;
-    background: linear-gradient(transparent calc(100% - 0.7cqw), #1b1c1e 0), #050506;
+    inset: 0.14cqw 0.14cqw 0;
+    border-radius: calc(var(--lid-round) - 0.14cqw) calc(var(--lid-round) - 0.14cqw) 0.25cqw 0.25cqw;
+    background: #050506;
     box-shadow: none;
   }
+  /* the hinge the two halves turn on */
   .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) > .dv-frame::after {
-    display: none;
+    z-index: auto;
+    inset: calc(100% - 0.25cqw) 0.9cqw -0.5cqw;
+    border-radius: 0 0 0.2cqw 0.2cqw;
+    background: linear-gradient(#17181a, #3b3c40 45%, #0c0d0e);
+  }
+  .dv-deck {
+    display: block;
+    position: absolute;
+    inset: auto 0 calc(var(--front) - 0.06cqw);
+    width: 100%;
+    height: calc(var(--deck) + 0.06cqw);
+    pointer-events: none;
+    background: var(--top);
+    clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%);
+  }
+  .dv-metal {
+    fill: none;
+  }
+  .dv-well {
+    fill: var(--well, #17181a);
+  }
+  .dv-keys {
+    fill: var(--key, #35373b);
+  }
+  .dv-pad {
+    fill: var(--pad, #c6c8cb);
+    stroke: rgb(0 0 0 / 0.2);
+    stroke-width: 0.04;
   }
   .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) > .dv-stand {
     display: block;
-    z-index: 1;
     inset: auto 0 0;
-    height: var(--base);
-    border-radius: 0.25cqw 0.25cqw 1.7cqw 1.7cqw / 0.25cqw 0.25cqw 1.5cqw 1.5cqw;
+    height: var(--front);
+    border-radius: 0.1cqw 0.1cqw 1.2cqw 1.2cqw / 0.1cqw 0.1cqw 1cqw 1cqw;
     background:
       linear-gradient(
         90deg,
         rgb(0 0 0 / 0.42),
-        rgb(255 255 255 / 0.35) 1.1%,
-        transparent 3.4% 96.6%,
-        rgb(255 255 255 / 0.35) 98.9%,
+        rgb(255 255 255 / 0.3) 0.9%,
+        transparent 2.6% 97.4%,
+        rgb(255 255 255 / 0.3) 99.1%,
         rgb(0 0 0 / 0.42)
       ),
       linear-gradient(var(--metal));
   }
   /* where a thumb opens it */
-  .dv[data-kind="laptop"] > .dv-stand::before {
+  .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) > .dv-stand::before {
     left: 50%;
     top: 0;
-    width: 13.4cqw;
-    height: 0.95cqw;
-    border-radius: 0 0 0.9cqw 0.9cqw;
+    width: 12.6cqw;
+    height: 0.62cqw;
+    border-radius: 0 0 0.6cqw 0.6cqw;
     background: linear-gradient(90deg, #7c7e83, #b9bbbf 9%, #c9cbce 50%, #b9bbbf 91%, #7c7e83);
     translate: -50%;
   }
@@ -218,28 +268,28 @@
     background: rgb(20 0 3 / 0.62);
     filter: blur(1.3cqw);
   }
-  /* a Windows laptop: next to no edge round the screen, square corners, graphite */
+  /* a Dell XPS 13: next to no edge round the screen, square corners, graphite, keys side to side */
   .dv[data-kind="ultrabook"] {
-    --lid: 6cqw;
-    --edge-w: 0.6cqw;
-    --lid-round: 0.9cqw;
-    --base: 1.75cqw;
-    --metal: #8f9297, #5d6065 24%, #45474c 66%, #2a2b2f;
-    --rim: #6d7076;
-    --screen: 1.05cqw calc(var(--lid) + var(--edge-w)) calc(var(--base) + 1.7cqw);
-    --round: 0.3cqw;
+    --edge: 0.5cqw;
+    --chin: 0.85cqw;
+    --lid-round: 1.05cqw;
+    --ratio: 1.498;
+    --screen: 0.62cqw calc(var(--lid) + var(--edge)) calc(var(--below) + var(--chin));
+    --round: 0.35cqw 0.35cqw 0.1cqw 0.1cqw;
+    --rim: #7a7d83;
+    --top: linear-gradient(90deg, #35373b, #4b4d52 6% 94%, #35373b);
+    --metal: #a5a8ad, #62656a 18%, #46484c 70%, #222327;
+    --well: #1a1b1e;
+    --key: #34363a;
+    --pad: #505358;
   }
   .dv[data-kind="ultrabook"] > .dv-stand {
-    border-radius: 0.2cqw 0.2cqw 0.8cqw 0.8cqw;
+    border-radius: 0.1cqw 0.1cqw 0.7cqw 0.7cqw;
   }
   .dv[data-kind="ultrabook"] > .dv-stand::before {
-    left: 50%;
-    top: 0;
-    width: 10cqw;
-    height: 0.42cqw;
-    border-radius: 0 0 0.3cqw 0.3cqw;
+    width: 9cqw;
+    height: 0.4cqw;
     background: #2f3135;
-    translate: -50%;
   }
 
   /* a 27 inch display on its stand */
@@ -247,6 +297,7 @@
     --ratio: 1.45;
     --screen: 1.9cqw 1.9cqw calc(68.97cqw - 56.1cqw);
     --round: 0.15cqw;
+    --wide: 1180px;
   }
   .dv[data-kind="desktop"] > .dv-frame {
     inset: 0 0 calc(68.97cqw - 58cqw);
@@ -282,42 +333,49 @@
 }
 .dv-app {
   flex: 1;
+  min-width: 0;
   min-height: 0;
 }
 .dv {
   --sb: #0a0a0c;
 }
-.dv:is([data-bar="dark"], :has(> .dv-screen > .dv-app > [data-dark])):not(:has([data-light])) {
+.dv:is([data-bar="dark"], :has(> .dv-screen > .dv-in > .dv-app > [data-dark])):not(
+    :has([data-light])
+  ) {
   --sb: #fff;
 }
 .dv-bar {
   position: relative;
   z-index: 3;
-  display: flex;
   flex: none;
-  align-items: center;
-  justify-content: space-between;
-  height: 7cqh;
-  padding: 0.8cqh 8cqw 0 11.5cqw;
+  height: 62px;
   color: var(--sb);
   background: var(--bar, #f3f3f5);
   font:
-    650 4.3cqw/1 system-ui,
+    600 17px/22px system-ui,
     sans-serif;
-  letter-spacing: -0.01em;
+}
+.dv-bar b {
+  position: absolute;
+  left: 56px;
+  top: 22px;
+  font-weight: 600;
 }
 .dv-bar svg {
-  width: 17.5cqw;
+  position: absolute;
+  right: 35px;
+  top: 25px;
+  width: 80px;
 }
 .dv-island {
   position: absolute;
   left: 50%;
-  top: 1.65cqh;
-  width: 27cqw;
-  height: 3.95cqh;
+  top: 14px;
+  width: 112px;
+  height: 36px;
   border-radius: 99px;
   background:
-    radial-gradient(circle at 86% 50%, #17203a 0 0.9cqw, #0a0b10 1.1cqw 1.9cqw, transparent 2.1cqw),
+    radial-gradient(circle at 86% 50%, #17203a 0 3.6px, #0a0b10 4.4px 7.6px, transparent 8.4px),
     #000;
   translate: -50%;
 }
@@ -325,9 +383,9 @@
   position: absolute;
   z-index: 3;
   left: 50%;
-  bottom: 0.95cqh;
-  width: 36cqw;
-  height: 0.62cqh;
+  bottom: 8px;
+  width: 144px;
+  height: 5px;
   border-radius: 99px;
   background: var(--sb);
   translate: -50%;
@@ -391,13 +449,13 @@
   }
   .dv:not([data-kind="phone"]) .dv-app > :is(.tf, .tb, .df, .su) {
     box-sizing: border-box;
-    padding-top: 7cqh;
+    padding-top: 62px;
   }
   .dv-app > .tf {
-    background: linear-gradient(var(--t-side) 8cqh, var(--t-bg) 0);
+    background: linear-gradient(var(--t-side) 62px, var(--t-bg) 0);
   }
   .dv-app .lq-in {
-    padding: calc(7cqh + 6px) 12px 22px;
+    padding: 66px 12px 26px;
   }
   .lv-plate {
     margin-top: 24px;
@@ -422,6 +480,7 @@
   opacity: 1;
 }
 .lv-tip > * {
+  box-sizing: border-box;
   position: absolute;
   left: 0;
   top: 0;
@@ -433,6 +492,23 @@
   overflow: visible;
   transform-origin: 3px 2px;
   filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+}
+/* on glass it is a fingertip */
+.lv-tip b {
+  display: none;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border: 2px solid rgb(255 255 255 / 0.95);
+  border-radius: 50%;
+  background: rgb(20 20 25 / 0.32);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+}
+.lv-tip[data-touch] b {
+  display: block;
+}
+.lv-tip[data-touch] svg {
+  display: none;
 }
 .lv-tip i {
   width: 34px;
