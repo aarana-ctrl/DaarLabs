@@ -362,3 +362,11 @@
     column-gap: var(--gap);
   }
 }
+
+/* a fear stays on one line, or the strike would run between two */
+@media (min-width: 1101px) {
+  .wl-text .dl-fear {
+    font-size: min(1.55vw, 26px);
+    white-space: nowrap;
+  }
+}
