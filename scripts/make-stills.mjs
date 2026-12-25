@@ -30,9 +30,7 @@ const ALONE = `
   .lv-stage, .lv-stage * { visibility: visible !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; }`;
 const COVER = `
-  .lv .lv-stage { height: 680px !important; border-radius: 0; background: radial-gradient(90% 90% at 50% 100%, #234062, #0b111a 75%); }
-  .lv-stage > *, .tb-set > .tb { border-radius: 0 !important; box-shadow: none !important; }
-  .lv-stage > .rp-set { height: 640px; }`;
+  .lv .lv-stage { height: 680px !important; padding: 34px 0; box-sizing: border-box; border-radius: 0; background: radial-gradient(90% 90% at 50% 100%, #234062, #0b111a 75%); }`;
 
 const browser = await chromium.launch({
   channel: "chrome",
@@ -78,9 +76,9 @@ await Promise.all(
       await p.getByRole("button", { name: "Ask" }).first().click();
       await p.waitForTimeout(1500);
     };
-    jobs.push([await shoot(s, 1440, 1.2, 0.044118), `public/live/${s}-l.webp`]);
-    jobs.push([await shoot(s, 932, 1.6, 0.044118), `public/live/${s}.webp`]);
-    jobs.push([await shoot(s, 390, 2, 0.057143), `public/live/${s}-s.webp`]);
+    jobs.push([await shoot(s, 1440, 1.2, 0.08), `public/live/${s}-l.webp`]);
+    jobs.push([await shoot(s, 932, 1.6, 0.08), `public/live/${s}.webp`]);
+    jobs.push([await shoot(s, 390, 2, 0.08), `public/live/${s}-s.webp`]);
     jobs.push([await shoot(s, 1440, 1600 / 1342, 0, COVER, ask), `public/projects/${s}.jpg`]);
   }),
 );
