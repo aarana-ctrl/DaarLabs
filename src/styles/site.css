@@ -704,31 +704,11 @@
   border-top: 0;
 }
 
-/* the mark as a gauge: Points.tsx */
-.dl-points {
-  display: inline-block;
-  width: 21px;
-  height: 25px;
-  margin-right: 9px;
-  vertical-align: -6px;
-  stroke: var(--fg);
-  stroke-width: 5.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.dl-points path:not(:first-child) {
-  stroke-opacity: 0.28;
-}
-.dl-points path[data-lit] {
-  stroke: var(--live);
-  stroke-opacity: 1;
-}
-
 /* words the liquid passes behind (home and Work): an edge of the ground they stand on, which can't be
    seen until something else is behind them. Close to the letters, so no line dims the one above it */
 .hx-three :is(.hx-key, .hx-small),
-.wk-fear,
-.wk-say,
+.wk-index a,
+.wl-title,
 .wl-text :is(p, .dl-fear),
 .wk .dl-close :is(p, .dl-close-links),
 .wk .dl-nav,

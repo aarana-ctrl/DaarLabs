@@ -97,22 +97,91 @@
 .fo-why {
   overflow-x: clip;
 }
+/* three columns, one for each point; the trident stands under them and strikes each word */
 .fo-why-in {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: clamp(32px, 5vw, 88px);
-  align-items: center;
+  grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+.fo-three {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  text-align: center;
+}
+.fo-three li {
+  padding: 0 20px 14px;
+}
+.fo-three h3 {
+  font-family: var(--display);
+  font-size: clamp(44px, 6.4vw, 104px);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.fo-three p {
+  max-width: 24ch;
+  /* room for the longest of the six, so nothing under it moves */
+  min-height: 2.8em;
+  margin: 16px auto 0;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.fo-three :is(h3, p),
+.fo-bolts g {
+  transition: opacity 240ms var(--ease-out);
+}
+.fo-bolts {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 130px;
+  overflow: visible;
+}
+.fo-bolts path {
+  fill: none;
+  stroke: var(--bolt);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+/* its light, the small ones that leave it, and the white heart of it */
+.fo-bolts path:nth-child(1) {
+  stroke-width: 5px;
+  stroke-opacity: 0.3;
+  filter: drop-shadow(0 0 7px var(--bolt)) drop-shadow(0 0 20px var(--bolt-glow));
+}
+.fo-bolts path:nth-child(2) {
+  stroke-width: 1.1px;
+  stroke-opacity: 0.7;
+}
+.fo-bolts path:nth-child(3) {
+  stroke: #f2fbff;
+  stroke-width: 2px;
+}
+/* one of them pointed at: the others stand back */
+.fo-why-in[data-held] :is(.fo-three li, .fo-bolts g):not([data-now]),
+.fo-why-in[data-held] .fo-why-art img[data-point]:not([data-now]) {
+  opacity: 0.35;
+}
+.fo-three li {
+  transition: opacity 240ms var(--ease-out);
 }
 .fo-why-art {
-  height: clamp(520px, 88svh, 860px);
+  grid-area: 3 / 1 / auto / -1;
+  justify-self: center;
+  --h: clamp(400px, 100svh - var(--nav-h) - 330px, 620px);
+  --w: min(400px, 0.745 * var(--h));
+  width: var(--w);
+  height: var(--h);
+  /* the middle point stands higher than the other two */
+  margin-top: calc(-0.11 * var(--w));
   overflow: clip;
   background: radial-gradient(50% 45% at 50% 42%, rgb(30 88 140 / 0.42), transparent);
-  mask-image: linear-gradient(#000 84%, transparent);
+  mask-image: linear-gradient(#000 80%, transparent);
 }
 .fo-why-art > div {
   position: relative;
-  width: min(100%, 560px);
-  margin-inline: auto;
 }
 .fo-why-art img {
   display: block;
@@ -138,7 +207,6 @@
     linear-gradient(#000 27%, transparent 35%),
     linear-gradient(90deg, transparent var(--a), #000 var(--b) var(--c), transparent var(--d));
   mask-composite: intersect;
-  opacity: 0;
   transition: opacity 240ms var(--ease-out);
 }
 .fo-why-art img[data-point="0"] {
@@ -159,92 +227,73 @@
   --c: 101%;
   --d: 102%;
 }
-.fo-why-art img[data-lit] {
-  opacity: 1;
-}
-.fo-why-art[data-held] img[data-lit]:not([data-now]) {
-  opacity: 0.35;
+.fo-why-say {
+  grid-area: 3 / 1;
+  z-index: 1;
+  align-self: center;
 }
 .fo-why-say h2 {
-  font-family: var(--display);
-  font-size: clamp(38px, 5.2vw, 84px);
-  font-weight: 400;
-  line-height: 0.96;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-.fo-why-say > p {
-  max-width: 34ch;
-  margin-top: 1.1em;
-  font-size: clamp(20px, 1.8vw, 27px);
-  line-height: 1.38;
-  text-wrap: pretty;
-}
-.fo-points {
-  margin-block: 34px 30px;
-}
-.fo-points li {
-  position: relative;
-  padding: 18px 0 18px 30px;
-  /* room for the longest of the six, so nothing under it moves */
-  min-height: 98px;
-}
-.fo-points li:nth-child(2) {
-  min-height: 150px;
-}
-/* a prong for each, lit or not */
-.fo-points li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 14px;
-  bottom: 14px;
-  width: 6px;
-  clip-path: polygon(50% 0, 100% 22px, 74% 24px, 74% 100%, 26% 100%, 26% 24px, 0 22px);
-  background: var(--fg-3);
-  opacity: 0.45;
-  transition:
-    background-color 240ms var(--ease-out),
-    opacity 240ms var(--ease-out);
-}
-.fo-points li[data-lit]::before {
-  background: var(--bolt);
-  opacity: 1;
-}
-.fo-points h3 {
-  font-family: var(--display);
-  font-size: clamp(22px, 1.9vw, 30px);
-  font-weight: 400;
-  line-height: 1.05;
+  max-width: 12ch;
+  font-size: clamp(26px, 2.5vw, 40px);
+  font-weight: 300;
+  line-height: 1.15;
   letter-spacing: -0.025em;
 }
-.fo-points p {
-  max-width: 48ch;
-  margin-top: 8px;
-  font-size: 18px;
+.fo-why-say p {
+  max-width: 22ch;
+  margin-top: 14px;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.4;
+}
+/* whose three they are */
+.fo-pick {
+  grid-area: 3 / 3;
+  z-index: 1;
+  align-self: center;
+  justify-self: end;
+  display: grid;
+  justify-items: end;
+}
+.fo-pick button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 0 0 16px;
+  font-size: clamp(20px, 1.7vw, 26px);
   color: var(--fg-2);
-  text-wrap: pretty;
+  transition: color 200ms var(--ease-out);
+}
+.fo-pick button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px 16px;
+  height: 12px;
+  background: var(--bolt-line) 0 50% repeat-x;
+  clip-path: inset(-6px 100% -6px 0);
+  transition: clip-path 320ms var(--ease-out);
+}
+.fo-pick button[aria-pressed="true"] {
+  color: var(--fg);
+}
+.fo-pick button[aria-pressed="true"]::after {
+  clip-path: inset(-6px 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fo-pick button:hover {
+    color: var(--fg);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .fo-points p {
+  .fo-three p {
     animation: dl-fade 260ms var(--ease-out);
   }
-  /* they light one after another, once, as the section is read */
-  .fo[data-js] .fo-why:not([data-seen]) :is(img[data-point], .fo-points li::before) {
+  /* all three strike at once, as the section is read */
+  .fo[data-js]
+    .fo-why:not([data-seen])
+    :is(.fo-why-art img[data-point], .fo-bolts g, .fo-three li) {
     opacity: 0;
   }
-  .fo[data-js] .fo-why:not([data-seen]) .fo-points li::before {
-    opacity: 0.45;
-    background: var(--fg-3);
-  }
-  .fo-why[data-seen] .fo-why-art img[data-point] {
+  .fo-why[data-seen] :is(.fo-why-art img[data-point], .fo-bolts g, .fo-three li) {
     animation: fo-strike 620ms steps(1) backwards;
-  }
-  .fo-why[data-seen] .fo-why-art img[data-point="1"] {
-    animation-delay: 340ms;
-  }
-  .fo-why[data-seen] .fo-why-art img[data-point="2"] {
-    animation-delay: 680ms;
   }
 }
 /* the way a tube catches: twice, then it holds */
@@ -265,13 +314,45 @@
 }
 @media (max-width: 860px) {
   .fo-why-in {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: none / minmax(0, 1fr);
+  }
+  .fo-why-in > * {
+    grid-area: auto;
   }
   .fo-why-art {
-    height: 96vw;
+    width: 62vw;
+    height: 92vw;
+    margin-top: 12px;
   }
-  .fo-why-art > div {
-    width: 78%;
+  .fo-bolts {
+    display: none;
+  }
+  .fo-three {
+    order: 2;
+    grid-template-columns: minmax(0, 1fr);
+    text-align: left;
+  }
+  .fo-three li {
+    padding: 14px 0;
+  }
+  .fo-three p {
+    max-width: none;
+    margin: 6px 0 0;
+    min-height: 2.8em;
+  }
+  .fo-pick {
+    order: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-self: start;
+    column-gap: 22px;
+    margin-block: 8px 14px;
+  }
+  .fo-pick button {
+    padding: 0;
+  }
+  .fo-pick button::after {
+    left: 0;
   }
 }
 .fo-built h2 {
