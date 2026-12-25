@@ -428,6 +428,11 @@
 
 /* the laptop the table is run on, and the last player's iPhone in front of it */
 @container lv (min-width: 861px) {
+  /* as wide as lets the laptop, 83% of it, stand whole in the stage's height */
+  .tb-set {
+    max-width: calc(var(--live-h, 640px) * 0.97 * 1.499 / 0.83);
+    margin-inline: auto;
+  }
   .tb-set > .dv[data-kind="laptop"] {
     --wide: 1000px;
     position: absolute;
