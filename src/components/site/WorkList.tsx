@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Live } from "@/components/live/Live";
-import { legs, listed, tools, trail } from "@/lib/trail";
+import { tools, trail } from "@/lib/trail";
+import { Fear } from "./Fear";
 import { stateOf, vtName, word, Word } from "./project";
-import { way } from "./way";
 
 /**
- * The route walked: it leaves the map and runs on down the page, and every stop on it is the product
- * itself, working. Following a tool leaves only the stops that use it.
+ * The six products, each standing in the river that runs down the page (river-scene.ts), in an order
+ * where every one shares its tools with the next. Following a tool leaves only the ones that use it.
  */
 export function WorkList({
   tool,
@@ -42,21 +42,19 @@ export function WorkList({
       <ol className="wl-items">
         {stops.map((at, i) => {
           const p = trail[at]!;
-          const next = stops[i + 1];
-          const shared = next === at + 1 ? legs[at]! : held ? [held.name] : [];
           return (
             <Stop key={p.slug} i={i}>
-              <span className="wl-dot" aria-hidden />
               <div className="wl-text">
-                <p className="wl-state" data-live={p.liveUrl ? "" : undefined}>
-                  {stateOf(p)}
-                </p>
+                <Fear>{p.fear}</Fear>
                 <h3 className="wl-name">
                   <Link to="/projects/$slug" params={{ slug: p.slug }} viewTransition>
                     <span style={{ viewTransitionName: vtName(p) }}>{p.name}</span>
                   </Link>
                 </h3>
                 <p className="wl-line">{p.line}</p>
+                <p className="wl-state" data-live={p.liveUrl ? "" : undefined}>
+                  {stateOf(p)}
+                </p>
                 <p className="wl-stack">
                   <span className="dl-sr">Built in </span>
                   {p.stack.join(", ")}
@@ -97,15 +95,6 @@ export function WorkList({
                 </div>
               </div>
               <Live p={p} />
-              {next !== undefined && (
-                <>
-                  <Leg n={i} />
-                  <p className="wl-share">
-                    {listed(shared)} {shared.length > 1 ? "carry" : "carries"} on to{" "}
-                    {trail[next]!.name}
-                  </p>
-                </>
-              )}
             </Stop>
           );
         })}
@@ -114,47 +103,15 @@ export function WorkList({
   );
 }
 
-/** One stop. The leg out of it is torn open once, when the reader gets to it. */
+/** One product, with the river on its side of the page. */
 function Stop({ i, children }: { i: number; children: ReactNode }) {
-  const ref = useRef<HTMLLIElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current!;
-    if (el.getBoundingClientRect().top > window.innerHeight) el.dataset.wait = "";
-    const io = new IntersectionObserver(
-      ([e]) => {
-        el.toggleAttribute("data-near", Boolean(e?.isIntersecting));
-        if (e?.isIntersecting && el.dataset.wait === "") el.dataset.wait = "over";
-      },
-      { rootMargin: "0px 0px -30% 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
   return (
     <li
       className="wl-item"
-      ref={ref}
       data-side={i % 2 ? "right" : "left"}
       style={{ "--n": i } as CSSProperties}
     >
       {children}
     </li>
-  );
-}
-
-/** The channel from one stop to the next: torn through the paper, with the storm running in it. */
-function Leg({ n }: { n: number }) {
-  const { path, bolts } = way(n);
-  return (
-    <svg className="wl-leg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-      <path className="wl-shade" d={path} />
-      <path className="wl-cut" d={path} />
-      {bolts.map((d, i) => (
-        <g key={i} className="wl-bolt">
-          <path d={d} />
-          <path d={d} />
-        </g>
-      ))}
-    </svg>
   );
 }

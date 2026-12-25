@@ -1,29 +1,39 @@
-/* page: work · signature: lightning leaves the trident for a name, and its light is what shows you the work */
-/* one screen with all six names on it, then all six in full: picture, what it is, what it's built in, ways in */
+/* page: work · signature: one storm, split open from the trident down, with every product standing in the split */
+/* one screen with all six names and fears on it, then all six working, in one river */
 
 .wk:not([data-below]) .dl-nav[data-solid] {
   background-color: transparent;
   border-color: transparent;
 }
+/* the scene stands behind the whole page, first screen to last (river-scene.ts) */
+.wk-page {
+  position: relative;
+  overflow-x: clip;
+  isolation: isolate;
+}
+.wk-behind {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+.wk-canvas {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100svh;
+  opacity: 0;
+}
+.wk[data-gl="on"] .wk-canvas {
+  opacity: 1;
+}
 .wk-stage {
   position: relative;
   height: 100svh;
   min-height: 620px;
-  overflow: clip;
   touch-action: pan-y;
   user-select: none;
-}
-.wk-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.wk-canvas {
-  opacity: 0;
-}
-.wk-stage[data-gl="on"] .wk-canvas {
-  opacity: 1;
 }
 .wk .dl-poster {
   --cx: 50cqw;
@@ -37,16 +47,6 @@
     --cut: 61%;
     --cut-end: 69%;
   }
-}
-
-/* the scene runs out into the page under it, with no seam */
-.wk-stage::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 14svh;
-  background: linear-gradient(transparent, var(--bg));
-  pointer-events: none;
 }
 /* the six names, three a side */
 .dl .wk-names {
@@ -92,10 +92,10 @@
     color 300ms var(--ease-out);
   transition-delay: calc(var(--i) * 22ms);
 }
-.wk-state {
-  font-size: 14px;
+.wk-fear {
+  font-size: 16px;
   font-weight: 350;
-  color: var(--fg-3);
+  color: var(--fg-2);
   transition: color 300ms var(--ease-out);
 }
 .wk-names li {
@@ -106,19 +106,6 @@
 .wk-stage[data-aim] .wk-name:not([data-on]) .wk-word i {
   color: var(--fg-3);
 }
-/* the far side clears for the product */
-@media (min-width: 861px) {
-  .wk-stage[data-aim="left"] .wk-names li:nth-child(n + 4) {
-    opacity: 0;
-    transform: translateX(32px);
-    pointer-events: none;
-  }
-  .wk-stage[data-aim="right"] .wk-names li:nth-child(-n + 3) {
-    opacity: 0;
-    transform: translateX(-32px);
-    pointer-events: none;
-  }
-}
 .wk-name[data-on] .wk-word i {
   color: var(--fg);
   font-variation-settings: "SHRP" 100;
@@ -126,8 +113,8 @@
     0 0 1px var(--fg),
     0 0 28px var(--bolt-glow);
 }
-.wk-name[data-on] .wk-state {
-  color: var(--bolt);
+.wk-name[data-on] .wk-fear {
+  color: var(--fg);
 }
 
 /* what is said at the foot: the studio, or the product the light is on */
@@ -190,7 +177,7 @@
   .wk-word {
     font-size: 30px;
   }
-  .wk-state {
+  .wk-fear {
     font-size: 13px;
   }
   .wk-say > * {
@@ -216,7 +203,7 @@
 }
 
 /* =========================================================================
-   The route walked: six stops down the hot ground, a working product at each (WorkList.tsx)
+   The six products, standing in the river (WorkList.tsx)
    ========================================================================= */
 .wl {
   --gap: 84px;
@@ -267,84 +254,17 @@
   grid-column: 1;
   grid-row: 1;
 }
-/* the channel the route runs in stands in the gap, on whichever side the words are */
-.wl-item {
-  --lane: calc((100% - var(--gap)) * 0.69 + var(--gap) / 2);
-}
-.wl-item[data-side="right"] {
-  --lane: calc((100% - var(--gap)) * 0.31 + var(--gap) / 2);
-}
-.wl-dot {
-  position: absolute;
-  z-index: 2;
-  left: var(--lane);
-  top: 52px;
-  width: 14px;
-  height: 14px;
-  margin: -7px;
-  border-radius: 50%;
-  background: #eef4fb;
-  box-shadow: 0 0 0 7px var(--soot);
-}
-.wl-leg {
-  position: absolute;
-  z-index: 1;
-  left: calc((100% - var(--gap)) * 0.31 + var(--gap) / 2);
-  top: 52px;
-  width: calc((100% - var(--gap)) * 0.38);
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.wl-leg path {
-  fill: none;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-.wl-cut {
-  stroke: var(--soot);
-  stroke-width: 15;
-}
-/* the paper dips a little on the way to the cut */
-.wl-shade {
-  stroke: rgb(90 0 0 / 0.22);
-  stroke-width: 25;
-}
-.wl-bolt path {
-  stroke: rgb(88 196 255 / 0.34);
-  stroke-width: 6;
-}
-.wl-bolt path + path {
-  stroke: #d8f3ff;
-  stroke-width: 1.6;
-}
-.wl-bolt + .wl-bolt {
-  opacity: 0;
-}
-.wl-share {
-  position: absolute;
-  z-index: 2;
-  bottom: clamp(48px, 7svh, 72px);
-  max-width: 24ch;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.3;
-  text-wrap: balance;
-}
-.wl-item[data-side="left"] .wl-share {
-  left: calc(var(--lane) + 34px);
-}
-.wl-item[data-side="right"] .wl-share {
-  right: calc(100% - var(--lane) + 34px);
-  text-align: right;
-}
-.wl-text {
+.wl-item[data-side="left"] .wl-text {
   display: grid;
   justify-items: start;
 }
 .wl-state {
+  margin-top: 14px;
   font-size: 16px;
-  font-weight: 600;
+  color: var(--fg-2);
+}
+.wl-state[data-live] {
+  color: var(--live);
 }
 .wl-name {
   margin-top: 8px;
@@ -369,8 +289,9 @@
 }
 .wl-stack {
   max-width: 44ch;
-  margin-top: 14px;
+  margin-top: 6px;
   font-size: 16px;
+  color: var(--fg-2);
   text-wrap: pretty;
 }
 .wl-act {
@@ -380,41 +301,39 @@
   margin-top: 26px;
 }
 
-/* torn open from the stop it leaves, once; then the storm keeps running in it */
-@media (prefers-reduced-motion: no-preference) {
-  .wl-leg,
-  .wl-share {
-    transition: clip-path 1100ms var(--ease-in-out);
-    clip-path: inset(-10px -40px -10px -40px);
-  }
-  .wl-item[data-wait=""] :is(.wl-leg, .wl-share) {
-    clip-path: inset(-10px -40px 100% -40px);
-  }
-  .wl-share {
-    transition: opacity 500ms var(--ease-out) 700ms;
-  }
-  .wl-item[data-wait=""] .wl-share {
-    clip-path: none;
-    opacity: 0;
-  }
-  .wl-item[data-near] .wl-bolt {
-    animation: wl-flick 1.26s steps(1) infinite;
-  }
-  .wl-item[data-near] .wl-bolt:nth-of-type(2) {
-    animation-delay: -0.42s;
-  }
-  .wl-item[data-near] .wl-bolt:nth-of-type(3) {
-    animation-delay: -0.84s;
-  }
+/* what stands on the heat takes its ink from there; the red is laid here too until the scene is up,
+   and stays where it can't run */
+.wl-item > .lv {
+  position: relative;
+  color: var(--soot);
 }
-@keyframes wl-flick {
-  0% {
-    opacity: 1;
-  }
-  33.4%,
-  100% {
-    opacity: 0;
-  }
+.wl-item > .lv .lv-cap span {
+  color: #240508;
+}
+.wl-item > .lv::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -64px;
+  border-radius: 110px;
+  background: url("/trident/ground-tile.webp") 50% 0 / 1400px auto;
+  box-shadow:
+    0 0 0 12px #8f0d0c,
+    0 0 0 26px #330409;
+}
+.wl-item[data-side="left"] > .lv::before {
+  left: -30vw;
+}
+.wl-item[data-side="right"] > .lv::before {
+  right: -30vw;
+}
+.wk[data-gl="on"] .wl-item > .lv::before {
+  display: none;
+}
+/* buttons keep a ground of their own, for where the river passes behind them */
+.wl .dl-choice button:not([aria-pressed="true"]),
+.wl-act .dl-btn:not(.dl-btn-primary) {
+  background: var(--bg);
 }
 
 /* one column: the words, the product, then a short way down to the next */
@@ -429,33 +348,10 @@
     grid-column: 1;
     grid-row: auto;
   }
-  .wl-item,
-  .wl-item[data-side="right"] {
-    --lane: 14px;
-  }
   .wl-text {
     padding-left: 48px;
   }
-  .wl-dot {
-    top: 54px;
-  }
-  /* the turn has no room to be made: a straight way between the two */
-  .wl-leg {
-    display: none;
-  }
-  .wl-item:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    left: 7px;
-    bottom: -32px;
-    width: 14px;
-    height: 200px;
-    background:
-      var(--bolt-line-v) 50% 0 repeat-y,
-      var(--soot);
-  }
-  .wl-item[data-side] .wl-share {
-    inset: auto auto 74px 48px;
-    text-align: left;
+  .wl-item[data-side] > .lv::before {
+    inset: -30px -30vw;
   }
 }

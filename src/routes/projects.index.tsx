@@ -1,22 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ProjectMap } from "@/components/site/ProjectMap";
 import { Poster } from "@/components/site/Poster";
 import { early, landed, useStage } from "@/components/site/useStage";
 import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
 import { Ground } from "@/components/site/Ground";
 import { siteHead } from "@/components/site/head";
 import { reducedMotion, useScripted } from "@/components/site/hooks";
-import { liveProjects, stateOf, word, Word } from "@/components/site/project";
-import { cardOf } from "@/components/site/studio";
+import { liveProjects, word, Word } from "@/components/site/project";
 import { WorkList } from "@/components/site/WorkList";
-import type { WorkHandle } from "@/components/three/work-scene";
+import type { RiverHandle } from "@/components/three/river-scene";
 import { projects } from "@/lib/projects-data";
 import liveCss from "@/styles/live.css?url";
-import trailCss from "@/styles/trail.css?url";
 import workCss from "@/styles/work.css?url";
 
 const COUNT = `${Word(projects.length)} products, ${word(liveProjects.length)} of them live.`;
+/** What the trident is for. */
+const SAY = `${Word(projects.length)} everyday fears, and what I built to go after each one. ${Word(liveProjects.length)} are live.`;
 
 export const Route = createFileRoute("/projects/")({
   head: () =>
@@ -24,39 +23,40 @@ export const Route = createFileRoute("/projects/")({
       title: "Work — DaarLabs",
       description: `${COUNT} Apps, web tools and research built by Aaditya Rana.`,
       path: "/projects",
-      css: [workCss, trailCss, liveCss],
+      css: [workCss, liveCss],
     }),
   component: Work,
 });
 
-const scene = early(() => import("@/components/three/work-scene"));
+const scene = early(() => import("@/components/three/river-scene"));
 
 function Work() {
   const rootRef = useScripted<HTMLDivElement>();
-  const listRef = useRef<HTMLUListElement>(null);
+  const pageRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLElement>(null);
   /** The one being pointed at. */
   const [hover, setHover] = useState<number | null>(null);
   /** The one the lightning has called out by itself. */
   const [called, setCalled] = useState<number | null>(null);
   const on = hover ?? called;
-  /** The tool being followed, on the map and down the route under it. */
+  /** The tool being followed down the river. */
   const [tool, setTool] = useState<number | null>(null);
-  const { canvasRef, gl, handle } = useStage<WorkHandle>(async (canvas, reduced) => {
-    const [{ mountWork }] = await Promise.all([
-      scene(),
-      document.fonts?.load("800 150px Geologica").catch(() => undefined),
-    ]);
-    return mountWork({
+  const { canvasRef, gl, handle } = useStage<RiverHandle>(async (canvas, reduced) => {
+    const { mountRiver } = await scene();
+    const page = pageRef.current!;
+    return mountRiver({
       canvas,
       reduced,
+      page,
+      stage: stageRef.current!,
       settled: landed(),
-      names: () => [...(listRef.current?.querySelectorAll<HTMLElement>(".wk-name") ?? [])],
-      cards: projects.map(cardOf),
+      names: () => [...page.querySelectorAll<HTMLElement>(".wk-name")],
+      products: () => [...page.querySelectorAll<HTMLElement>(".wl-item > .lv")],
     });
   });
   useEffect(() => {
-    if (gl === "on") handle.current?.aim(on, hover !== null);
-  }, [on, hover, gl, handle]);
+    if (gl === "on") handle.current?.aim(on);
+  }, [on, gl, handle]);
 
   // once round, each name is struck in turn; pointing at anything takes over for good
   const taken = useRef(false);
@@ -84,7 +84,6 @@ function Work() {
   };
 
   // past the first screen the nav stands on a ground of its own again
-  const stageRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const io = new IntersectionObserver(
       ([e]) => rootRef.current?.toggleAttribute("data-below", !e?.isIntersecting),
@@ -95,19 +94,20 @@ function Work() {
   }, [rootRef]);
 
   return (
-    <div className="dl wk" ref={rootRef}>
+    <div className="dl wk" ref={rootRef} data-gl={gl}>
       <SiteNav />
-      <main id="main" tabIndex={-1}>
+      <main id="main" tabIndex={-1} className="wk-page" ref={pageRef}>
+        <div className="wk-behind" aria-hidden>
+          <canvas className="wk-canvas" ref={canvasRef} />
+        </div>
         <section
           className="wk-stage"
           ref={stageRef}
-          data-gl={gl}
-          data-aim={hover === null ? undefined : hover < 3 ? "left" : "right"}
+          data-aim={hover === null ? undefined : ""}
           aria-labelledby="wk-h"
         >
-          <canvas className="wk-canvas" ref={canvasRef} aria-hidden />
           <Poster gl={gl} ring={false} />
-          <ul className="wk-names" ref={listRef}>
+          <ul className="wk-names">
             {projects.map((p, i) => {
               const letters = [...p.name];
               return (
@@ -136,7 +136,7 @@ function Work() {
                         ))}
                       </span>
                     </span>
-                    <span className="wk-state">{stateOf(p)}</span>
+                    <span className="wk-fear">{p.fear}</span>
                   </Link>
                 </li>
               );
@@ -146,7 +146,7 @@ function Work() {
             <div className="wk-say">
               <h1 id="wk-h" data-on={on === null ? "" : undefined}>
                 <span className="dl-sr">Work. </span>
-                {COUNT} Pick one, or see them all below.
+                {SAY}
               </h1>
               {projects.map((p, i) => (
                 <p key={p.slug} data-on={on === i ? "" : undefined} aria-hidden={on !== i}>
@@ -159,11 +159,8 @@ function Work() {
             </a>
           </div>
         </section>
-        <ProjectMap held={tool} follow={setTool} />
-        <Ground over="heat">
-          <WorkList tool={tool} follow={setTool} />
-          <ContactClose />
-        </Ground>
+        <WorkList tool={tool} follow={setTool} />
+        <ContactClose />
       </main>
       <Ground over="heat">
         <SiteFooter />

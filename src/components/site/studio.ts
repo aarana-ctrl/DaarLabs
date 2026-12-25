@@ -1,5 +1,4 @@
-import { projects, type Project } from "@/lib/projects-data";
-import { pictureAt } from "./Pic";
+import { projects } from "@/lib/projects-data";
 import { liveProjects, platformOf, word, Word } from "./project";
 
 /* Everything said about the studio is counted from the data, so the words can't drift from it. */
@@ -18,6 +17,3 @@ export const FACTS = [
   { label: "Live", n: liveProjects.length },
   { label: "Open source", n: projects.filter((p) => p.note === "Open source").length },
 ].filter((f) => f.n > 0);
-
-/** The picture a scene puts on a product's surface. */
-export const cardOf = (p: Project) => pictureAt(p.cover, 1600);

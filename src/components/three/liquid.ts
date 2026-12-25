@@ -38,12 +38,13 @@ export function createLiquid(
 
   const move = pass(
     /* glsl */ `
-    uniform sampler2D tPhi, tVel; uniform vec2 uVelPx, uSize, uFloodAt; uniform float uDt, uTime, uFlood, uDrain;
+    uniform sampler2D tPhi, tVel; uniform vec2 uVelPx, uSize, uFloodAt; uniform float uDt, uTime, uFlood, uDrain, uShift;
     uniform vec4 uDrop[${DROPS}]; uniform float uDropR[${DROPS}]; varying vec2 vUv;
     ${NOISE_GLSL}
     void main() {
       vec2 v = texture2D(tVel, vUv).xy;
-      float p = texture2D(tPhi, vUv - uDt * v * uVelPx).r;
+      vec2 from = vUv - uDt * v * uVelPx - vec2(0., uShift / uSize.y);
+      float p = texture2D(tPhi, from).r * step(0., from.y) * step(from.y, 1.);
       vec2 px = vec2(vUv.x, 1. - vUv.y) * uSize;
       for (int i = 0; i < ${DROPS}; i++) {
         float r = uDropR[i]; if (r <= 0.) continue;
@@ -71,6 +72,7 @@ export function createLiquid(
       uTime: { value: 0 },
       uFlood: { value: 0 },
       uDrain: { value: 0 },
+      uShift: { value: 0 },
       uDrop: { value: Array.from({ length: DROPS }, () => new THREE.Vector4()) },
       uDropR: { value: Array.from({ length: DROPS }, () => 0) },
     },
@@ -123,6 +125,8 @@ export function createLiquid(
       flood: { at: [number, number]; reach: number },
       /** How hard it draws back in: 0 holds its shape, 0.3 pulls away fast. */
       pull: number,
+      /** How far the page has gone by since the last frame, in pixels: the liquid goes with it. */
+      shift = 0,
     ) {
       time += dt;
       fluid.step(Math.min(dt, 0.022));
@@ -133,6 +137,7 @@ export function createLiquid(
       u.uDt!.value = Math.min(dt, 0.022);
       u.uTime!.value = time;
       u.uFlood!.value = flood.reach;
+      u.uShift!.value = shift;
       u.uFloodAt!.value.set(...flood.at);
       const going = flood.reach < lastFlood - 1e-5;
       u.uDrain!.value = going || (flood.reach > 0 && flood.reach < 0.999) ? 0.16 : 0;
