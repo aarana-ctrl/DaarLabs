@@ -479,6 +479,11 @@
 .lv-tip[data-on][data-near] {
   opacity: 1;
 }
+.lv-tip[data-touch] {
+  transition:
+    transform 460ms var(--ease-out),
+    opacity 120ms var(--ease-out);
+}
 .lv-tip > * {
   box-sizing: border-box;
   position: absolute;

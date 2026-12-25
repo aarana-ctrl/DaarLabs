@@ -83,7 +83,7 @@
   margin-inline: auto;
 }
 .cs-lead .lv {
-  --live-h: clamp(420px, 60cqw, 760px);
+  --live-h: clamp(420px, min(60cqw, 100svh - 180px), 760px);
 }
 
 .cs-sec {
