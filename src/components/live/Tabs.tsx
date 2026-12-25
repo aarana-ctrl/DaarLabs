@@ -259,6 +259,7 @@ export default function Tabs() {
 
       <Device
         kind="phone"
+        data-tilt=""
         className="tb-phone"
         bar="light"
         role="group"

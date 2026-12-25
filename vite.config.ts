@@ -15,7 +15,25 @@ export default defineConfig({
   // Tailwind is passed explicitly so the CSS pipeline never depends on the
   // wrapper's internal plugin order. Without this the dev server serves
   // src/styles.css raw (uncompiled @theme/@utility) and the app renders unstyled.
-  plugins: [tailwindcss()],
+  plugins: [
+    tailwindcss(),
+    {
+      // The dev server answers the same address with a stylesheet or with a script, and a browser that
+      // kept one from an earlier start would lay new pages out with old styles. So it keeps none.
+      name: "fresh-styles",
+      apply: "serve",
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          if (/\.css(\?|$)/.test(req.url ?? "")) {
+            const set = res.setHeader.bind(res);
+            res.setHeader = (name, value) =>
+              set(name, name.toLowerCase() === "cache-control" ? "no-store" : value);
+          }
+          next();
+        });
+      },
+    },
+  ],
   vite: {
     server: {
       port: 8080,

@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
 
 /*
- * The thing a product runs on. Each is a render of a model built to the real one's measurements
- * (scripts/devices/), taken with the lens moved aside rather than turned, so its metal shows and its
- * screen stays a true rectangle: what runs in it is sharp, and answers where it is touched.
- * On a small screen everything runs in the phone. Styles: live.css.
+ * The thing a product runs on, seen straight from the front and drawn in styles (live.css) to the
+ * real one's measurements: sharp at any size, nothing to fetch, and what runs in it stays the point.
+ * Where there is little room everything runs in the phone.
  */
 
-export type DeviceKind = "phone" | "phone-blue" | "tablet" | "laptop" | "ultrabook" | "desktop";
+export type DeviceKind = "phone" | "tablet" | "laptop" | "ultrabook" | "desktop";
 
 export function Device({
   kind,
@@ -21,23 +20,14 @@ export function Device({
   /** The ink of the phone's own status bar and its ground, where the product doesn't draw them. */
   bar?: "light" | "dark";
   className?: string;
+  "data-tilt"?: string;
   role?: string;
   "aria-label"?: string;
 }) {
-  const small = kind.startsWith("phone");
   return (
     <div className={`dv ${className}`} data-kind={kind} data-bar={bar} {...rest}>
-      <img className="dv-body" src={`/devices/${kind}.webp`} alt="" decoding="async" />
-      {!small && (
-        <img
-          className="dv-body"
-          data-small=""
-          src="/devices/phone.webp"
-          alt=""
-          loading="lazy"
-          decoding="async"
-        />
-      )}
+      <i className="dv-stand" aria-hidden />
+      <i className="dv-frame" aria-hidden />
       <div className="dv-screen">
         <PhoneBar />
         <div className="dv-app">{children}</div>

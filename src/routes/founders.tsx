@@ -9,7 +9,6 @@ import { Pic } from "@/components/site/Pic";
 import { Built } from "@/components/site/Built";
 import { Why } from "@/components/site/Why";
 import builtCss from "@/styles/built.css?url";
-import liveCss from "@/styles/live.css?url";
 import pagesCss from "@/styles/pages.css?url";
 
 export const Route = createFileRoute("/founders")({
@@ -18,7 +17,7 @@ export const Route = createFileRoute("/founders")({
       title: "Founder — DaarLabs",
       description: "Aaditya Rana, founder of DaarLabs.",
       path: "/founders",
-      css: [pagesCss, builtCss, liveCss],
+      css: [pagesCss, builtCss],
     }),
   component: Founder,
 });
