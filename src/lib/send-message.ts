@@ -7,5 +7,5 @@ import type { ContactPayload, ContactResult } from "./contact-shared";
  * Resend API key never reaches the browser.
  */
 export const sendMessage = createServerFn({ method: "POST" })
-  .inputValidator((data: ContactPayload) => data)
+  .validator((data: ContactPayload) => data)
   .handler(async ({ data }): Promise<ContactResult> => deliverMessage(data));
