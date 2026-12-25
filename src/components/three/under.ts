@@ -17,13 +17,15 @@ export function createUnder(
   metal: ReturnType<typeof createTrident>,
   maps: TridentMaps,
   storm: THREE.WebGLRenderTarget,
+  /** The heat is what is seen, and the liquid lets the storm through. */
+  over = false,
 ) {
-  const heat = createHeat(renderer, metal, maps, false);
+  const heat = createHeat(renderer, metal, maps, over);
   const liquid = createLiquid(renderer, { rows: 380 });
   const screen = createPass();
   const mix = pass(`#define BEND 90.\n${LIQUID_MIX}`, {
-    tTop: { value: storm.texture },
-    tUnder: { value: heat.texture },
+    tTop: { value: over ? heat.texture : storm.texture },
+    tUnder: { value: over ? storm.texture : heat.texture },
     tPhi: { value: null },
     tBody: { value: null },
     uSize: { value: new THREE.Vector2(1, 1) },

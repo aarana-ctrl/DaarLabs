@@ -1,0 +1,341 @@
+/* pages: the trial homes · one screen each, a handful of words, the trident doing the work */
+
+.hs {
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  min-height: 560px;
+  overflow: clip;
+  background: var(--bg);
+}
+.hs-canvas {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
+}
+.hs[data-gl="on"] .hs-canvas {
+  opacity: 1;
+}
+/* where a scene can't run, its picture */
+.hs[data-gl="off"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 12% 0 0 50%;
+  background: url("/trident/art-1120.webp") 50% 0 / auto 130% no-repeat;
+}
+.hs-stage {
+  position: relative;
+  height: 100%;
+  padding: calc(var(--nav-h) + 3svh) var(--edge) max(6svh, 40px);
+}
+.hs-name,
+.hs-count,
+.hs-ways a,
+.hs-say {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 0.84;
+  letter-spacing: -0.03em;
+}
+.hs-lede {
+  max-width: 24ch;
+  font-size: clamp(18px, 1.5vw, 24px);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.hs-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hs-numbers {
+  display: flex;
+  gap: 28px;
+  font-size: 17px;
+}
+.hs-numbers b {
+  margin-right: 0.12em;
+  font-family: var(--display);
+  font-size: 1.9em;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+/* the switch between them */
+.hs-switch {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: 14px;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 99px;
+  background: #fff;
+  color: #0b0304;
+  font: 600 14px/1 var(--text, system-ui);
+  translate: -50%;
+}
+.hs-switch a {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 99px;
+}
+.hs-switch a[aria-current="page"] {
+  background: #0b0304;
+  color: #fff;
+}
+
+/* --- 1, the seam ---------------------------------------------------------- */
+[data-design="seam"] .hs-name span:not(.dl-sr) {
+  position: absolute;
+  bottom: max(7svh, 72px);
+  font-size: min(11.3vw, 28svh);
+}
+[data-design="seam"] .hs-name span:nth-child(2) {
+  right: calc(50% + 23.5svh);
+  color: #eef4fb;
+}
+[data-design="seam"] .hs-name span:nth-child(3) {
+  left: calc(50% + 23.5svh);
+  color: #0b0304;
+}
+.hs-side {
+  position: absolute;
+  top: 24svh;
+  left: var(--edge);
+  display: grid;
+  gap: 24px;
+}
+.hs-side + .hs-side {
+  left: auto;
+  right: var(--edge);
+  color: #0b0304;
+}
+[data-design="seam"] .hs-side + .hs-side .hs-numbers {
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+  font-size: 22px;
+}
+[data-design="seam"] .hs-side + .hs-side b {
+  font-size: 3.6em;
+  line-height: 0.95;
+}
+[data-design="seam"] .dl-nav nav {
+  --fg: #0b0304;
+  --fg-2: #0b0304;
+}
+[data-design="seam"] .dl-nav {
+  background: none;
+}
+
+/* --- 2, the heat ---------------------------------------------------------- */
+[data-design="heat"] {
+  --bg: #fa3614;
+  --fg: #0b0304;
+  --fg-2: #1c0406;
+  --loud: #0b0304;
+}
+.hs-block {
+  display: grid;
+  justify-items: start;
+  gap: 26px;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 17svh;
+}
+[data-design="heat"] .hs-name {
+  margin-left: -0.05em;
+  font-size: min(9.3vw, 24svh);
+}
+[data-design="heat"] .hs-lede {
+  font-weight: 500;
+}
+[data-design="heat"] .dl-btn-primary {
+  background: #0b0304;
+  color: #fff;
+}
+[data-design="heat"] .dl-btn:not(.dl-btn-primary) {
+  background: none;
+  border-color: #0b0304;
+  color: #0b0304;
+}
+[data-design="heat"] .hs-foot,
+[data-design="sentence"] .hs-foot {
+  position: absolute;
+  left: var(--edge);
+  bottom: max(6svh, 40px);
+}
+[data-design="heat"] .hs-numbers {
+  font-weight: 500;
+}
+
+/* --- 3, the count --------------------------------------------------------- */
+[data-design="count"] .hs-lede {
+  max-width: none;
+}
+.hs-count {
+  display: grid;
+  gap: 2.4svh;
+  margin-top: 7svh;
+  font-size: min(10.4vw, 19.5svh);
+}
+.hs-count li {
+  width: max-content;
+}
+.hs-count a {
+  display: inline-block;
+  padding-block: 0.05em;
+}
+.hs-count b {
+  display: inline-block;
+  width: 0.86em;
+  font-weight: 400;
+  color: #8fd3ff;
+}
+.hs-corner {
+  position: absolute;
+  left: var(--edge);
+  bottom: max(6svh, 40px);
+}
+
+/* --- 4, level ------------------------------------------------------------- */
+[data-design="level"] .hs-name {
+  font-size: min(6vw, 11svh);
+}
+.hs-ways {
+  /* three rows as far apart as the prongs */
+  --u: min(60svh, 34vw);
+  position: absolute;
+  left: 61vw;
+  top: calc(52% - 0.63 * var(--u));
+  display: grid;
+  grid-auto-rows: calc(0.42 * var(--u));
+  align-items: center;
+}
+.hs-ways li {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+}
+.hs-ways a {
+  font-size: min(5.4vw, 11svh);
+}
+.hs-ways .hs-numbers b {
+  font: inherit;
+  letter-spacing: 0;
+}
+.hs-ways p {
+  gap: 16px;
+  font-size: 17px;
+}
+[data-design="level"] .hs-lede {
+  position: absolute;
+  left: var(--edge);
+  bottom: max(6svh, 40px);
+}
+
+/* --- 5, the sentence ------------------------------------------------------ */
+.hs-say {
+  max-width: 11.5em;
+  margin-top: 4svh;
+  font-size: min(7.7vw, 15.4svh);
+  line-height: 0.96;
+  text-wrap: balance;
+  text-shadow: 0 0 0.3em rgb(4 5 6 / 0.7);
+}
+[data-design="sentence"] .hs-foot {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+
+@media (max-width: 860px) and (max-aspect-ratio: 1/1) {
+  .hs-stage {
+    padding-bottom: 84px;
+  }
+  [data-design="seam"] .hs-name span:not(.dl-sr) {
+    top: calc(var(--nav-h) + 14px);
+    bottom: auto;
+    font-size: 14.2vw;
+  }
+  [data-design="seam"] .hs-name span:nth-child(2) {
+    right: calc(58% + 7px);
+  }
+  [data-design="seam"] .hs-name span:nth-child(3) {
+    left: calc(42% + 9px);
+  }
+  .hs-side {
+    top: auto;
+    bottom: 84px;
+    width: 36vw;
+  }
+  .hs-side .hs-act,
+  [data-design="sentence"] .hs-act {
+    display: grid;
+    justify-items: start;
+  }
+  /* it stands on the seam itself */
+  [data-design="seam"] .dl-nav nav li:first-child a {
+    color: #fff;
+  }
+  [data-design="sentence"] .hs-numbers {
+    display: grid;
+    gap: 4px;
+  }
+  [data-design="heat"] .hs-block {
+    position: absolute;
+    left: var(--edge);
+    bottom: 140px;
+    margin: 0;
+    gap: 16px;
+  }
+  [data-design="heat"] .hs-name {
+    font-size: 17.4vw;
+  }
+  [data-design="heat"] .hs-foot,
+  .hs-corner,
+  [data-design="level"] .hs-lede,
+  [data-design="sentence"] .hs-foot {
+    bottom: 84px;
+  }
+  .hs-count {
+    font-size: 13.2vw;
+    white-space: nowrap;
+  }
+  [data-design="level"] .hs-name {
+    font-size: 15vw;
+  }
+  .hs-ways {
+    --u: min(40svh, 86vw);
+    left: 53vw;
+  }
+  .hs-ways a {
+    font-size: 8.8vw;
+  }
+  .hs-ways li {
+    gap: 6px;
+  }
+  .hs-ways p {
+    font-size: 15px;
+  }
+  .hs-say {
+    font-size: 14.2vw;
+    margin-top: 2svh;
+  }
+  [data-design="sentence"] .hs-foot {
+    display: grid;
+    gap: 18px;
+  }
+}
