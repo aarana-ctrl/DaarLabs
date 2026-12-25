@@ -66,6 +66,26 @@
   right: calc(max(var(--gutter), min(var(--edge), 50vw - 23.5svh - 2.72em)) - 0.01em);
   top: 47svh;
 }
+/* what each part of the name means, beside that part: read across, it is one sentence */
+.hx-says p {
+  position: absolute;
+  font-size: clamp(18px, 1.5vw, 23px);
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+.hx-says [data-of="daar"] {
+  left: max(var(--gutter), min(var(--edge), 50vw - 25svh - 2.66 * var(--big)));
+  top: calc(23svh + 0.8 * var(--big) + 18px);
+}
+.hx-says [data-of="trident"] {
+  left: calc(49.4vw + min(22svh, 14.7vw));
+  top: calc(47svh - 0.1 * var(--big) - 2.4em - 14px);
+}
+.hx-says [data-of="labs"] {
+  right: max(var(--gutter), min(var(--edge), 50vw - 23.5svh - 2.72 * var(--big)));
+  top: calc(47svh + 0.8 * var(--big) + 18px);
+}
 .hx .dl-poster {
   --cx: 49.4cqw;
   --cy: 53cqh;
@@ -556,6 +576,23 @@
     --cut: 63%;
     --cut-end: 70%;
   }
+  .hx-says p {
+    font-size: min(17px, 4.3vw);
+  }
+  .hx-says [data-of="daar"] {
+    left: var(--edge);
+    top: calc(var(--nav-h) + 12px + 0.8 * var(--big) + 14px);
+  }
+  .hx-says [data-of="trident"] {
+    left: var(--edge);
+    top: auto;
+    bottom: calc(max(3svh, 20px) + 196px + 0.8 * var(--big) + 22px);
+  }
+  .hx-says [data-of="labs"] {
+    right: var(--edge);
+    top: auto;
+    bottom: calc(max(3svh, 20px) + 196px - 36px);
+  }
   .hx-intro {
     right: var(--edge);
     bottom: max(3svh, 20px);
@@ -617,6 +654,15 @@
   }
   .hx-links {
     margin-top: 6px;
+  }
+}
+
+/* on a short phone the trident is small, and there is room on its other side */
+@media (max-width: 860px) and (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .hx-says [data-of="trident"] {
+    left: auto;
+    right: var(--edge);
+    text-align: right;
   }
 }
 

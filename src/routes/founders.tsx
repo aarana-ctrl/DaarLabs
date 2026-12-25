@@ -77,6 +77,7 @@ function Founder() {
         <div className="dl-wrap">
           <Say />
         </div>
+        <Why />
 
         <Ground>
           <section className="dl-wrap fo-built" aria-labelledby="fo-built">
@@ -90,6 +91,40 @@ function Founder() {
         <SiteFooter />
       </Ground>
     </div>
+  );
+}
+
+/** What the trident is doing here. */
+function Why() {
+  return (
+    <section className="fo-why" aria-labelledby="fo-why">
+      <div className="dl-wrap fo-why-in">
+        <div className="fo-why-art" aria-hidden>
+          <img
+            src="/trident/art-1120.webp"
+            srcSet="/trident/art-560.webp 560w, /trident/art-1120.webp 1120w"
+            sizes="(max-width: 860px) 70vw, 560px"
+            width={1120}
+            height={2244}
+            alt=""
+            loading="lazy"
+            crossOrigin="anonymous"
+          />
+        </div>
+        <div className="fo-why-say">
+          <h2 id="fo-why">Why a trident</h2>
+          <p>
+            Daar, <span lang="hi">डर</span>, is Hindi for fear. The Sanskrit word behind it,{" "}
+            <i lang="sa-Latn">dara</i>, was also used for something split open. You need something
+            to split it with.
+          </p>
+          <p>
+            It has three points for the reason a fishing spear does. In water you can&rsquo;t see
+            into, a single point has to be right. Three give you a chance.
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }
 

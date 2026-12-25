@@ -125,6 +125,23 @@ function Home() {
                 Labs
               </span>
             </h1>
+            {/* the name says itself where it stands: the word, what stands in the middle, the word */}
+            <p className="dl-sr">
+              Daar is Hindi for fear. The trident is what you take to it. The lab is where it gets
+              built.
+            </p>
+            <div className="hx-says" aria-hidden>
+              <p data-of="daar" data-arrive>
+                Hindi for fear
+              </p>
+              <p data-of="trident" data-arrive>
+                what you <br />
+                take to it
+              </p>
+              <p data-of="labs" data-arrive>
+                where it gets built
+              </p>
+            </div>
             <div className="hx-intro" data-arrive>
               <p className="hx-lede">{LEDE}</p>
               <div className="hx-act">
@@ -277,8 +294,10 @@ function Prongs() {
       <div className="hx-mean">
         <Pic src="/founders/aaditya-rana.jpg" alt="Aaditya Rana" sizes="180px" />
         <div>
-          <h2 className="hx-h3">Daar is Hindi for fear.</h2>
-          <p className="hx-p">It was never the obstacle. It was the map.</p>
+          <h2 className="hx-h3">Why a trident?</h2>
+          <p className="hx-p">
+            One point has to be right. Three give you a chance in water you can&rsquo;t see into.
+          </p>
         </div>
       </div>
       <div className="hx-end">
