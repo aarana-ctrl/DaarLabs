@@ -165,7 +165,7 @@ export async function show(stage: HTMLElement, tip: HTMLElement, steps: Step[], 
     // it comes in from close by what it is about to press
     if (!tip.dataset.near) {
       tip.style.transition = "none";
-      go({ x: at.x + 70, y: at.y + 90 });
+      go(touch ? { x: at.x + 34, y: at.y + 48 } : { x: at.x + 70, y: at.y + 90 });
       void tip.offsetWidth;
       tip.style.transition = "";
       tip.dataset.near = "yes";
@@ -182,16 +182,16 @@ export async function show(stage: HTMLElement, tip: HTMLElement, steps: Step[], 
       at = now;
     }
     tip.dispatchEvent(new CustomEvent("press", { bubbles: true, detail: el }));
-    tip.firstElementChild?.animate(
+    tip.children[touch ? 1 : 0]?.animate(
       [{ transform: "scale(1)" }, { transform: "scale(0.7)" }, { transform: "scale(1)" }],
-      { duration: 300, easing: "ease-out" },
+      { duration: 260, easing: "ease-out" },
     );
     tip.lastElementChild?.animate(
       [
         { transform: "scale(0.6)", opacity: 0.9 },
-        { transform: "scale(2.4)", opacity: 0 },
+        { transform: "scale(2)", opacity: 0 },
       ],
-      { duration: 620, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+      { duration: 300, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
     );
     // the button gives, as it does under a real press
     if (el.matches("button"))
@@ -199,7 +199,11 @@ export async function show(stage: HTMLElement, tip: HTMLElement, steps: Step[], 
         duration: 260,
         easing: "ease-out",
       });
-    await wait(130);
+    // all of it is over before the screen changes, or it would seem to press what comes up next; and
+    // a finger is lifted off the glass, where a pointer stays
+    await wait(250);
+    if (touch) delete tip.dataset.near;
+    await wait(70);
     return true;
   };
   delete tip.dataset.near;
