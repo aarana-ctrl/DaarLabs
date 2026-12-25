@@ -1,0 +1,114 @@
+/* component: every product in a list, and a hole torn in the paper beside it with one of them running there · founder page */
+
+.bt {
+  margin-top: 40px;
+}
+.bt-rows {
+  border-bottom: 1px solid var(--rule);
+}
+.bt-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 20px;
+  align-items: baseline;
+  padding-block: 20px 22px;
+  border-top: 1px solid var(--rule);
+}
+.bt-name {
+  justify-self: start;
+  font-family: var(--display);
+  font-size: clamp(28px, 2.7vw, 42px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.bt-state {
+  font-size: 15px;
+  white-space: nowrap;
+}
+.bt-line {
+  grid-column: 1 / -1;
+  max-width: 46ch;
+  font-size: 16px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.bt-hole {
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .bt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.72fr);
+    align-items: start;
+  }
+  .bt-rows {
+    /* the crack runs on from the row into the hole */
+    position: relative;
+    z-index: 1;
+    padding-right: 28px;
+  }
+  .bt-row::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: auto -40px -7px 0;
+    height: 14px;
+    background: var(--bolt-line) 0 50% repeat-x;
+    clip-path: inset(-6px 100% -6px 0);
+    pointer-events: none;
+    transition: clip-path 200ms var(--ease-out);
+  }
+  .bt-row[data-on]::after {
+    clip-path: inset(-6px 0 -6px 0);
+    transition-duration: 260ms;
+  }
+  .bt-hole {
+    position: sticky;
+    top: calc(50svh - 350px + var(--nav-h) / 2);
+    display: block;
+    height: 730px;
+    /* off the right side of the page */
+    margin-right: calc(-1 * max(var(--gutter), (100vw - var(--max)) / 2));
+  }
+}
+.bt-torn,
+.bt-torn > div {
+  position: absolute;
+  inset: 0;
+}
+.bt-torn > :nth-child(1) {
+  background: #8f0d0c;
+}
+.bt-torn > :nth-child(2) {
+  background: #330409;
+}
+/* through it, the storm: its own colours again */
+.bt-torn > :nth-child(3) {
+  --bg: #040506;
+  --bg-raised: #0b0e12;
+  --fg: #eef4fb;
+  --fg-2: #aab4be;
+  --fg-3: #7f8a94;
+  --rx: 50%;
+  --ry: 40%;
+  --rr: 300px;
+  color: var(--fg);
+  font-weight: 350;
+  background: radial-gradient(60% 60% at 45% 45%, #10233a, var(--bg));
+  padding: 56px max(var(--gutter), (100vw - var(--max)) / 2) 0 64px;
+}
+.bt-torn .lv {
+  --live-h: 540px;
+  position: relative;
+}
+.bt-torn .lv-cap {
+  display: none;
+}
+.bt-torn .lv[data-app="ridepool"] .lv-stage {
+  height: 540px;
+}
+.bt-torn .lv[data-app="ridepool"] .lv-sign {
+  margin-top: 28px;
+}
