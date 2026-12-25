@@ -9,7 +9,7 @@ import { allow } from "./rate-limit";
  * Resend API key never reaches the browser.
  */
 export const sendMessage = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => readContact(data))
+  .validator((data: unknown) => readContact(data))
   .handler(async ({ data }): Promise<ContactResult> => {
     if (!allow(getRequestIP({ xForwardedFor: true }) ?? "unknown"))
       return {

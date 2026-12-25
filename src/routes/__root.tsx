@@ -1,4 +1,11 @@
-import { Outlet, createRootRoute, useRouter, HeadContent, Scripts } from "@tanstack/react-router";
+import {
+  Outlet,
+  createRootRoute,
+  useRouter,
+  HeadContent,
+  Scripts,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 // Side-effect import: routes the stylesheet through the module graph so Vite
@@ -15,7 +22,7 @@ function NotFoundComponent() {
   return <Lost title="Nothing here" line="That page doesn’t exist, or it has moved." />;
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
