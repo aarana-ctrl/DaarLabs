@@ -13,6 +13,8 @@ export type Project = {
   features?: FeatureGroup[];
   /** The everyday fear it goes after: what the studio's name means, one product at a time. */
   fear: string;
+  /** How it is each of the three VALUES, in their order. */
+  values: [clear: string, exact: string, safe: string];
   /** One sentence in plain words: what it is and the problem it answers. Used in lists. */
   line: string;
   /** A still of its working copy (src/components/live), for the places too small to run it in. */
@@ -28,6 +30,9 @@ export type Project = {
   year: string;
 };
 
+/** What every product here is, whatever it does: the three points of the trident, none before another. */
+export const VALUES = ["Clear", "Exact", "Safe"] as const;
+
 export type FeatureGroup = {
   title: string;
   blurb?: string;
@@ -39,6 +44,11 @@ export const projects: Project[] = [
     slug: "liquid",
     name: "Liquid",
     fear: "Graduating a term late",
+    values: [
+      "Four windows and twelve tabs become one plan.",
+      "Credits come from the student's own degree audit. Nothing is guessed.",
+      "It never asks for a NetID, a password or a 2FA code.",
+    ],
     cover: "/projects/liquid.jpg",
     tag: "Web / React",
     category: "Web",
@@ -146,6 +156,11 @@ export const projects: Project[] = [
     slug: "tabs",
     name: "Tabs",
     fear: "Money between friends",
+    values: [
+      "One running ledger, the same on iPhone and the web.",
+      "A night can't be settled until it nets to $0.",
+      "Every player marks themselves settled before the night is closed.",
+    ],
     cover: "/projects/tabs.jpg",
     tag: "iOS & Web / Swift",
     category: "iOS",
@@ -242,6 +257,11 @@ export const projects: Project[] = [
     slug: "taskflow",
     name: "TaskFlow",
     fear: "The deadline you forgot",
+    values: [
+      "Type “CS hw tuesday at 11pm” and it knows when that is.",
+      "One assignment from two places is counted once.",
+      "Google or Apple sign-in, so there is no password to lose.",
+    ],
     cover: "/projects/taskflow.jpg",
     tag: "Web / React",
     category: "Tool",
@@ -318,6 +338,11 @@ export const projects: Project[] = [
     slug: "ridepool",
     name: "RidePool",
     fear: "Having no way to get there",
+    values: [
+      "Ask for a seat in someone's car with one tap.",
+      "Every ride says how many seats it has.",
+      "Only a school email address gets you in.",
+    ],
     cover: "/projects/ridepool.jpg",
     tag: "iOS / Swift",
     category: "iOS",
@@ -343,6 +368,11 @@ export const projects: Project[] = [
     slug: "daarforce",
     name: "DaarForce",
     fear: "Getting hacked on day one",
+    values: [
+      "Every finding in plain English, with the exact fix.",
+      "The code and the live site are checked against each other.",
+      "It won't probe a site until its owner proves it is theirs.",
+    ],
     cover: "/projects/daarforce.jpg",
     tag: "Web / TypeScript",
     category: "Tool",
@@ -437,6 +467,11 @@ export const projects: Project[] = [
     slug: "suits-ai",
     name: "Suits AI",
     fear: "Breaking a rule you never read",
+    values: [
+      "Legal questions answered in plain English.",
+      "Every claim links to the source it came from.",
+      "High-stakes questions go to an attorney, not to a guess.",
+    ],
     cover: "/projects/suits-ai.jpg",
     tag: "Web / RAG",
     category: "Research",

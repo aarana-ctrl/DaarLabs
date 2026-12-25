@@ -3,8 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Live } from "@/components/live/Live";
 import { projects, type Project } from "@/lib/projects-data";
 import { reducedMotion } from "./hooks";
-import { State } from "./Points";
-import { vtName } from "./project";
+import { stateOf, vtName } from "./project";
 import { SHEETS, tear } from "./tear";
 
 type Hole = { p: Project; key: number; y: number };
@@ -62,9 +61,7 @@ export function Built() {
               <span className="bt-name" style={{ viewTransitionName: vtName(p) }}>
                 {p.name}
               </span>
-              <span className="bt-state">
-                <State p={p} />
-              </span>
+              <span className="bt-state">{stateOf(p)}</span>
               <span className="bt-line">{p.line}</span>
             </Link>
           </li>
