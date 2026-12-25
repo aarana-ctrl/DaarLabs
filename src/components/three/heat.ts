@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createPass, createSheet, NOISE_GLSL, pass } from "./live";
+import { compile, createPass, createSheet, NOISE_GLSL, pass } from "./live";
 import { ART, type createTrident, type TridentMaps } from "./trident-live";
 
 /*
@@ -211,7 +211,7 @@ export function createHeat(
   return {
     texture: target.texture,
     async ready(camera: THREE.Camera) {
-      await Promise.all([screen.ready(renderer, fall), renderer.compileAsync(solid, camera)]);
+      await Promise.all([screen.ready(renderer, fall), compile(renderer, solid, camera)]);
       screen.render(renderer, fall, fallen);
       fall.dispose();
       renderer.setRenderTarget(null);

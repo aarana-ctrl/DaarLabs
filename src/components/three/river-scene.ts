@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { createBolts } from "./bolts";
 import { createHeat } from "./heat";
 import { createLiquid, type Drop } from "./liquid";
-import { createPass, known, live, NOISE_GLSL, pass } from "./live";
+import { compile, createPass, known, live, NOISE_GLSL, pass } from "./live";
 import { createSky } from "./sky";
 import {
   ART,
@@ -175,7 +175,7 @@ export async function mountRiver(o: {
     bolts.ready(renderer),
     screen.ready(renderer, split),
     screen.ready(renderer, page),
-    renderer.compileAsync(solid, camera),
+    compile(renderer, solid, camera),
     o.settled,
   ]);
   known(renderer);

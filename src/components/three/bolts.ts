@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createSheet, pass } from "./live";
+import { compile, createSheet, pass } from "./live";
 
 /*
  * Lightning between two points, in page pixels. Each stroke is a jagged path whose shape re-forms
@@ -186,7 +186,7 @@ export function createBolts() {
       rt.setSize(Math.round(w * ratio), Math.round(h * ratio));
     },
     mesh: light,
-    ready: (renderer: THREE.WebGLRenderer) => renderer.compileAsync(scene, cam),
+    ready: (renderer: THREE.WebGLRenderer) => compile(renderer, scene, cam),
     /** Work out what was struck since begin(). Before the scene its light stands in is drawn. */
     draw(renderer: THREE.WebGLRenderer) {
       light.visible = n > 0;
