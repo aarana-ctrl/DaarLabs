@@ -40,7 +40,7 @@ const DEMOS: Record<string, Demo | undefined> = {
   },
   tabs: {
     load: () => import("./Tabs"),
-    about: "Start a session and log the last player.",
+    about: "Start a session, log the last player on their phone, then settle it.",
   },
   taskflow: {
     load: () => import("./TaskFlow"),
@@ -217,6 +217,7 @@ export function Live({ p, lead = false }: { p: Project; lead?: boolean }) {
               strokeLinejoin="round"
             />
           </svg>
+          <b />
           <i />
         </span>
       </div>

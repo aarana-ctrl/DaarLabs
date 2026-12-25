@@ -1,21 +1,12 @@
-import {
-  ChevronLeft,
-  ChevronRight,
-  Moon,
-  Pencil,
-  Play,
-  Plus,
-  Sun,
-  TriangleAlert,
-} from "lucide-react";
+import { Moon, Pencil, Plus, Sun, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Device } from "./Device";
 import { money, useReorder } from "./kit";
+import { TabsPhone } from "./TabsPhone";
 import "./tabs.css";
 
-type Player = { id: string; name: string; all: number; admin?: boolean; guest?: boolean };
-type Night = Record<string, number | null>;
-type Edit = { id: string; on: "web" | "phone" } | null;
+export type Player = { id: string; name: string; all: number; admin?: boolean; guest?: boolean };
+export type Night = Record<string, number | null>;
 
 /** Every table nets to zero, this one too. */
 const PLAYERS: Player[] = [
@@ -43,14 +34,14 @@ const dayOf = (i: number) =>
     timeZone: "UTC",
   });
 
-const tone = (n: number) => (Math.abs(n) < 0.005 ? "even" : n > 0 ? "up" : "down");
-const cents = (n: number) => Math.round(n * 100) / 100;
+export const tone = (n: number) => (Math.abs(n) < 0.005 ? "even" : n > 0 ? "up" : "down");
+export const cents = (n: number) => Math.round(n * 100) / 100;
 
 export default function Tabs() {
   const [players, setPlayers] = useState(PLAYERS);
   const [night, setNight] = useState<Night | null>(null);
   const [page, setPage] = useState<"table" | "stats">("table");
-  const [edit, setEdit] = useState<Edit>(null);
+  const [edit, setEdit] = useState<string | null>(null);
   const [fund, setFund] = useState(0.35);
   const [asked, setAsked] = useState(false);
   const [dark, setDark] = useState(true);
@@ -90,21 +81,18 @@ export default function Tabs() {
   const ranked = players.filter((p) => !p.guest).sort((a, b) => b.all - a.all);
   const guests = players.filter((p) => p.guest);
   const board = useReorder<HTMLDivElement>(night ? "" : ranked.map((p) => p.id).join());
-  const web = {
-    edit: edit?.on === "web" ? edit.id : null,
-    open: (id: string) => setEdit({ id, on: "web" }),
-  };
-  const phone = {
-    edit: edit?.on === "phone" ? edit.id : null,
-    open: (id: string) => setEdit({ id, on: "phone" }),
-  };
-  const shut = () => setEdit(null);
 
-  const entry = (p: Player, at: typeof web) =>
-    at.edit === p.id ? (
-      <Log key={p.id} p={p} now={night![p.id]!} save={(n) => log(p.id, n)} shut={shut} />
+  const entry = (p: Player) =>
+    edit === p.id ? (
+      <Log
+        key={p.id}
+        p={p}
+        now={night![p.id]!}
+        save={(n) => log(p.id, n)}
+        shut={() => setEdit(null)}
+      />
     ) : (
-      <button type="button" className="tb-row" key={p.id} onClick={() => at.open(p.id)}>
+      <button type="button" className="tb-row" key={p.id} onClick={() => setEdit(p.id)}>
         <Face p={p} />
         <span className="tb-who">
           {p.name}
@@ -181,11 +169,11 @@ export default function Tabs() {
                 <>
                   {balance}
                   <h5>Submitted</h5>
-                  <div className="tb-card tb-list">{inPlay.map((p) => entry(p, web))}</div>
+                  <div className="tb-card tb-list">{inPlay.map((p) => entry(p))}</div>
                   {waiting.length > 0 && (
                     <>
                       <h5>Waiting for</h5>
-                      <div className="tb-card tb-list">{waiting.map((p) => entry(p, web))}</div>
+                      <div className="tb-card tb-list">{waiting.map((p) => entry(p))}</div>
                     </>
                   )}
                   {asked && !even ? (
@@ -257,53 +245,14 @@ export default function Tabs() {
         </div>
       </Device>
 
-      <Device
-        kind="phone"
-        data-tilt=""
-        className="tb-phone"
-        bar="light"
-        role="group"
-        aria-label="The same table on an iPhone"
-      >
-        <div className="tb">
-          <div className="tb-body">
-            {night ? (
-              <>
-                <h4>Session 10</h4>
-                {balance}
-                <h5>Submitted</h5>
-                <div className="tb-each">{inPlay.map((p) => entry(p, phone))}</div>
-                {waiting.length > 0 && <h5>Waiting for</h5>}
-                <div className="tb-each">{waiting.map((p) => entry(p, phone))}</div>
-              </>
-            ) : (
-              <>
-                <span className="tb-round" aria-hidden>
-                  <ChevronLeft />
-                </span>
-                <h4>Poker Club</h4>
-                <button type="button" className="tb-go" onClick={begin}>
-                  <Play aria-hidden /> Start New Session
-                </button>
-                <h5>Players</h5>
-                <div className="tb-each">
-                  {ranked.map((p, i) => (
-                    <div className="tb-row" key={p.id}>
-                      <small data-n={i + 1}>{i + 1}</small>
-                      <span className="tb-who">
-                        {p.name}
-                        <small>All-time</small>
-                      </span>
-                      <b data-t={tone(p.all)}>{money(p.all)}</b>
-                      <ChevronRight aria-hidden />
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </Device>
+      {/* the last player's own iPhone, on the same table */}
+      <TabsPhone
+        me={players.find((p) => p.id === "an")!}
+        players={[...players].sort((a, b) => b.all - a.all)}
+        night={night}
+        net={net}
+        log={(n) => log("an", n)}
+      />
     </div>
   );
 }
