@@ -19,14 +19,22 @@ export const landed = () =>
       .map((a) => a.finished.catch(() => undefined)),
   );
 
+/** Hand a canvas's graphics memory back at once. A browser allows a page only so many, and Safari ends the oldest. */
+const release = (canvas: HTMLCanvasElement) =>
+  canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+
+/** How often a scene the browser has ended is started again before the still picture takes over. */
+const TRIES = 3;
+
 /**
  * Mounts a live scene on a canvas once its code and pictures are in. "wait" until then, "on" while
  * it runs, "off" when the device can't run it: the page underneath is complete either way.
+ *
+ * A canvas is used by one scene only: two on the same one wipe each other's pictures, so a second
+ * start (React in development, or a browser that took the graphics away) gets a canvas of its own.
  */
 export function useStage<H extends { destroy: () => void }>(
   mount: (canvas: HTMLCanvasElement, reduced: boolean) => Promise<H>,
-  /** For a scene further down: set it up in a quiet moment, or when the page is on its way to it. */
-  far = false,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const handle = useRef<H | null>(null);
@@ -34,48 +42,74 @@ export function useStage<H extends { destroy: () => void }>(
   const mountRef = useRef(mount);
   useEffect(() => {
     let gone = false;
+    let tries = 0;
     let late: number | undefined;
-    const canvas = canvasRef.current;
-    const start = (canvas: HTMLCanvasElement) => {
-      late = window.setTimeout(() => {
-        if (!handle.current && !gone) setGl("off");
-      }, 12000);
+    let again: number | undefined;
+    let end: (() => void) | null = null;
+
+    const start = () => {
+      let canvas = canvasRef.current;
+      if (gone || !canvas) return;
+      if (canvas.dataset.used !== undefined) {
+        const fresh = canvas.cloneNode() as HTMLCanvasElement;
+        canvas.replaceWith(fresh);
+        canvasRef.current = canvas = fresh;
+      }
+      canvas.dataset.used = "";
+      const own = canvas;
+      let over = false;
+      const lost = () => {
+        end?.();
+        if (gone) return;
+        setGl("wait");
+        if (++tries < TRIES) again = window.setTimeout(start, 250);
+        else setGl("off");
+      };
+      own.addEventListener("webglcontextlost", lost);
+      const finish = () => {
+        if (over) return;
+        over = true;
+        own.removeEventListener("webglcontextlost", lost);
+        // one still being set up is cleared away when it is done (below): pulling it out halfway breaks it
+        if (!handle.current) return;
+        handle.current.destroy();
+        handle.current = null;
+        release(own);
+      };
+      end = finish;
+      const wait = () => {
+        // a page opened in the background isn't slow, it just hasn't been drawn yet
+        if (document.hidden) late = window.setTimeout(wait, 4000);
+        else if (!handle.current && !over) setGl("off");
+      };
+      window.clearTimeout(late);
+      late = window.setTimeout(wait, 12000);
       mountRef
-        .current(canvas, reducedMotion())
+        .current(own, reducedMotion())
         .then((h) => {
-          if (gone) return h.destroy();
+          if (over) {
+            h.destroy();
+            return release(own);
+          }
           handle.current = h;
           setGl("on");
         })
         .catch((e: unknown) => {
+          release(own);
+          if (over) return;
           if (import.meta.env.DEV) console.error(e);
-          if (!gone) setGl("off");
+          finish();
+          setGl("off");
         });
     };
-    let quiet: number | undefined;
-    const now = () => {
-      io.disconnect();
-      window.clearTimeout(quiet);
-      if (!gone) start(canvas!);
-    };
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e?.isIntersecting) now();
-      },
-      { rootMargin: "60% 0px" },
-    );
-    if (canvas && far) {
-      io.observe(canvas);
-      quiet = window.setTimeout(now, 1600);
-    } else if (canvas) start(canvas);
+    // not until React has settled: in development it sets a page up, takes it down and sets it up again
+    again = window.setTimeout(start, 0);
     return () => {
       gone = true;
-      io.disconnect();
-      window.clearTimeout(quiet);
       window.clearTimeout(late);
-      handle.current?.destroy();
-      handle.current = null;
+      window.clearTimeout(again);
+      end?.();
     };
-  }, [far]);
+  }, []);
   return { canvasRef, gl, handle };
 }
