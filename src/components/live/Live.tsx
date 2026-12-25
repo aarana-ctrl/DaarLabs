@@ -7,7 +7,9 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
+import { reducedMotion } from "@/components/site/hooks";
 import type { Project } from "@/lib/projects-data";
+import { show, SHOWS } from "./demo";
 
 /*
  * A product, working, where its picture would be. Each one is the product's own screens with made-up
@@ -96,6 +98,50 @@ export function Live({ p, lead = false }: { p: Project; lead?: boolean }) {
       io.disconnect();
     };
   }, [demo]);
+  // it shows its main job once when it is first properly in view; a touch anywhere in it ends that
+  const tipRef = useRef<HTMLSpanElement>(null);
+  const run = useRef<AbortController | null>(null);
+  const seen = useRef(false);
+  const [playing, setPlaying] = useState(false);
+  /** Starts it from fresh each time it is played again. */
+  const [take, setTake] = useState(0);
+  const play = () => {
+    const steps = SHOWS[p.slug];
+    if (!steps || run.current) return;
+    if (seen.current) setTake((n) => n + 1);
+    seen.current = true;
+    const mine = new AbortController();
+    run.current = mine;
+    setPlaying(true);
+    window.setTimeout(() => {
+      if (!ref.current || !tipRef.current) return;
+      void show(ref.current, tipRef.current, steps, mine.signal).then(() => {
+        if (run.current === mine) run.current = null;
+        setPlaying(false);
+      });
+    }, 500);
+  };
+  const stop = () => run.current?.abort();
+  const playRef = useRef(play);
+  useEffect(() => {
+    playRef.current = play;
+  });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !App) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) run.current?.abort();
+        else if (e.intersectionRatio > 0.6 && !seen.current && !reducedMotion()) playRef.current();
+      },
+      { threshold: [0, 0.62] },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      run.current?.abort();
+    };
+  }, [App]);
   if (!demo) return null;
   const still = (
     <picture>
@@ -117,17 +163,45 @@ export function Live({ p, lead = false }: { p: Project; lead?: boolean }) {
         role="group"
         aria-label={`${p.name}, a working copy`}
         data-used={used ? "" : undefined}
-        onPointerDown={() => setUsed(true)}
-        onFocus={() => setUsed(true)}
+        onPointerDown={() => {
+          seen.current = true;
+          stop();
+          setUsed(true);
+        }}
+        onKeyDown={() => {
+          seen.current = true;
+          stop();
+        }}
+        onFocus={() => {
+          // an app moves the focus itself as it is shown; only the reader's own counts
+          if (run.current) return;
+          seen.current = true;
+          setUsed(true);
+        }}
       >
         {App ? (
           <Safe still={still}>
-            <App />
+            <App key={take} />
           </Safe>
         ) : (
           still
         )}
+        <span className="lv-tip" ref={tipRef} data-on={playing ? "" : undefined} aria-hidden>
+          <i />
+          <i />
+        </span>
       </div>
+      {App && (
+        <button
+          type="button"
+          className="lv-sign"
+          data-playing={playing ? "" : undefined}
+          onClick={playing ? stop : play}
+        >
+          <i aria-hidden />
+          {playing ? "Showing you. Tap to take over" : "Live. Try it, or watch the demo"}
+        </button>
+      )}
       <figcaption className="lv-cap">
         <strong>Try it.</strong> {demo.about}{" "}
         <span>{demo.real ? "Nothing" : "Made-up data, nothing"} is saved.</span>
