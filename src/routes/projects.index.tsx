@@ -1,5 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Poster } from "@/components/site/Poster";
 import { early, landed, useStage } from "@/components/site/useStage";
 import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
@@ -7,14 +8,12 @@ import { Ground } from "@/components/site/Ground";
 import { siteHead } from "@/components/site/head";
 import { reducedMotion, useScripted } from "@/components/site/hooks";
 import { liveProjects, word, Word } from "@/components/site/project";
-import { CHOICES, WorkList } from "@/components/site/WorkList";
+import { CHOICES, shownOf, WorkList } from "@/components/site/WorkList";
 import type { RiverHandle } from "@/components/three/river-scene";
 import { projects } from "@/lib/projects-data";
 import workCss from "@/styles/work.css?url";
 
 const COUNT = `${Word(projects.length)} products, ${word(liveProjects.length)} of them live.`;
-/** What the trident is for. */
-const SAY = `${Word(projects.length)} everyday fears, and what I built to go after each one. ${Word(liveProjects.length)} are live.`;
 
 export const Route = createFileRoute("/projects/")({
   // a way in can ask for one platform only: /projects?on=iOS
@@ -35,17 +34,15 @@ const scene = early(() => import("@/components/three/river-scene"));
 function Work() {
   const rootRef = useScripted<HTMLDivElement>();
   const pageRef = useRef<HTMLElement>(null);
-  const stageRef = useRef<HTMLElement>(null);
-  /** The one being pointed at. */
+  /** The name being pointed at, and the product on screen, by their places in the list. */
   const [hover, setHover] = useState<number | null>(null);
-  /** The one the lightning has called out by itself. */
-  const [called, setCalled] = useState<number | null>(null);
-  const on = hover ?? called;
-  /** The tool being followed down the river. */
+  const [at, setAt] = useState(0);
   const { on: asked } = Route.useSearch();
+  /** What the list is narrowed to. */
   const [tool, setTool] = useState<number | null>(() =>
     asked ? CHOICES.findIndex((c) => c.on === asked) : null,
   );
+  const shown = shownOf(tool);
   const { canvasRef, gl, handle } = useStage<RiverHandle>(async (canvas, reduced) => {
     const { mountRiver } = await scene();
     const page = pageRef.current!;
@@ -53,50 +50,44 @@ function Work() {
       canvas,
       reduced,
       page,
-      stage: stageRef.current!,
+      spear: page.querySelector<HTMLElement>(".dl-poster img")!,
       settled: landed(),
-      names: () => [...page.querySelectorAll<HTMLElement>(".wk-name")],
+      names: () => [...page.querySelectorAll<HTMLElement>(".wk-index a")],
       products: () => [...page.querySelectorAll<HTMLElement>(".wl-item > .lv")],
     });
   });
   useEffect(() => {
-    if (gl === "on") handle.current?.aim(on);
-  }, [on, gl, handle]);
+    if (gl === "on") handle.current?.aim(hover);
+  }, [hover, gl, handle]);
 
-  // once round, each name is struck in turn; pointing at anything takes over for good
-  const taken = useRef(false);
+  // once, as the page opens, it strikes the name of the product it stands beside
   useEffect(() => {
     if (gl !== "on" || reducedMotion()) return;
-    let i = -1;
-    const next = () => {
-      if (taken.current) return;
-      i++;
-      setCalled(i < projects.length ? i : null);
-      if (i < projects.length) timer = window.setTimeout(next, 1150);
+    const on = window.setTimeout(() => setHover((h) => h ?? 0), 900);
+    const off = window.setTimeout(() => setHover((h) => (h === 0 ? null : h)), 1900);
+    return () => {
+      window.clearTimeout(on);
+      window.clearTimeout(off);
     };
-    let timer = window.setTimeout(next, 1700);
-    return () => window.clearTimeout(timer);
   }, [gl]);
 
-  const letGo = useRef<number | undefined>(undefined);
-  const aim = (i: number | null) => {
-    window.clearTimeout(letGo.current);
-    taken.current = true;
-    setCalled(null);
-    // crossing from one name to the next shouldn't let the light drop
-    if (i === null) letGo.current = window.setTimeout(() => setHover(null), 220);
-    else setHover(i);
-  };
-
-  // past the first screen the nav stands on a ground of its own again
+  // the index says which one is on screen
+  const indexRef = useRef<HTMLUListElement>(null);
   useEffect(() => {
+    const items = [...pageRef.current!.querySelectorAll(".wl-item")];
+    setAt(0);
     const io = new IntersectionObserver(
-      ([e]) => rootRef.current?.toggleAttribute("data-below", !e?.isIntersecting),
-      { rootMargin: "-180px 0px 0px 0px" },
+      (es) => es.forEach((e) => e.isIntersecting && setAt(items.indexOf(e.target))),
+      { rootMargin: "-45% 0px -54% 0px" },
     );
-    io.observe(stageRef.current!);
+    items.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [rootRef]);
+  }, [tool]);
+  useEffect(() => {
+    const ul = indexRef.current!;
+    const a = ul.children[at] as HTMLElement | undefined;
+    if (a) ul.scrollTo({ left: a.offsetLeft - ul.clientWidth / 2 + a.offsetWidth / 2 });
+  }, [at]);
 
   return (
     <div className="dl wk" ref={rootRef} data-gl={gl}>
@@ -105,66 +96,55 @@ function Work() {
         <div className="wk-behind" aria-hidden>
           <canvas className="wk-canvas" ref={canvasRef} />
         </div>
-        <section
-          className="wk-stage"
-          ref={stageRef}
-          data-aim={hover === null ? undefined : ""}
-          aria-labelledby="wk-h"
-        >
+        <div className="wk-stage" aria-hidden>
           <Poster gl={gl} ring={false} />
-          <ul className="wk-names">
-            {projects.map((p, i) => {
-              const letters = [...p.name];
-              return (
-                <li key={p.slug}>
-                  <Link
-                    to="/projects/$slug"
-                    params={{ slug: p.slug }}
-                    viewTransition
-                    className="wk-name"
-                    data-on={on === i ? "" : undefined}
-                    onPointerEnter={(e) => e.pointerType === "mouse" && aim(i)}
-                    onPointerLeave={(e) => e.pointerType === "mouse" && aim(null)}
-                    onFocus={(e) => e.currentTarget.matches(":focus-visible") && aim(i)}
-                    onBlur={() => aim(null)}
-                  >
-                    <span className="wk-word" data-word>
-                      <span className="dl-sr">{p.name}</span>
-                      <span aria-hidden>
-                        {letters.map((c, k) => (
-                          <i
-                            key={k}
-                            style={{ "--i": i < 3 ? letters.length - 1 - k : k } as CSSProperties}
-                          >
-                            {c === " " ? "\u00a0" : c}
-                          </i>
-                        ))}
-                      </span>
-                    </span>
-                    <span className="wk-fear">{p.fear}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="wk-foot">
-            <div className="wk-say">
-              <h1 id="wk-h" data-on={on === null ? "" : undefined}>
-                <span className="dl-sr">Work. </span>
-                {SAY}
-              </h1>
-              {projects.map((p, i) => (
-                <p key={p.slug} data-on={on === i ? "" : undefined} aria-hidden={on !== i}>
-                  {p.line}
-                </p>
-              ))}
+        </div>
+        <section id="list" aria-labelledby="wk-h">
+          <div className="wk-index">
+            <div className="dl-wrap">
+              <nav aria-label="Products">
+                <ul ref={indexRef}>
+                  {shown.map((p, i) => (
+                    <li key={p.slug}>
+                      <a
+                        href={`#${p.slug}`}
+                        aria-current={at === i ? "true" : undefined}
+                        onPointerEnter={(e) => e.pointerType === "mouse" && setHover(i)}
+                        onPointerLeave={() => setHover(null)}
+                        onFocus={(e) => e.currentTarget.matches(":focus-visible") && setHover(i)}
+                        onBlur={() => setHover(null)}
+                      >
+                        {p.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <label className="wk-by">
+                <span className="dl-sr">Show products by platform or tool</span>
+                <select
+                  value={tool ?? ""}
+                  onChange={(e) => setTool(e.target.value === "" ? null : Number(e.target.value))}
+                >
+                  <option value="">All {word(projects.length)}</option>
+                  {CHOICES.map((c, i) => (
+                    <option key={c.name} value={i}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown aria-hidden />
+              </label>
             </div>
-            <a className="dl-btn" href="#list">
-              See all {word(projects.length)}
-            </a>
+          </div>
+          <div className="dl-wrap wl">
+            <h1 id="wk-h" className="wl-title">
+              <span className="dl-sr">Work. </span>
+              {tool === null ? COUNT : `${Word(shown.length)} ${CHOICES[tool]!.held}.`}
+            </h1>
+            <WorkList shown={shown} />
           </div>
         </section>
-        <WorkList tool={tool} follow={setTool} />
         <ContactClose />
       </main>
       <Ground over="heat">

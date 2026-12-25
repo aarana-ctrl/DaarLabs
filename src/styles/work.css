@@ -1,10 +1,6 @@
 /* page: work · signature: one storm, split open from the trident down, with every product standing in the split */
-/* one screen with all six names and fears on it, then all six working, in one river */
+/* one list: the trident stands beside its first product, and its names stay in reach all the way down */
 
-.wk:not([data-below]) .dl-nav[data-solid] {
-  background-color: transparent;
-  border-color: transparent;
-}
 /* the scene stands behind the whole page, first screen to last (river-scene.ts) */
 .wk-page {
   position: relative;
@@ -28,206 +24,156 @@
 .wk[data-gl="on"] .wk-canvas {
   opacity: 1;
 }
+/* the trident, beside the first product or over it */
 .wk-stage {
-  position: relative;
+  position: absolute;
+  inset: 0 0 auto;
   height: 100svh;
-  min-height: 620px;
-  touch-action: pan-y;
-  user-select: none;
+  min-height: 700px;
+  pointer-events: none;
 }
 .wk .dl-poster {
-  --cx: 50cqw;
-  --u: min(56cqh, 36cqw);
-  --cy: calc(92px + 0.75 * var(--u));
+  /* the red under the first product is behind it */
+  background: none;
+  --in: min(100cqw - 2 * var(--gutter), var(--max));
+  --u: min(47cqh, 0.265 * var(--in));
+  --cx: calc(50cqw - 0.5 * var(--in) + 0.352 * var(--in));
+  --cy: calc(var(--top) + 0.8 * var(--u));
 }
-@media (max-width: 860px) {
-  .wk .dl-poster {
-    --u: min(46cqw, 21cqh);
-    --cy: calc(88px + 0.745 * var(--u));
-    --cut: 61%;
-    --cut-end: 69%;
-  }
+.wk {
+  --bar: 54px;
+  --top: calc(var(--nav-h) + var(--bar) + 26px);
 }
-/* the six names, three a side */
-.dl .wk-names {
-  position: absolute;
-  inset: calc(var(--nav-h) + 9svh) var(--gutter) auto;
-  height: 52svh;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: repeat(3, 1fr);
-  grid-auto-flow: column;
-  pointer-events: none;
-}
-.wk-names li {
-  display: grid;
-  align-content: center;
-  justify-items: start;
-}
-.wk-names li:nth-child(n + 4) {
-  justify-items: end;
-  text-align: right;
-}
-.wk-name {
-  display: inline-grid;
-  gap: 4px;
-  padding: 16px 0;
-  pointer-events: auto;
-}
-.wk-word {
-  display: block;
-  font-size: clamp(34px, 4vw, 68px);
-  font-weight: 250;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  white-space: nowrap;
-}
-.wk-word i {
-  display: inline-block;
-  font-style: normal;
-  font-variation-settings: "SHRP" 0;
-  transition:
-    font-variation-settings 420ms var(--ease-out),
-    text-shadow 420ms var(--ease-out),
-    color 300ms var(--ease-out);
-  transition-delay: calc(var(--i) * 22ms);
-}
-.wk-fear {
-  font-size: 16px;
-  font-weight: 350;
-  color: var(--fg-2);
-  transition: color 300ms var(--ease-out);
-}
-.wk-names li {
-  transition:
-    opacity 320ms var(--ease-out),
-    transform 520ms var(--ease-out);
-}
-.wk-stage[data-aim] .wk-name:not([data-on]) .wk-word i {
-  color: var(--fg-2);
-}
-.wk-name[data-on] .wk-word i {
-  color: var(--fg);
-  font-variation-settings: "SHRP" 100;
-  text-shadow:
-    0 0 1px var(--fg),
-    0 0 28px var(--bolt-glow);
-}
-.wk-name[data-on] .wk-fear {
-  color: var(--fg);
+.wk .wl-item {
+  scroll-margin-top: 44px;
 }
 
-/* what is said at the foot: the studio, or the product the light is on */
-.wk-foot {
-  position: absolute;
-  z-index: 1;
-  inset: auto var(--gutter) max(4svh, 28px);
+/* the names, in reach the whole way down */
+.wk-index {
+  position: sticky;
+  z-index: 30;
+  top: var(--nav-h);
+  border-bottom: 1px solid transparent;
+  transition:
+    transform 300ms var(--ease-out),
+    background-color 220ms var(--ease-out),
+    border-color 220ms var(--ease-out);
+}
+.wk #list {
+  padding-top: var(--nav-h);
+}
+.wk:has(.dl-nav[data-solid]) .wk-index {
+  background-color: var(--bg);
+  border-color: var(--rule);
+}
+.wk .dl-nav {
+  border-color: transparent;
+}
+/* it goes up with the nav, and comes back down with it */
+.wk:has(.dl-nav[data-hidden]:not(:focus-within)) .wk-index {
+  transform: translateY(calc(-1 * var(--nav-h)));
+}
+.wk-index > div {
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
-  gap: 32px;
-  pointer-events: none;
+  gap: 20px;
+  height: var(--bar);
 }
-.wk-foot > * {
-  pointer-events: auto;
+.wk-index nav {
+  min-width: 0;
 }
-.wk-say {
-  display: grid;
-  align-items: end;
-  width: min(340px, 100%);
+.wk-index ul {
+  position: relative;
+  display: flex;
+  gap: clamp(20px, 2.1vw, 34px);
+  overflow: auto hidden;
+  scrollbar-width: none;
+  padding-right: 24px;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
 }
-.wk-say > * {
-  grid-area: 1 / 1;
-  font-size: clamp(18px, 1.45vw, 22px);
-  font-weight: 300;
-  line-height: 1.38;
-  letter-spacing: -0.01em;
-  text-wrap: pretty;
+.wk-index li {
+  flex: none;
+}
+.wk-index a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--bar);
+  font-size: 18px;
+  color: var(--fg-2);
   transition:
-    opacity 260ms var(--ease-out),
-    filter 260ms var(--ease-out),
-    transform 420ms var(--ease-out);
+    color 220ms var(--ease-out),
+    text-shadow 220ms var(--ease-out);
 }
-.wk-say > :not([data-on]) {
-  opacity: 0;
-  filter: blur(6px);
-  transform: translateY(8px);
+.wk-index a[aria-current] {
+  color: var(--fg);
+}
+.wk-index a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 5px;
+  height: 12px;
+  background: var(--bolt-line) 0 50% repeat-x;
+  clip-path: inset(-6px 100% -6px 0);
+  transition: clip-path 320ms var(--ease-out);
+}
+.wk-index a[aria-current]::after {
+  clip-path: inset(-6px 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wk-index a:hover {
+    color: var(--fg);
+    text-shadow: 0 0 18px var(--bolt-glow);
+  }
+}
+.wk-by {
+  position: relative;
+  flex: none;
+}
+.dl .wk-by select {
+  appearance: none;
+  height: 40px;
+  padding: 0 38px 0 16px;
+  border: 1px solid var(--rule-2);
+  border-radius: 99px;
+  color: var(--fg);
+  background: var(--bg);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.wk-by svg {
+  position: absolute;
+  right: 13px;
+  top: 12px;
+  width: 16px;
+  height: 16px;
   pointer-events: none;
-}
-
-@media (max-width: 860px) {
-  .dl .wk-names {
-    inset: auto var(--gutter) 184px;
-    height: auto;
-    grid-template-columns: 1fr;
-    grid-template-rows: none;
-    grid-auto-flow: row;
-  }
-  .wk-names li:nth-child(n) {
-    justify-items: stretch;
-    text-align: left;
-  }
-  .wk-name {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    padding: 7px 0;
-    min-height: 44px;
-  }
-  .wk-word {
-    font-size: 30px;
-  }
-  .wk-fear {
-    font-size: 13px;
-  }
-  .wk-say > * {
-    font-size: 16px;
-  }
-  .wk-foot {
-    bottom: 24px;
-    flex-direction: column;
-    align-items: start;
-    gap: 14px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wk-word i,
-  .wk-say > * {
-    transition-duration: 1ms;
-    transition-delay: 0s;
-  }
-  .wk-say > :not([data-on]) {
-    transform: none;
-    filter: none;
+  .wk-index,
+  .wk-index a::after {
+    transition: none;
   }
 }
 
 /* =========================================================================
-   The six products, standing in the river (WorkList.tsx)
+   The products, standing in the river (WorkList.tsx)
    ========================================================================= */
 .wl {
   --gap: 84px;
   --aside: calc(100% * 0.31 - var(--gap) / 2);
-  padding-top: clamp(40px, 7svh, 88px);
-}
-.wl-head {
-  display: grid;
-  gap: 26px;
+  --say: clamp(25px, 2.05vw, 36px);
+  position: relative;
+  padding-top: 26px;
 }
 .wl-title {
-  font-family: var(--display);
-  font-size: clamp(38px, 6.4vw, 100px);
-  font-weight: 400;
-  line-height: 0.92;
-  letter-spacing: -0.035em;
-  margin-left: -0.03em;
-}
-.wl .dl-choice button {
-  border-width: 1.5px;
-  font-weight: 600;
-}
-.wl-items {
-  margin-top: clamp(56px, 9svh, 100px);
+  font-size: var(--say);
+  font-weight: 300;
+  line-height: 1.18;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
 }
 .wl-item {
   position: relative;
@@ -244,7 +190,7 @@
   grid-template-columns: minmax(0, 0.31fr) minmax(0, 0.69fr);
 }
 .wl-item > .lv {
-  --live-h: clamp(420px, 40vw, 690px);
+  --live-h: clamp(420px, min(40vw, 100svh - 210px), 690px);
   grid-row: 1;
 }
 .wl-item[data-side="left"] > .lv {
@@ -328,7 +274,6 @@
   display: none;
 }
 /* buttons keep a ground of their own, for where the river passes behind them */
-.wl .dl-choice button:not([aria-pressed="true"]),
 .wl-act .dl-btn:not(.dl-btn-primary) {
   background: var(--bg);
 }
@@ -351,15 +296,71 @@
   .wl-text {
     padding-left: 48px;
   }
+  .wl-item:first-child .wl-text {
+    padding-left: 0;
+  }
   .wl-item[data-side] > .lv::before {
     inset: -30px -30vw;
   }
 }
-/* over the words' own column, clear of where the split opens */
+/* the first one: its words, the trident, and the product, on one screen */
 @media (min-width: 1101px) {
-  .wl-head {
-    grid-template-columns: minmax(0, 0.69fr) minmax(0, 0.31fr);
-    column-gap: var(--gap);
+  .wl-title {
+    position: absolute;
+    width: 23%;
+  }
+  .wl .wl-item:first-child {
+    grid-template-columns: minmax(0, 0.235fr) minmax(0, 0.235fr) minmax(0, 0.53fr);
+    column-gap: 0;
+  }
+  .wl-item:first-child > .wl-text {
+    align-self: end;
+    padding-top: calc(var(--say) * 4.4);
+  }
+  .wl-item:first-child > .lv {
+    --live-h: clamp(420px, 100svh - var(--top) - 104px, 760px);
+    grid-column: 3;
+    /* it has the page's margin too: the red runs on under it to the edge */
+    margin-right: calc(-1 * min(var(--gutter), 90px));
+  }
+}
+/* less room: the words come up under the line above them, so that all of it is still on one screen */
+@media (min-width: 1101px) and (max-width: 1499px), (min-width: 1101px) and (max-height: 859px) {
+  .wk .dl-poster {
+    --cx: calc(50cqw - 0.5 * var(--in) + 0.335 * var(--in));
+    --u: min(47cqh, 0.25 * var(--in));
+  }
+  .wl .wl-item:first-child {
+    grid-template-columns: minmax(0, 0.225fr) minmax(0, 0.215fr) minmax(0, 0.56fr);
+  }
+  .wl-item:first-child > .wl-text {
+    align-self: start;
+    padding-top: calc(var(--say) * 3.4);
+  }
+}
+@media (min-width: 1500px) {
+  .wl-item:first-child > .lv {
+    margin-right: -90px;
+  }
+}
+@media (max-width: 1100px) {
+  .wk .dl-poster {
+    --u: min(46cqw, 23cqh);
+    --cx: 50cqw;
+    --cut: 61%;
+    --cut-end: 69%;
+  }
+  .wk {
+    --top: calc(var(--nav-h) + var(--bar) + 10px);
+  }
+  .wl {
+    padding-top: calc(1.62 * min(46vw, max(23svh, 161px)));
+  }
+  .wl-title {
+    margin-bottom: 30px;
+  }
+  .wk-index a {
+    font-size: 16px;
   }
 }
 
