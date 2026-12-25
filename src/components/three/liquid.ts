@@ -116,6 +116,8 @@ export function createLiquid(
     },
     /** Stir it: a push along a stroke, in page pixels and pixels a second. */
     push(d: Drop, vx: number, vy: number, k = 0.2) {
+      // a quick hand stirs it no harder than this, so it trails and rounds off but never flies away
+      k *= Math.min(1, 620 / (Math.hypot(vx, vy) || 1));
       const r = (d.r * 1.5) / h;
       fluid.stroke([d.ax / w, 1 - d.ay / h], [d.bx / w, 1 - d.by / h], [vx * k, -vy * k], 0, r * r);
     },

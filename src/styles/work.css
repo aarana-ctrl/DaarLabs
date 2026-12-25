@@ -104,7 +104,7 @@
     transform 520ms var(--ease-out);
 }
 .wk-stage[data-aim] .wk-name:not([data-on]) .wk-word i {
-  color: var(--fg-3);
+  color: var(--fg-2);
 }
 .wk-name[data-on] .wk-word i {
   color: var(--fg);

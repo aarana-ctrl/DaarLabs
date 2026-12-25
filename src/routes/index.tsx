@@ -93,7 +93,6 @@ function Home() {
         lead: stage.querySelector<HTMLElement>(".hx-hero")!,
         under: {
           ways: [...stage.querySelectorAll<HTMLElement>("[data-prong]")],
-          words: [...stage.querySelectorAll<HTMLElement>(".hx-mean > *, .hx-end")],
           width: (w: number, h: number, narrow: boolean) =>
             narrow ? Math.min(w * 0.74, h * 0.4) : Math.min(h * 0.56, w * 0.4),
           landed: () => stage.querySelector(".hx-ways")?.setAttribute("data-struck", ""),

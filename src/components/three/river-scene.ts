@@ -33,9 +33,6 @@ export type RiverHandle = {
   destroy: () => void;
 };
 
-/** Everything on the page set small enough to be lost where the two sides swap. */
-const SMALL =
-  ".wk-fear, .wk-foot p, .wl-line, .wl-state, .wl-stack, .lv-cap, .dl-close-line, .dl-close-links";
 const BOXES = 4;
 const RUNS = 6;
 
@@ -192,7 +189,6 @@ export async function mountRiver(o: {
   let foot = 1;
   let boxes: Pool[] = [];
   let runs: [number, number, number, number, number][] = [];
-  let words: Pool[] = [];
   let target: number | null = null;
   let flash = 0;
   let reach = 0;
@@ -200,7 +196,6 @@ export async function mountRiver(o: {
   let was: number | null = null;
   const hand = { x: 0, y: 0 };
   let pouring = false;
-  let girth = 0;
 
   /** Where everything stands on the page. Read when it is laid out, not while it goes by. */
   const measure = () => {
@@ -219,8 +214,8 @@ export async function mountRiver(o: {
     const slim = W <= 1100;
     const pad = slim ? 34 : 68;
     const thin = Math.min(100, W * 0.075);
-    const spring: Pool = { x: W / 2, y: head + 50, w: Math.min(W * 0.17, 270), h: 125 };
-    words = [...o.page.querySelectorAll(SMALL)].map(at);
+    // it opens just under the first screen, round the foot of the shaft
+    const spring: Pool = { x: W / 2, y: head + 290, w: Math.min(W * 0.17, 270), h: 125 };
     boxes = o.products().map((el) => {
       const b = at(el);
       const l = b.x - b.w - pad;
@@ -234,7 +229,7 @@ export async function mountRiver(o: {
       { x: spring.x, y: spring.y },
       ...boxes.map((b) => ({ x: Math.min(W * 0.62, Math.max(W * 0.38, b.x)), y: b.y })),
     ];
-    const side = head + 250;
+    const side = head + 480;
     runs = mids.slice(1).map((b, i) => {
       const a = mids[i]!;
       // on one column the words are to the right of the way down
@@ -373,23 +368,12 @@ export async function mountRiver(o: {
       pouring = !reduced && (held || idle);
       if (pouring) {
         const R = shown ? unit * 0.25 : Math.min(112, Math.max(64, w * 0.07));
-        const hx = held ? p.x : cx + Math.sin(t * 0.62) * unit * 0.36;
-        let hy = held ? p.y : cy - off + Math.sin(t * 0.87 + 0.8) * unit * 0.48;
+        const hx = held ? p.rx : cx + Math.sin(t * 0.62) * unit * 0.36;
+        let hy = held ? p.ry : cy - off + Math.sin(t * 0.87 + 0.8) * unit * 0.48;
         // the footer is a sheet laid over the page: the liquid stops short of its edge
         hy = Math.min(hy, foot - off - R);
-        // it draws in as it comes up to anything written small, so it is never under what you read
-        let room = R;
-        for (const s of words)
-          room = Math.min(
-            room,
-            Math.hypot(
-              Math.max(Math.abs(hx - s.x) - s.w, 0),
-              Math.max(Math.abs(hy + off - s.y) - s.h, 0),
-            ) - 6,
-          );
-        girth = damp(girth, Math.max(room, 0), room < girth ? 26 : 9, dt);
         const old = { ...hand };
-        const k = held ? 22 : 3;
+        const k = held ? 34 : 3;
         // coming back from away it appears where it is wanted, and doesn't cross the page to get there
         if (!wet || Math.hypot(hx - hand.x, hy - hand.y) > Math.max(w, h) * 0.6)
           Object.assign(old, { x: hx, y: hy });
@@ -400,7 +384,7 @@ export async function mountRiver(o: {
           ay: old.y,
           bx: hand.x,
           by: hand.y,
-          r: girth * (held ? Math.min(1, p.on * 1.2) : 0.9),
+          r: R * (held ? Math.min(1, p.on * 1.2) : 0.9),
         };
         if (d.r > 9) drops.push(d);
         liquid.push(d, (hand.x - old.x) / dt, (hand.y - old.y) / dt, 0.02);

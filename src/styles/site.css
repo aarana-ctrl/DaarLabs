@@ -704,6 +704,30 @@
   border-top: 0;
 }
 
+/* words the liquid passes behind (home and Work): an edge of the ground they stand on, which can't be
+   seen until something else is behind them. Close to the letters, so no line dims the one above it */
+.hx-three :is(.hx-p, dt, .hx-links),
+.wk-fear,
+.wk-say,
+.wl-text :is(p, .dl-fear),
+.wk .dl-close :is(p, .dl-close-links),
+.wk .dl-nav,
+.hx .dl-nav,
+.wl .lv-cap {
+  text-shadow:
+    0 0 2px var(--bg),
+    0 0 4px var(--bg),
+    0 0 5px var(--bg),
+    0 0 6px var(--bg);
+}
+.wl .lv-cap {
+  --bg: var(--heat);
+}
+.hx-three .dl-btn:not(.dl-btn-primary),
+.wk-foot .dl-btn {
+  background: var(--bg);
+}
+
 /* =========================================================================
    The close and the footer
    ========================================================================= */

@@ -62,8 +62,6 @@ export async function mountHome(o: {
   under?: {
     /** What the left, middle and right prong each hold a current to. */
     ways: HTMLElement[];
-    /** What else is written there, for the liquid to keep off. */
-    words: HTMLElement[];
     /** Its width there, in pixels. */
     width: (w: number, h: number, narrow: boolean) => number;
     /** It has landed, and struck. */
@@ -460,17 +458,7 @@ export async function mountHome(o: {
         camera,
         stand: main,
         tip: tips[0]!,
-        roof: Math.max(...ways.map((b) => b.bottom)) - view.top + 24,
-        words: o.under!.words.map((el) => {
-          const b = el.getBoundingClientRect();
-          return {
-            l: b.left - view.left,
-            r: b.right - view.left,
-            t: b.top - view.top,
-            b: b.bottom - view.top,
-          };
-        }),
-        hand: { x: p.x, y: p.y, on: p.on > 0.2 },
+        hand: { x: p.rx, y: p.ry, on: p.on > 0.2 },
         open: rise > 0.72,
         reduced,
       });
