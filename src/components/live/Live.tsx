@@ -28,6 +28,7 @@ type Demo = {
   real?: boolean;
   /** What it runs on. The ones that show two at once place their own. */
   on?: DeviceKind;
+  finish?: "black";
   /** The phone's status bar over it, on a small screen. */
   bar?: "light" | "dark";
 };
@@ -45,7 +46,8 @@ const DEMOS: Record<string, Demo | undefined> = {
   taskflow: {
     load: () => import("./TaskFlow"),
     about: "Type a task the way you’d say it: “CS hw tuesday at 11pm”.",
-    on: "ultrabook",
+    on: "laptop",
+    finish: "black",
     bar: "light",
   },
   ridepool: {
@@ -197,7 +199,7 @@ export function Live({ p, lead = false }: { p: Project; lead?: boolean }) {
         {App ? (
           <Safe still={still}>
             {demo.on ? (
-              <Device kind={demo.on} bar={demo.bar}>
+              <Device kind={demo.on} bar={demo.bar} finish={demo.finish}>
                 <App key={take} />
               </Device>
             ) : (

@@ -99,8 +99,7 @@
     linear-gradient(var(--m)) 100% 34% / 1.4cqw 10.4% no-repeat,
     linear-gradient(var(--m)) 100% 64% / 1.4cqw 7% no-repeat;
 }
-.dv-stand,
-.dv-deck {
+.dv-stand {
   display: none;
 }
 .dv-screen {
@@ -132,12 +131,13 @@
   background: var(--bar, #f3f3f5);
 }
 
-/* held at a slight angle, and put straight for whoever takes hold of it */
+/* held at a slight angle, and put straight for whoever takes hold of it: once the press is over, or what
+   is being pressed would slide out from under the finger */
 .dv[data-tilt] {
   rotate: var(--tilt);
   transition: rotate 520ms var(--ease-out);
 }
-.lv-stage[data-used] .dv[data-tilt] {
+.lv-stage[data-used]:not(:active) .dv[data-tilt] {
   rotate: 0deg;
 }
 
@@ -174,122 +174,38 @@
     display: none;
   }
 
-  /* a 14 inch MacBook Pro, seen from just above its keyboard: the lid, its hinge, the deck coming
-     forward from it (Deck in Device.tsx), and the front edge */
-  .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) {
-    --lid: 4cqw;
-    --edge: 0.72cqw;
-    --chin: 1.3cqw;
-    --deck: 4.64cqw;
-    --front: 1.35cqw;
-    --lid-round: 1.9cqw;
-    --below: calc(var(--deck) + var(--front) + 0.4cqw);
-    --ratio: 1.499;
-    --screen: 0.85cqw calc(var(--lid) + var(--edge)) calc(var(--below) + var(--chin));
-    --round: 1.1cqw 1.1cqw 0.15cqw 0.15cqw;
+  /* a 14 inch laptop, open, photographed from just above its keys (scripts/make-laptops.mjs, which also
+     says where on it the screen is) */
+  .dv[data-kind="laptop"] {
+    --ratio: 1.287;
+    --screen: 1.512cqw 5.678cqw 17.173cqw;
+    --round: 1.7cqw 1.7cqw 0.3cqw 0.3cqw;
     --wide: 1180px;
-    --rim: #d3d5d8;
-    --top: linear-gradient(90deg, #aeb0b4, #d8dadc 6% 94%, #aeb0b4);
-    --metal: #fbfbfc, #d5d7da 20%, #a9abaf 70%, #6b6d72;
   }
-  .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) > .dv-frame {
-    inset: 0 var(--lid) calc(var(--below) - 0.1cqw);
-    border-radius: var(--lid-round) var(--lid-round) 0.35cqw 0.35cqw;
-    background: var(--rim);
-    box-shadow: 0 1cqw 6cqw rgb(24 0 4 / 0.36);
-  }
-  .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) > .dv-frame::before {
-    inset: 0.14cqw 0.14cqw 0;
-    border-radius: calc(var(--lid-round) - 0.14cqw) calc(var(--lid-round) - 0.14cqw) 0.25cqw 0.25cqw;
-    background: #050506;
+  .dv[data-kind="laptop"] > .dv-frame {
+    border-radius: 0;
+    background: url("/live/laptop-silver.webp") 0 0 / 100% 100%;
     box-shadow: none;
   }
-  /* the hinge the two halves turn on */
-  .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) > .dv-frame::after {
-    z-index: auto;
-    inset: calc(100% - 0.25cqw) 0.9cqw -0.5cqw;
-    border-radius: 0 0 0.2cqw 0.2cqw;
-    background: linear-gradient(#17181a, #3b3c40 45%, #0c0d0e);
+  .dv[data-kind="laptop"][data-finish="black"] > .dv-frame {
+    background-image: url("/live/laptop-black.webp");
   }
-  .dv-deck {
-    display: block;
-    position: absolute;
-    inset: auto 0 calc(var(--front) - 0.06cqw);
-    width: 100%;
-    height: calc(var(--deck) + 0.06cqw);
-    pointer-events: none;
-    background: var(--top);
-    clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%);
+  .dv[data-kind="laptop"] > .dv-frame::before,
+  .dv[data-kind="laptop"] > .dv-frame::after {
+    display: none;
   }
-  .dv-metal {
-    fill: none;
-  }
-  .dv-well {
-    fill: var(--well, #17181a);
-  }
-  .dv-keys {
-    fill: var(--key, #35373b);
-  }
-  .dv-pad {
-    fill: var(--pad, #c6c8cb);
-    stroke: rgb(0 0 0 / 0.2);
-    stroke-width: 0.04;
-  }
-  .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) > .dv-stand {
+  /* what it stands on is in its shade */
+  .dv[data-kind="laptop"] > .dv-stand {
     display: block;
     inset: auto 0 0;
-    height: var(--front);
-    border-radius: 0.1cqw 0.1cqw 1.2cqw 1.2cqw / 0.1cqw 0.1cqw 1cqw 1cqw;
-    background:
-      linear-gradient(
-        90deg,
-        rgb(0 0 0 / 0.42),
-        rgb(255 255 255 / 0.3) 0.9%,
-        transparent 2.6% 97.4%,
-        rgb(255 255 255 / 0.3) 99.1%,
-        rgb(0 0 0 / 0.42)
-      ),
-      linear-gradient(var(--metal));
+    height: 1cqw;
   }
-  /* where a thumb opens it */
-  .dv:is([data-kind="laptop"], [data-kind="ultrabook"]) > .dv-stand::before {
-    left: 50%;
-    top: 0;
-    width: 12.6cqw;
-    height: 0.62cqw;
-    border-radius: 0 0 0.6cqw 0.6cqw;
-    background: linear-gradient(90deg, #7c7e83, #b9bbbf 9%, #c9cbce 50%, #b9bbbf 91%, #7c7e83);
-    translate: -50%;
-  }
-  .dv:is([data-kind="laptop"], [data-kind="ultrabook"], [data-kind="desktop"]) > .dv-stand::after {
+  .dv:is([data-kind="laptop"], [data-kind="desktop"]) > .dv-stand::after {
     z-index: -1;
-    inset: calc(100% - 0.7cqw) 1cqw -3.2cqw;
+    inset: calc(100% - 1.6cqw) 1cqw -3cqw;
     border-radius: 50%;
     background: rgb(20 0 3 / 0.62);
     filter: blur(1.3cqw);
-  }
-  /* a Dell XPS 13: next to no edge round the screen, square corners, graphite, keys side to side */
-  .dv[data-kind="ultrabook"] {
-    --edge: 0.5cqw;
-    --chin: 0.85cqw;
-    --lid-round: 1.05cqw;
-    --ratio: 1.498;
-    --screen: 0.62cqw calc(var(--lid) + var(--edge)) calc(var(--below) + var(--chin));
-    --round: 0.35cqw 0.35cqw 0.1cqw 0.1cqw;
-    --rim: #7a7d83;
-    --top: linear-gradient(90deg, #35373b, #4b4d52 6% 94%, #35373b);
-    --metal: #a5a8ad, #62656a 18%, #46484c 70%, #222327;
-    --well: #1a1b1e;
-    --key: #34363a;
-    --pad: #505358;
-  }
-  .dv[data-kind="ultrabook"] > .dv-stand {
-    border-radius: 0.1cqw 0.1cqw 0.7cqw 0.7cqw;
-  }
-  .dv[data-kind="ultrabook"] > .dv-stand::before {
-    width: 9cqw;
-    height: 0.4cqw;
-    background: #2f3135;
   }
 
   /* a 27 inch display on its stand */
