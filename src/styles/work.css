@@ -181,6 +181,10 @@
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
+  /* the nav stays where it is, so the names stay under it */
+  .wk:has(.dl-nav[data-hidden]:not(:focus-within)) .wk-index {
+    transform: none;
+  }
   .wk-index,
   .wk-index a::after,
   .wk .dl-nav :is(.dl-wordmark, nav)::before,
