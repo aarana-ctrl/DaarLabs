@@ -19,6 +19,7 @@ export default function SuitsAI() {
   const [text, setText] = useState(ASK);
   const [light, setLight] = useState(false);
   const thread = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => {
@@ -36,6 +37,14 @@ export default function SuitsAI() {
       () => setSaid((s) => [...s.slice(0, -1), { who: /day.?trad/i.test(q) ? "sample" : "sorry" }]),
       900,
     );
+  };
+  /** Starts a question in that area; the sample one is about a visa. */
+  const about = (a: string) => {
+    if (busy) return;
+    setText(a.startsWith("Immigration") ? ASK : `${a}: `);
+    const el = box.current!;
+    el.focus({ preventScroll: true });
+    requestAnimationFrame(() => el.setSelectionRange(el.value.length, el.value.length));
   };
   const reset = () => {
     window.clearTimeout(timer.current);
@@ -57,7 +66,11 @@ export default function SuitsAI() {
         <h5>Practice areas</h5>
         <ul>
           {AREAS.map((a) => (
-            <li key={a}>{a}</li>
+            <li key={a}>
+              <button type="button" onClick={() => about(a)}>
+                {a}
+              </button>
+            </li>
           ))}
         </ul>
       </aside>
@@ -143,6 +156,7 @@ export default function SuitsAI() {
           }}
         >
           <textarea
+            ref={box}
             rows={2}
             value={text}
             placeholder="Describe your situation"

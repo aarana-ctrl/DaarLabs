@@ -9,6 +9,8 @@ import {
   Plus,
   RefreshCw,
   Sun,
+  Trash2,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
@@ -97,6 +99,8 @@ export default function TaskFlow() {
   const [dark, setDark] = useState(false);
   const [sync, setSync] = useState<"idle" | "busy" | "done">("idle");
   const [fresh, setFresh] = useState<number[]>([]);
+  /** The one whose details are open. */
+  const [picked, setPicked] = useState<number | null>(null);
   const next = useRef(20);
   const heard = useMemo(() => (text.trim() ? parseTask(text) : null), [text]);
 
@@ -144,12 +148,17 @@ export default function TaskFlow() {
     }, 900);
   };
 
+  const tick = (id: number) =>
+    setTasks((all) => all.map((x) => (x.id === id ? { ...x, done: !x.done } : x)));
+  const chosen = tasks.find((t) => t.id === picked);
+
   const row = (t: Task) => (
     <li
       key={t.id}
       className="tf-task"
       data-g={t.done ? "Done" : groupOf(t)}
       data-new={fresh.includes(t.id) ? "" : undefined}
+      data-open={picked === t.id ? "" : undefined}
     >
       <button
         type="button"
@@ -157,13 +166,19 @@ export default function TaskFlow() {
         role="checkbox"
         aria-checked={Boolean(t.done)}
         aria-label={t.title}
-        onClick={() =>
-          setTasks((all) => all.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)))
-        }
+        onClick={() => tick(t.id)}
       >
         <Check aria-hidden strokeWidth={3.5} />
       </button>
-      <span className="tf-title">{t.title}</span>
+      {/* all of the row opens it */}
+      <button
+        type="button"
+        className="tf-title"
+        aria-expanded={picked === t.id}
+        onClick={() => setPicked(picked === t.id ? null : t.id)}
+      >
+        {t.title}
+      </button>
       <span className="tf-due">
         <Calendar aria-hidden />
         {when(t.due, t.time)}
@@ -195,6 +210,7 @@ export default function TaskFlow() {
               onClick={() => {
                 setView(v);
                 setDay(null);
+                setPicked(null);
               }}
             >
               <Icon aria-hidden />
@@ -324,6 +340,43 @@ export default function TaskFlow() {
           </div>
         )}
       </div>
+      {chosen && (
+        <aside className="tf-detail" aria-label="Task details">
+          <header>
+            <h5>Task Details</h5>
+            <button
+              type="button"
+              aria-label="Delete"
+              onClick={() => {
+                setTasks((all) => all.filter((t) => t.id !== chosen.id));
+                setPicked(null);
+              }}
+            >
+              <Trash2 aria-hidden />
+            </button>
+            <button type="button" aria-label="Close" onClick={() => setPicked(null)}>
+              <X aria-hidden />
+            </button>
+          </header>
+          <h4>{chosen.title}</h4>
+          <dl>
+            <dt>Due</dt>
+            <dd>{when(chosen.due, chosen.time)}</dd>
+            <dt>Came from</dt>
+            <dd>
+              {chosen.from === "Manual"
+                ? "Added manually"
+                : chosen.from === "Course"
+                  ? "Course website"
+                  : chosen.from}
+            </dd>
+          </dl>
+          <button type="button" className="tf-finish" onClick={() => tick(chosen.id)}>
+            <Check aria-hidden strokeWidth={3} />
+            {chosen.done ? "Not done after all" : "Mark as done"}
+          </button>
+        </aside>
+      )}
     </div>
   );
 }

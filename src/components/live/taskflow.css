@@ -242,6 +242,7 @@
   margin-top: 16px;
 }
 .tf-task {
+  position: relative;
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: center;
@@ -286,6 +287,113 @@
 .tf .tf-tick[aria-checked="true"] svg {
   scale: 1;
   opacity: 1;
+}
+.tf .tf-title {
+  padding: 0;
+  background: none;
+  text-align: left;
+}
+.tf-title::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 40px;
+  border-radius: 12px;
+}
+.tf-task[data-open] {
+  box-shadow:
+    0 0 0 2px var(--t-hi),
+    0 1px 3px rgb(0 0 0 / 0.07);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tf-task:hover:not([data-open]) {
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.14);
+  }
+}
+/* the one that is open, beside the list */
+.tf-detail {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 12px 18px 20px;
+  border-left: 1px solid var(--t-line);
+  background: var(--t-card);
+}
+.tf-detail header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--t-mid);
+}
+.tf-detail header h5 {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 650;
+}
+.tf-detail header button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: none;
+}
+.tf-detail h4 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.tf-detail dl {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.tf-detail dt {
+  color: var(--t-mid);
+  font-size: 13px;
+}
+.tf-detail dd {
+  margin: 0 0 10px;
+  font-weight: 650;
+}
+.tf .tf-finish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  border-radius: 11px;
+  color: var(--t-hi-ink);
+  background: var(--t-hi);
+  font-weight: 650;
+}
+@container (min-width: 701px) {
+  .tf:has(.tf-detail) {
+    grid-template-columns: 188px minmax(0, 1fr) 262px;
+  }
+}
+@container (max-width: 700px) {
+  .tf-detail {
+    position: absolute;
+    z-index: 4;
+    inset: auto 0 0;
+    padding: 14px 18px 40px;
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -8px 40px rgb(0 0 0 / 0.3);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tf-detail {
+    animation: tf-open 240ms var(--ease-out);
+  }
+}
+@keyframes tf-open {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
 }
 .tf-title {
   overflow: hidden;

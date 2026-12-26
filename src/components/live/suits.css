@@ -66,9 +66,21 @@
   color: var(--s-mid);
   font-size: 14px;
 }
-.su aside li {
+.su aside li button {
+  justify-content: flex-start;
+  width: 100%;
   padding: 5px 6px;
+  border-radius: 7px;
+  color: inherit;
+  background: none;
   font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+}
+@media (hover: hover) and (pointer: fine) {
+  .su aside li button:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
 }
 .su-main {
   display: grid;
