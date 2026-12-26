@@ -121,6 +121,7 @@
   color: #eef4fb;
 }
 .ws-side[data-on="web"] {
+  --line: var(--soot);
   color: var(--soot);
 }
 .ws-big {
@@ -139,8 +140,13 @@
 [data-on="web"] > .ws-big {
   left: calc(50% + var(--off));
 }
-/* the scene draws it, so that the tear can run through a letter and leave each part its own colour */
-[data-gl="on"] .ws-big {
+/* the scene draws these: where the tear or the liquid runs through a letter it is in both colours */
+.ws-big,
+.ws-side[data-on="web"] li a {
+  --drawn: 1;
+}
+[data-gl="on"] .ws-big,
+[data-gl="on"] .ws-side[data-on="web"] li a {
   color: transparent;
 }
 .ws-side ul {
@@ -171,7 +177,7 @@
   position: absolute;
   inset: auto 0 0.12em;
   height: 2px;
-  background: currentColor;
+  background: var(--line, #eef4fb);
   transform: scaleX(0);
   transform-origin: 0 50%;
   transition: transform 200ms var(--ease-out);
@@ -186,6 +192,12 @@
   .ws-side li a:hover::after {
     transform: none;
   }
+}
+[data-design="sides"] .dl-nav:not([data-solid]) nav a {
+  --drawn: 1;
+}
+[data-design="sides"][data-gl="on"] .dl-nav:not([data-solid]) nav a {
+  color: transparent;
 }
 [data-design="sides"] .dl-nav:not([data-solid]) nav {
   --fg: var(--soot);
@@ -221,6 +233,18 @@
     color: var(--soot);
     font-weight: 450;
     text-shadow: none;
+  }
+  .ws:not([data-design="struck"])
+    .ws-item[data-on="ios"]
+    > .wl-text
+    :is(.dl-fear > span, .wl-name, .wl-line, .wl-state, .wl-stack) {
+    --drawn: 1;
+  }
+  .ws[data-gl="on"]:not([data-design="struck"])
+    .ws-item[data-on="ios"]
+    > .wl-text
+    :is(.dl-fear > span, .wl-name, .wl-line, .wl-state, .wl-stack) {
+    color: transparent;
   }
   .ws:not([data-design="struck"]) .ws-item[data-on="ios"] > .wl-text p {
     text-shadow: none;
@@ -272,6 +296,12 @@
   height: 18px;
 }
 @media (min-width: 1101px) {
+  [data-design="stage"] .dl-nav:not([data-solid]) nav a {
+    --drawn: 1;
+  }
+  [data-design="stage"][data-gl="on"] .dl-nav:not([data-solid]) nav a {
+    color: transparent;
+  }
   [data-design="stage"] .dl-nav:not([data-solid]) nav {
     --fg: var(--soot);
     --fg-2: var(--soot);
@@ -436,6 +466,18 @@
     color: var(--soot);
     font-weight: 450;
     text-shadow: none;
+  }
+  [data-design="sides"]
+    .ws-item[data-on="web"]
+    > .wl-text
+    :is(.dl-fear > span, .wl-name, .wl-line, .wl-state, .wl-stack) {
+    --drawn: 1;
+  }
+  [data-design="sides"][data-gl="on"]
+    .ws-item[data-on="web"]
+    > .wl-text
+    :is(.dl-fear > span, .wl-name, .wl-line, .wl-state, .wl-stack) {
+    color: transparent;
   }
   [data-design="sides"] .ws-item[data-on="web"] > .wl-text p {
     text-shadow: none;

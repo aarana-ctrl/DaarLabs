@@ -126,6 +126,8 @@ export async function mountWorks(o: {
   reduced: boolean;
 }): Promise<WorksHandle> {
   const { canvas, design, reduced } = o;
+  const num = (el: Element, name: string) =>
+    parseFloat(getComputedStyle(el).getPropertyValue(name));
   const find = (q: string) => [...o.page.querySelectorAll<HTMLElement>(q)];
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -158,10 +160,29 @@ export async function mountWorks(o: {
     type: THREE.HalfFloatType,
     depthBuffer: false,
   });
-  // the big words lie under the tear as the page does, so a letter it runs through is in both colours
-  const words = find("[data-word]").map((el) => createWords(el, "#fff"));
+  // words on the hot side are drawn here, in what suits the ground under each part of them: where the
+  // tear or the liquid runs through a letter it is in both colours. The styles mark them, --drawn
+  const words = new Map<HTMLElement, ReturnType<typeof createWords>>();
   const writing = new THREE.Scene();
-  words.forEach((x) => writing.add(x.mesh));
+  const WORDS =
+    "[data-word], .ws-side li a, .wl-text :is(.dl-fear > span, .wl-name, .wl-line, .wl-state, .wl-stack), .dl-nav nav a";
+  const write = (ratio: number, again: boolean) => {
+    const all = [...o.page.parentElement!.querySelectorAll<HTMLElement>(WORDS)];
+    const now = new Set(all.filter((el) => num(el, "--drawn") === 1));
+    for (const [el, x] of words) {
+      if (now.has(el)) continue;
+      writing.remove(x.mesh);
+      x.dispose();
+      words.delete(el);
+    }
+    for (const el of now) {
+      let x = words.get(el);
+      if (x && !again) continue;
+      if (!x) words.set(el, (x = createWords(el, "#fff")));
+      writing.add(x.mesh);
+      x.draw(ratio);
+    }
+  };
   const named = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
   const uSize = { value: new THREE.Vector2(1, 1) };
   const uOff = { value: 0 };
@@ -195,7 +216,7 @@ export async function mountWorks(o: {
     screen.ready(renderer, split),
     screen.ready(renderer, page),
     compile(renderer, solid, camera),
-    words.length && compile(renderer, writing, flat),
+    screen.ready(renderer, new THREE.MeshBasicMaterial({ map: tile, transparent: true })),
     o.settled,
   ]);
   known(renderer);
@@ -213,8 +234,7 @@ export async function mountWorks(o: {
   /** Where the tear passes: from and to are where it crosses over to x. */
   let knots: { from: number; to: number; x: number }[] = [];
   let flatAt = 0;
-  /** Words in black: the liquid would turn the ground under them black too, so it keeps off them. */
-  let dark: Box[] = [];
+  let sharp = 1;
   let which = 0;
   /** Seconds since it set off for the stand it is at. */
   let since = 9;
@@ -229,18 +249,10 @@ export async function mountWorks(o: {
   const hand = { x: 0, y: 0 };
   let pouring = false;
 
-  const num = (el: Element, name: string) =>
-    parseFloat(getComputedStyle(el).getPropertyValue(name));
   /** Where everything stands on the page. Read when it is laid out, not while it goes by. */
   const measure = () => {
     const P = o.page.getBoundingClientRect();
     const W = P.width;
-    dark = find(".wl-text, .ws-side ul").flatMap((el) => {
-      const ink = getComputedStyle(el).color.match(/[\d.]+/g)!;
-      const b = el.getBoundingClientRect();
-      const [w, h] = [b.width / 2, b.height / 2];
-      return Number(ink[0]) > 90 ? [] : [{ x: b.left - P.left + w, y: b.top - P.top + h, w, h }];
-    });
     stands = find("[data-stand]").map((el) => {
       const b = el.getBoundingClientRect();
       return {
@@ -317,7 +329,8 @@ export async function mountWorks(o: {
       bolts.resize(w, h, ratio);
       sky.resize(w, h);
       uSize.value.set(w, h);
-      words.forEach((x) => x.draw(ratio));
+      sharp = ratio;
+      write(ratio, true);
     },
     frame({ dt, t, w, h, p }) {
       const tt = reduced ? 2.2 : t;
@@ -443,15 +456,9 @@ export async function mountWorks(o: {
       const wet = pouring;
       pouring = !reduced && held;
       if (pouring) {
-        const clear = dark.map((b) =>
-          Math.hypot(
-            Math.max(Math.abs(p.rx - b.x) - b.w, 0),
-            Math.max(Math.abs(p.ry + off - b.y) - b.h, 0),
-          ),
-        );
-        const R = Math.min(112, Math.max(64, w * 0.062), ...clear.map((d) => d - 12));
+        const R = Math.min(112, Math.max(64, w * 0.062));
         const hx = p.rx;
-        const hy = Math.min(p.ry, P.height - Math.max(w, 1400) * 0.1083 - off - Math.max(R, 0));
+        const hy = Math.min(p.ry, P.height - Math.max(w, 1400) * 0.1083 - off - R);
         const old = { ...hand };
         if (!wet || Math.hypot(hx - hand.x, hy - hand.y) > Math.max(w, h) * 0.6)
           Object.assign(old, { x: hx, y: hy });
@@ -459,7 +466,7 @@ export async function mountWorks(o: {
         hand.y = damp(old.y, hy, 34, dt);
         const d = { ax: old.x, ay: old.y, bx: hand.x, by: hand.y, r: R * Math.min(1, p.on * 1.2) };
         if (d.r > 9) drops.push(d);
-        if (d.r > 0) liquid.push(d, (hand.x - old.x) / dt, (hand.y - old.y) / dt, 0.02);
+        liquid.push(d, (hand.x - old.x) / dt, (hand.y - old.y) / dt, 0.02);
       }
       liquid.step(dt, drops, { at: [0, 0], reach: 0 }, 0.36, moved);
 
@@ -493,15 +500,18 @@ export async function mountWorks(o: {
       renderer.setRenderTarget(storm);
       renderer.clear();
       renderer.render(solid, camera);
-      if (words.length) {
-        renderer.setRenderTarget(named);
-        renderer.setClearColor(0, 0);
-        renderer.clear();
-        if (off < h) {
-          words.forEach((x) => x.place(view));
-          renderer.render(writing, flat);
-        }
+      renderer.setRenderTarget(named);
+      renderer.setClearColor(0, 0);
+      renderer.clear();
+      let some = false;
+      for (const [el, x] of words) {
+        const b = el.getBoundingClientRect();
+        x.mesh.visible = b.bottom > -40 && b.top < h + 40 && !el.closest("[data-solid]");
+        if (!x.mesh.visible) continue;
+        some = true;
+        x.place(view);
       }
+      if (some) renderer.render(writing, flat);
 
       // where it is torn: the side that is pointed at opens a little further
       const side = (target as HTMLElement | null)?.dataset.aim;
@@ -556,6 +566,7 @@ export async function mountWorks(o: {
       which = i;
       since = 0;
       measure();
+      write(sharp, false);
     },
     destroy() {
       loop.stop();
@@ -563,7 +574,7 @@ export async function mountWorks(o: {
       [zap, liquid, heat, sky, bolts, storm, splitAt, named, split, page, screen, tile].forEach(
         (x) => x.dispose(),
       );
-      [...words, tri, maps, renderer].forEach((x) => x.dispose());
+      [...words.values(), tri, maps, renderer].forEach((x) => x.dispose());
     },
   };
 }
