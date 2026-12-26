@@ -1,4 +1,6 @@
 import {
+  ChartColumn,
+  ChartLine,
   ChevronLeft,
   ChevronRight,
   ClipboardPen,
@@ -7,39 +9,44 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Device } from "./Device";
 import { money } from "./kit";
 import { CheckDisc, WarnFill } from "./signs";
-import { cents, tone, type Night, type Player } from "./Tabs";
+import { cents, dayOf, tone, type Night, type Player } from "./Tabs";
 import "./tabsphone.css";
 
 /** The iPhone app as one player has it, to its Swift source: the table, the session, and logging. */
 export function TabsPhone({
   me,
   players,
+  past,
   night,
   net,
   log,
 }: {
   me: Player;
   players: Player[];
+  /** What each took from every session so far. */
+  past: Record<string, number[]>;
   night: Night | null;
   net: number;
   log: (n: number) => void;
 }) {
-  const [inside, setInside] = useState(false);
-  const [sheet, setSheet] = useState(false);
+  /** The session, or the player whose page is open; the table under them. */
+  const [at, setAt] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<"log" | "board" | null>(null);
   const live = night !== null;
   // when the session is settled there is nothing left to look at or log
   useEffect(() => {
     if (live) return;
-    setInside(false);
-    setSheet(false);
+    setAt((x) => (x === "session" ? null : x));
+    setSheet((x) => (x === "log" ? null : x));
   }, [live]);
   const logged = night ? players.filter((p) => night[p.id] !== null) : [];
   const waiting = night ? players.filter((p) => night[p.id] === null) : [];
   const full = live && !waiting.length;
+  const who = players.find((p) => p.id === at);
 
   return (
     <Device
@@ -51,11 +58,13 @@ export function TabsPhone({
       aria-label="The same table on Anil’s iPhone"
     >
       <div className="ti">
-        <div className="ti-page" key={String(inside)} inert={sheet}>
-          {inside && night ? (
+        <div className="ti-page" key={at} inert={sheet !== null}>
+          {who ? (
+            <PlayerPage p={who} past={past[who.id]!} back={() => setAt(null)} />
+          ) : at === "session" && night ? (
             <>
               <div className="ti-nav">
-                <button type="button" onClick={() => setInside(false)}>
+                <button type="button" onClick={() => setAt(null)}>
                   <ChevronLeft size={22} strokeWidth={2.5} aria-hidden /> Back
                 </button>
                 <b>Session 10</b>
@@ -112,9 +121,14 @@ export function TabsPhone({
           ) : (
             <>
               <div className="ti-nav">
-                <i aria-hidden>
-                  <Trophy size={21} strokeWidth={2.4} />
-                </i>
+                <button
+                  type="button"
+                  className="ti-cup"
+                  aria-label="Leaderboard"
+                  onClick={() => setSheet("board")}
+                >
+                  <Trophy size={21} strokeWidth={2.4} aria-hidden />
+                </button>
               </div>
               <div className="ti-in">
                 <h4>Poker Club</h4>
@@ -133,7 +147,7 @@ export function TabsPhone({
                     <button
                       type="button"
                       className="ti-card ti-live"
-                      onClick={() => setInside(true)}
+                      onClick={() => setAt("session")}
                     >
                       <i aria-hidden />
                       <span>
@@ -144,7 +158,7 @@ export function TabsPhone({
                       </span>
                       <em>View</em>
                     </button>
-                    <button type="button" className="ti-line" onClick={() => setSheet(true)}>
+                    <button type="button" className="ti-line" onClick={() => setSheet("log")}>
                       <ClipboardPen size={19} aria-hidden /> Log My Entry
                     </button>
                   </>
@@ -155,7 +169,12 @@ export function TabsPhone({
                 )}
                 <h5>Players</h5>
                 {players.map((p, i) => (
-                  <div className="ti-row ti-rank" key={p.id}>
+                  <button
+                    type="button"
+                    className="ti-row ti-rank"
+                    key={p.id}
+                    onClick={() => setAt(p.id)}
+                  >
                     <small data-n={i + 1}>{i + 1}</small>
                     <i>{p.name[0]}</i>
                     <span>
@@ -165,17 +184,191 @@ export function TabsPhone({
                     {p.admin && <em className="ti-admin">Admin</em>}
                     <strong data-t={tone(p.all)}>{money(p.all)}</strong>
                     <ChevronRight size={15} strokeWidth={2.6} aria-hidden />
-                  </div>
+                  </button>
                 ))}
               </div>
             </>
           )}
         </div>
-        {sheet && night && (
-          <Entry who={me.name} had={night[me.id]!} log={log} shut={() => setSheet(false)} />
+        {sheet === "log" && night && (
+          <Entry who={me.name} had={night[me.id]!} log={log} shut={() => setSheet(null)} />
         )}
+        {sheet === "board" && <Board players={players} shut={() => setSheet(null)} />}
       </div>
     </Device>
+  );
+}
+
+/** One player's record at this table: PlayerDetailView.swift. */
+function PlayerPage({ p, past, back }: { p: Player; past: number[]; back: () => void }) {
+  const [bars, setBars] = useState(false);
+  let sum = 0;
+  const line = past.map((n) => (sum = cents(sum + n)));
+  const data = bars ? past : line;
+  const top = Math.max(0, ...data);
+  const low = Math.min(0, ...data);
+  const Y = (n: number) => 100 - ((n - low) / (top - low || 1)) * 100;
+  const X = (i: number) => (i / (data.length - 1)) * 100;
+  const curve = data
+    .map((n, i) => {
+      if (!i) return `M0 ${Y(n)}`;
+      const m = X(i - 0.5);
+      return `C${m} ${Y(data[i - 1]!)} ${m} ${Y(n)} ${X(i)} ${Y(n)}`;
+    })
+    .join("");
+  return (
+    <>
+      <div className="ti-nav">
+        <button type="button" onClick={back}>
+          <ChevronLeft size={22} strokeWidth={2.5} aria-hidden /> Back
+        </button>
+        <b>{p.name}</b>
+      </div>
+      <div className="ti-in">
+        <div className="ti-card ti-hero">
+          <i aria-hidden>{p.name[0]}</i>
+          <h4>{p.name}</h4>
+          <dl>
+            {(
+              [
+                ["Total", money(p.all), tone(p.all)],
+                ["Sessions", String(past.length), ""],
+                ["Best", money(Math.max(...past)), "up"],
+              ] as const
+            ).map(([k, v, t]) => (
+              <div key={k}>
+                <dd data-t={t}>{v}</dd>
+                <dt>{k}</dt>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="ti-card ti-perf">
+          <p>
+            <b>Performance</b>
+            <span role="group" aria-label="Chart">
+              <button type="button" aria-pressed={!bars} onClick={() => setBars(false)}>
+                <ChartLine size={16} aria-hidden />
+                <span className="dl-sr">Total so far</span>
+              </button>
+              <button type="button" aria-pressed={bars} onClick={() => setBars(true)}>
+                <ChartColumn size={16} aria-hidden />
+                <span className="dl-sr">Each session</span>
+              </button>
+            </span>
+          </p>
+          <div>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+              {bars ? (
+                past.map((n, i) => (
+                  <rect
+                    key={i}
+                    x={(i / past.length) * 100 + 2}
+                    width={100 / past.length - 4}
+                    y={Math.min(Y(0), Y(n))}
+                    height={Math.max(0.6, Math.abs(Y(0) - Y(n)))}
+                    data-t={tone(n)}
+                  />
+                ))
+              ) : (
+                <>
+                  <path className="ti-area" d={`${curve}V${Y(0)}H0Z`} />
+                  <path className="ti-curve" d={curve} />
+                </>
+              )}
+              <path className="ti-zero" d={`M0 ${Y(0)}H100`} />
+            </svg>
+            {[top, low].map((n) => (
+              <small key={n} style={{ top: `${Y(n)}%` }}>
+                {money(n)}
+              </small>
+            ))}
+          </div>
+        </div>
+        <h5>Session history</h5>
+        {past
+          .map((n, i) => (
+            <div className="ti-row" key={i}>
+              <i className="ti-no">S{i + 1}</i>
+              <span>
+                <b>{dayOf(i + 14)}</b>
+                <small>Buy-in: $10 · Out: {money(cents(10 + n), false)}</small>
+              </span>
+              <strong data-t={tone(n)}>{money(n)}</strong>
+            </div>
+          ))
+          .reverse()}
+      </div>
+    </>
+  );
+}
+
+/** What comes up over the table from the foot of the screen. */
+function Sheet({
+  name,
+  sub,
+  shut,
+  children,
+}: {
+  name: string;
+  sub: string;
+  shut: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <div className="ti-dim" onClick={shut} />
+      <div
+        className="ti-sheet"
+        role="group"
+        aria-label={name}
+        onKeyDown={(e) => e.key === "Escape" && shut()}
+      >
+        <header>
+          <span>
+            <h4>{name}</h4>
+            <small>{sub}</small>
+          </span>
+          <button type="button" aria-label="Close" onClick={shut}>
+            <X size={17} strokeWidth={2.6} aria-hidden />
+          </button>
+        </header>
+        {children}
+      </div>
+    </>
+  );
+}
+
+/** Who is up and who is down: LeaderboardView.swift. */
+function Board({ players, shut }: { players: Player[]; shut: () => void }) {
+  return (
+    <Sheet name="Leaderboard" sub="Poker Club" shut={shut}>
+      <ol className="ti-podium">
+        {[1, 0, 2].map((i) => {
+          const p = players[i]!;
+          return (
+            <li key={p.id} data-n={i + 1}>
+              <i aria-hidden>{p.name[0]}</i>
+              <b>{p.name.split(" ")[0]}</b>
+              <strong data-t={tone(p.all)}>{money(p.all)}</strong>
+              <span>{i + 1}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="ti-all">
+        {players.map((p, i) => (
+          <div className="ti-row" key={p.id}>
+            <small>{i + 1}</small>
+            <i>{p.name[0]}</i>
+            <span>
+              <b>{p.name}</b>
+            </span>
+            <strong data-t={tone(p.all)}>{money(p.all)}</strong>
+          </div>
+        ))}
+      </div>
+    </Sheet>
   );
 }
 

@@ -64,7 +64,7 @@
 .ti-nav b {
   translate: 0 -5px;
 }
-.ti-nav > :is(button, i) {
+.ti-nav > button {
   position: absolute;
   top: 0;
   display: flex;
@@ -79,10 +79,18 @@
   padding: 0 12px 0 7px;
   font-size: 16px;
 }
-.ti-nav > i {
+.ti-nav > .ti-cup {
+  left: auto;
   right: 16px;
   justify-content: center;
   width: 44px;
+  padding: 0;
+}
+.ti button {
+  transition: scale 160ms var(--ease-out);
+}
+.ti button:active {
+  scale: 0.97;
 }
 .ti-in {
   display: grid;
@@ -309,7 +317,181 @@
   font-weight: 600;
 }
 
-/* the sheet that comes up to log an entry */
+/* one player's page */
+.ti-hero {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.ti-hero > i {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgb(23 23 51 / 0.08);
+  font:
+    400 30px Georgia,
+    serif;
+}
+.ti-hero h4 {
+  font:
+    400 24px/1.2 Georgia,
+    serif;
+}
+.ti-hero dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  margin: 0;
+  text-align: center;
+}
+.ti-hero div + div {
+  border-left: 1px solid rgb(23 23 51 / 0.12);
+}
+.ti-hero dd {
+  margin: 0 0 4px;
+  font:
+    600 17px/1.2 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+}
+.ti-hero dt {
+  color: var(--i-mid);
+  font-size: 12px;
+}
+.ti-perf > p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+}
+.ti-perf > p > span {
+  display: flex;
+  padding: 3px;
+  border-radius: 13px;
+  background: #f5f5f6;
+}
+.ti .ti-perf button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--i-mid);
+}
+.ti .ti-perf [aria-pressed="true"] {
+  color: #fff;
+  background: var(--i-ink);
+}
+.ti-perf > div {
+  position: relative;
+  height: 150px;
+  margin: 18px 54px 4px 0;
+}
+.ti-perf > div > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ti-perf path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.ti-perf .ti-area {
+  fill: rgb(23 23 51 / 0.09);
+}
+.ti-curve {
+  stroke: var(--i-ink);
+  stroke-width: 2.5;
+}
+.ti-zero {
+  stroke: rgb(23 23 51 / 0.25);
+  stroke-dasharray: 4 4;
+}
+.ti-perf rect {
+  fill: var(--i-green);
+}
+.ti-perf rect[data-t="down"] {
+  fill: #ed4242;
+}
+.ti-perf div > small {
+  position: absolute;
+  left: calc(100% + 8px);
+  translate: 0 -50%;
+}
+.ti-row > .ti-no {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* who is up and who is down */
+.ti-podium {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  list-style: none;
+}
+.ti-podium li {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.ti-podium i {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(23 23 51 / 0.08);
+  font-weight: 600;
+}
+.ti-podium b {
+  font-size: 13px;
+}
+.ti-podium strong {
+  font-size: 13px;
+}
+.ti-podium span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 90px;
+  border-radius: 14px 14px 0 0;
+  background: rgb(140 140 153 / 0.2);
+  font-size: 22px;
+  font-weight: 700;
+}
+.ti-podium [data-n="1"] span {
+  height: 120px;
+  color: #8a6400;
+  background: rgb(255 194 0 / 0.24);
+}
+.ti-podium [data-n="3"] span {
+  height: 70px;
+  color: #9c5215;
+  background: rgb(204 128 51 / 0.2);
+}
+.ti-all {
+  display: grid;
+  gap: 8px;
+  margin: 8px -8px 0;
+}
+.ti-all .ti-row > small {
+  width: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* the sheet that comes up over the table */
 .ti-dim {
   position: absolute;
   z-index: 1;
@@ -326,6 +508,8 @@
   display: grid;
   align-content: start;
   gap: 12px;
+  overflow: hidden auto;
+  scrollbar-width: none;
   padding: 28px 24px;
   border-radius: 38px 38px 0 0;
   background: #eee;

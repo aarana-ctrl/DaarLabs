@@ -223,16 +223,19 @@ export default function Liquid() {
                           key={c.id}
                           type="button"
                           className="lq-c"
-                          disabled={c.done}
                           data-done={c.done ? "" : undefined}
                           data-miss={miss ? "" : undefined}
                           data-held={held === c.id ? "" : undefined}
                           aria-pressed={c.done ? undefined : held === c.id}
-                          onPointerDown={(e) => down(e, c.id)}
+                          onPointerDown={(e) => !c.done && down(e, c.id)}
                           onPointerMove={move}
                           onPointerUp={up}
                           onPointerCancel={up}
-                          onClick={() => !skip.current && setHeld(held === c.id ? null : c.id)}
+                          onClick={() => {
+                            if (skip.current) return;
+                            if (c.done) say(`${c.id}, ${c.title}: ${c.cr} credits earned`);
+                            else setHeld(held === c.id ? null : c.id);
+                          }}
                         >
                           <b>
                             {c.id}
@@ -358,7 +361,12 @@ export default function Liquid() {
 
         <div className="lq-audit lq-glass">
           <p>Degree audit</p>
-          <h5>Computer Science (B.S.)</h5>
+          <h5>
+            {/* all of the card opens what is still needed */}
+            <button type="button" onClick={() => setView(view === "needs" ? "plan" : "needs")}>
+              Computer Science (B.S.)
+            </button>
+          </h5>
           <div className="lq-bar">
             <i style={{ width: share(EARNED + cr) }} />
             <i style={{ width: share(EARNED) }} />

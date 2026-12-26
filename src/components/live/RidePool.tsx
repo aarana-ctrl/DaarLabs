@@ -249,7 +249,7 @@ function Phone({ me, store, set }: { me: "rana" | "sarah"; store: Store; set: Se
         }}
       />
     );
-  else if (tab === "Home") page = <Home {...shared} />;
+  else if (tab === "Home") page = <Home {...shared} mine={() => go("Profile")} />;
   else if (tab === "Rides") page = <Rides {...shared} />;
   else if (tab === "Post")
     page = (
@@ -379,7 +379,7 @@ const Bar = ({ title, back }: { title: string; back?: () => void }) => (
   </div>
 );
 
-function Home({ me, store, open }: Shared) {
+function Home({ me, store, open, mine }: Shared & { mine: () => void }) {
   return (
     <div className="rp-home">
       <header>
@@ -387,7 +387,9 @@ function Home({ me, store, open }: Shared) {
           Good morning,
           <b>{PEOPLE[me].name.split(" ")[0]}</b>
         </p>
-        <Face who={me} size={52} />
+        <button type="button" aria-label="Your profile" onClick={mine}>
+          <Face who={me} size={52} />
+        </button>
       </header>
       <button type="button" className="rp-card rp-find" onClick={() => open("search")}>
         <Search size={19} strokeWidth={2.3} aria-hidden /> Search events…

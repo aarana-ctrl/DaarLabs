@@ -21,13 +21,24 @@ const PLAYERS: Player[] = [
 /** Tonight so far: everyone but Anil has put in what they left with. */
 const TONIGHT: Night = { jo: -5, ad: 14.6, be: 6.5, ma: -3.9, he: 2.25, an: null, pa: -8 };
 const BUY = 10;
+/** What each left with in the nine sessions before tonight: every one nets to zero, and they add up to
+    the totals above. */
+const PAST: Record<string, number[]> = {
+  jo: [9, -6.8, -1.75, 0.7, 7.1, 3.5, 2.65, 1.45, 15],
+  ad: [1.4, 6.6, 1.3, 4.5, 8.9, -0.6, 4.75, -3.3, -0.4],
+  be: [3.55, -10, 5.15, 7.2, -3.65, 3.05, 15.65, 3.4, -3.35],
+  ma: [-5.3, 6, -3, -5.3, 1.55, 6.6, -7.1, -3.25, 3.6],
+  he: [8.2, -0.85, 16.3, -1, -6.35, -10, -9.85, 3, -7.85],
+  an: [-7.3, 3.2, -10, -10, -5.65, 5.15, 0.55, 2.9, -4],
+  pa: [-9.55, 1.85, -8, 3.9, -1.9, -7.7, -6.65, -4.2, -3],
+};
 /** Each session's result, oldest first. */
 const RUN = [
   2.8, 4.6, -1.1, 5.9, -5.4, -4.8, -2.3, 4.1, 3.4, 9.7, -5.2, 1.2, -6.3, 1, -2.1, -3.2, 3.7, 6.1,
   4.6, 3.4, -3.3, -1.1, 28.85, 5.8,
 ];
 const FROM = Date.UTC(2026, 3, 19);
-const dayOf = (i: number) =>
+export const dayOf = (i: number) =>
   new Date(FROM + i * 2.65 * 864e5).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
@@ -39,6 +50,7 @@ export const cents = (n: number) => Math.round(n * 100) / 100;
 
 export default function Tabs() {
   const [players, setPlayers] = useState(PLAYERS);
+  const [past, setPast] = useState(PAST);
   const [night, setNight] = useState<Night | null>(null);
   const [page, setPage] = useState<"table" | "stats">("table");
   const [edit, setEdit] = useState<string | null>(null);
@@ -66,11 +78,12 @@ export default function Tabs() {
   /** Close the night: everyone's result goes on the ledger, and what is left over is dealt with. */
   const settle = (left: "even" | "split" | "fund") => {
     const share = left === "split" ? net / inPlay.length : 0;
-    setPlayers((all) =>
-      all.map((p) => ({
-        ...p,
-        all: cents(p.all + (night![p.id] ?? 0) - (night![p.id] === null ? 0 : share)),
-      })),
+    const took = Object.fromEntries(inPlay.map((p) => [p.id, cents(night![p.id]! - share)]));
+    setPlayers((all) => all.map((p) => ({ ...p, all: cents(p.all + (took[p.id] ?? 0)) })));
+    setPast((s) =>
+      Object.fromEntries(
+        Object.entries(s).map(([id, was]) => [id, id in took ? [...was, took[id]!] : was]),
+      ),
     );
     if (left === "fund") setFund((f) => cents(f + Math.abs(net)));
     setNight(null);
@@ -249,6 +262,7 @@ export default function Tabs() {
       <TabsPhone
         me={players.find((p) => p.id === "an")!}
         players={[...players].sort((a, b) => b.all - a.all)}
+        past={past}
         night={night}
         net={net}
         log={(n) => log("an", n)}
