@@ -70,6 +70,9 @@ const DEMOS: Record<string, Demo | undefined> = {
   },
 };
 
+/** Fetch a product's code before it is asked for. */
+export const warm = (slug: string) => void DEMOS[slug]?.load().catch(() => undefined);
+
 class Safe extends Component<{ still: ReactNode; children: ReactNode }, { bad: boolean }> {
   override state = { bad: false };
   static getDerivedStateFromError() {
@@ -80,15 +83,25 @@ class Safe extends Component<{ still: ReactNode; children: ReactNode }, { bad: b
   }
 }
 
-/** `quiet` is for where one product follows another: its button, and what it is about only said. */
+/**
+ * `quiet` is for where one product follows another: its button, and what it is about only said. Where
+ * several stand together `bare` leaves the button out too, and `turn` has them show themselves one at a
+ * time: it waits until it is true, and says when it is `done`.
+ */
 export function Live({
   p,
   lead = false,
   quiet = false,
+  bare = false,
+  turn = true,
+  done,
 }: {
   p: Project;
   lead?: boolean;
   quiet?: boolean;
+  bare?: boolean;
+  turn?: boolean;
+  done?: () => void;
 }) {
   const demo = DEMOS[p.slug];
   const ref = useRef<HTMLDivElement>(null);
@@ -145,13 +158,16 @@ export function Live({
       void show(ref.current, tipRef.current, steps, mine.signal).then(() => {
         if (run.current === mine) run.current = null;
         setPlaying(false);
+        if (!mine.signal.aborted) doneRef.current?.();
       });
     }, 500);
   };
   const stop = () => run.current?.abort();
   const playRef = useRef(play);
+  const doneRef = useRef(done);
   useEffect(() => {
     playRef.current = play;
+    doneRef.current = done;
   });
   useEffect(() => {
     const el = ref.current;
@@ -160,7 +176,8 @@ export function Live({
       (all) => {
         const e = all.at(-1);
         if (!e?.isIntersecting) run.current?.abort();
-        else if (e.intersectionRatio > 0.6 && !seen.current && !reducedMotion()) playRef.current();
+        else if (turn && e.intersectionRatio > 0.6 && !seen.current && !reducedMotion())
+          playRef.current();
       },
       { threshold: [0, 0.62] },
     );
@@ -169,7 +186,7 @@ export function Live({
       io.disconnect();
       run.current?.abort();
     };
-  }, [App]);
+  }, [App, turn]);
   if (!demo) return null;
   const still = (
     <picture>
@@ -235,17 +252,19 @@ export function Live({
         </span>
       </div>
       {/* on a plate of its own: what is behind it changes with the pointer, and it has to be read on all of it */}
-      <figcaption className="lv-plate" data-bare={quiet && demo.real ? "" : undefined}>
-        <span className={quiet && demo.real ? "dl-sr" : undefined}>
-          <span className={quiet ? "dl-sr" : undefined}>{demo.about}</span>
-          {!demo.real && <small> Sample data.</small>}
-        </span>
-        {App && (
-          <button type="button" onClick={playing ? stop : play}>
-            {playing ? "Take over" : "Watch it"}
-          </button>
-        )}
-      </figcaption>
+      {!bare && (
+        <figcaption className="lv-plate" data-bare={quiet && demo.real ? "" : undefined}>
+          <span className={quiet && demo.real ? "dl-sr" : undefined}>
+            <span className={quiet ? "dl-sr" : undefined}>{demo.about}</span>
+            {!demo.real && <small> Sample data.</small>}
+          </span>
+          {App && (
+            <button type="button" onClick={playing ? stop : play}>
+              {playing ? "Take over" : "Watch it"}
+            </button>
+          )}
+        </figcaption>
+      )}
     </figure>
   );
 }

@@ -1,0 +1,449 @@
+/* pages: the trial Work pages, on top of work.css · each takes its shape from one fact about the work */
+
+.ws {
+  --in: min(100vw - 2 * var(--gutter), var(--max));
+  --cut: 0.86;
+}
+.ws .wk-act {
+  margin-top: 0;
+}
+/* the nav stands on the storm in all of them */
+.ws .dl-nav:not([data-solid]) nav {
+  --fg: #eef4fb;
+  --fg-2: #c9d4e2;
+}
+.ws[data-gl] .dl-nav:not([data-solid]) nav a {
+  --drawn: 0;
+  color: var(--fg);
+}
+.ws-end {
+  --seam: 140;
+  margin-top: 24svh;
+}
+/* what stands on the hot ground is black, and drawn by the scene, in both colours where the liquid is */
+.ws [data-on="heat"] {
+  --bg: var(--heat);
+  --fg: var(--soot);
+  --fg-2: #240508;
+  --rule-2: rgb(11 3 4 / 0.75);
+  --loud: var(--soot);
+  --loud-hi: #2a0a0c;
+  --loud-ink: #eef4fb;
+  color: var(--soot);
+}
+.ws [data-on="heat"] [data-ink] {
+  --drawn: 1;
+}
+.ws[data-gl="on"] [data-on="heat"] [data-ink] {
+  color: transparent;
+}
+.ws [data-on="heat"] .dl-btn:not(.dl-btn-primary) {
+  color: var(--soot);
+}
+.ws:not([data-gl="on"]) [data-on="heat"] {
+  background: var(--heat);
+}
+/* what holds a product's place is kept to the size the product will have */
+.ws .lv-still {
+  left: 50%;
+  top: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: contain;
+  translate: -50%;
+}
+/* hung from above */
+.ws [data-stand][data-turned]::before {
+  rotate: 180deg;
+  transform-origin: 49.4% 34.5%;
+}
+
+/* --- 1, in its place ---------------------------------------------------------------------------- */
+.wp {
+  --seam: 140;
+  /* where every name stands, and how much of it the thing before it covers */
+  --line: 37svh;
+  --lap: 6.5svh;
+  position: relative;
+  height: 100svh;
+  min-height: 620px;
+  /* a name in the list lands on its whole screen */
+  scroll-margin-top: -88px;
+}
+.wp[data-on="heat"] {
+  --seam: -40;
+}
+.wp:is([data-on="storm"] + [data-on="heat"], [data-on="heat"] + [data-on="storm"]) {
+  margin-top: 26svh;
+}
+.wp-name {
+  --size: min(var(--in) / var(--wide), 42svh);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--line) - 0.87 * var(--size));
+  font-family: var(--display);
+  font-size: var(--size);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-align: center;
+  white-space: nowrap;
+}
+.wp > .lv {
+  --live-h: calc(100svh - var(--line) + var(--lap) - 124px);
+  position: absolute;
+  left: 50%;
+  top: calc(var(--line) - var(--lap));
+  width: var(--in);
+  color: var(--soot);
+  translate: -50%;
+}
+.wp-foot {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: var(--in);
+  min-height: 56px;
+  pointer-events: none;
+  translate: -50%;
+}
+.wp-foot > p {
+  font-size: clamp(18px, 1.4vw, 23px);
+  font-weight: 450;
+}
+.wp-foot .wk-act {
+  pointer-events: auto;
+}
+.wp-first {
+  --line: 53svh;
+  --u: 50svh;
+  --cut: 0.74;
+  margin-bottom: 14svh;
+}
+.wp-first .wp-name {
+  --size: min(var(--in) / var(--wide), 58svh);
+}
+.ws[data-gl="on"] [data-behind] {
+  color: transparent;
+}
+.wp-first [data-stand] {
+  --x: 50%;
+  --y: 50svh;
+}
+.wp-list {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  display: flex;
+  justify-content: space-between;
+  width: var(--in);
+  font-size: clamp(18px, 1.4vw, 23px);
+  translate: -50%;
+}
+.wp-list a {
+  padding: 10px 0;
+}
+
+/* --- 2, three and three --------------------------------------------------------------------------- */
+.wt {
+  --seam: 140;
+  --drop: 27svh;
+  --col: clamp(180px, (100svh - var(--drop) - 170px) * 0.4793, 290px);
+  --gap: clamp(20px, 3.2vw, 56px);
+  --u: calc((var(--col) + var(--gap)) / 0.268);
+  position: relative;
+  /* how far down the middle point comes is --drop */
+  padding: calc(var(--drop) - 0.142 * var(--u) + 14px) 0 40px;
+  min-height: 100svh;
+  /* the rest of its trident is above the screen, not on the one before */
+  overflow: clip;
+}
+.wt[data-on="heat"] {
+  --seam: -40;
+  margin-top: 26svh;
+}
+.wt [data-stand] {
+  --x: 50%;
+  --y: calc(var(--drop) - 0.739 * var(--u));
+}
+.wt-say {
+  position: absolute;
+  /* either side of the phones, level with the middle of them */
+  top: 50svh;
+  left: 50%;
+  display: flex;
+  justify-content: space-between;
+  width: var(--in);
+  font-family: var(--display);
+  font-size: calc((var(--in) - 3 * var(--col) - 2 * var(--gap)) / 8.3);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  translate: -50%;
+}
+.wt > ul {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, var(--col));
+  justify-content: center;
+  gap: var(--gap);
+}
+/* the middle point is the longest, and what is under it stands as much lower */
+.wt > ul > li:nth-child(2) {
+  margin-top: calc(0.142 * var(--u));
+}
+.wt > ul > li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+}
+.wt > ul > li > h3 {
+  font-family: var(--display);
+  font-size: clamp(26px, 2vw, 34px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.wt > ul > li > .lv {
+  width: 100%;
+  margin: 18px 0 26px;
+  color: var(--soot);
+}
+.wt-note {
+  position: absolute;
+  right: calc((100% - var(--in)) / 2);
+  bottom: 44px;
+  font-size: 16px;
+}
+/* whose phone it is, on one line */
+.wt .rp-pick button {
+  padding-inline: 3px;
+  font-size: clamp(10.5px, 5.2cqw, 13px);
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  /* the points come down behind the nav here */
+  .ws[data-design="three"] .dl-nav:not([data-solid]) nav {
+    border-radius: 99px;
+    background: rgb(5 7 10 / 0.82);
+  }
+  .wt-note {
+    position: static;
+    margin-top: 48px;
+    text-align: center;
+  }
+  .wt {
+    --u: 62vw;
+    --drop: 46vw;
+    padding-top: calc(var(--drop) + 18px);
+  }
+  .wt > ul {
+    grid-template-columns: min(300px, 78vw);
+    gap: 80px;
+  }
+  .wt > ul > li:nth-child(2) {
+    margin-top: 0;
+  }
+  .wt-say {
+    top: 78px;
+    font-size: 11vw;
+  }
+}
+
+/* --- 3, opened ------------------------------------------------------------------------------------ */
+.wn {
+  --seam: 140;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  width: var(--in);
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: calc(var(--nav-h) + 3svh) 0 4svh;
+}
+.wn-list {
+  display: grid;
+  align-content: center;
+}
+.wn-list > article > h2 button {
+  display: block;
+  width: 100%;
+  padding: 0.07em 0;
+  font-family: var(--display);
+  font-size: min(7.6vw, 12.4svh);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-align: left;
+  transition: color 200ms var(--ease-out);
+}
+/* once one is open, the others step back */
+.wn-list:has([data-open]) article:not([data-open]) button {
+  color: #8b97a8;
+}
+.wn-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 620ms cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.wn-fold > div {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 60px;
+}
+[data-open] > .wn-fold {
+  grid-template-rows: 1fr;
+}
+.wn-in {
+  --bg: var(--heat);
+  --fg: var(--soot);
+  --rule-2: rgb(11 3 4 / 0.75);
+  --loud: var(--soot);
+  --loud-hi: #2a0a0c;
+  --loud-ink: #eef4fb;
+  position: relative;
+  padding: 44px 40px 40px 0;
+  margin: 30px 0 50px;
+  color: var(--soot);
+}
+.wn-in > .lv {
+  --live-h: max(320px, 100svh - 500px);
+}
+.wn-in .wk-act {
+  justify-content: center;
+  margin-top: 16px;
+}
+.wn-in .dl-btn:not(.dl-btn-primary) {
+  color: var(--soot);
+}
+.ws:not([data-gl="on"]) .wn-in {
+  background: var(--heat);
+}
+.wn-by [data-stand] {
+  --x: 62%;
+  --u: min(54svh, 27vw);
+  position: sticky;
+  display: block;
+  top: 49svh;
+  left: auto;
+  margin-left: calc(var(--x) - var(--u) / 2);
+  margin-top: 36svh;
+}
+@media (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+  .wn {
+    padding-bottom: 84px;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: end;
+  }
+  .wn-by {
+    grid-row: 1;
+    height: 35svh;
+  }
+  .wn-by [data-stand] {
+    --x: 50%;
+    --u: 24svh;
+    --cut: 0.62;
+    position: relative;
+    top: 20svh;
+    margin-top: 0;
+  }
+  .wn-list > article > h2 button {
+    font-size: min(14.5vw, 8svh);
+  }
+  .wn-in {
+    padding-right: 0;
+  }
+  .wn-in > .lv {
+    --live-h: min(68vw, 680px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wn-fold {
+    transition: none;
+  }
+}
+
+/* --- 1 on a narrow page */
+@media (max-width: 1100px) {
+  .wp:not(.wp-first) {
+    height: auto;
+    min-height: 0;
+    padding: 90px var(--gutter) 60px;
+  }
+  .wp:not(.wp-first) .wp-name {
+    --size: min(var(--in) / var(--wide), 26vw);
+    position: static;
+    line-height: 0.84;
+  }
+  .wp > .lv {
+    --live-h: min(68vw, 680px);
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    max-width: 900px;
+    margin: -10px auto 0;
+    translate: none;
+  }
+  .wp-foot {
+    position: static;
+    flex-direction: column;
+    gap: 18px;
+    width: auto;
+    margin-top: 28px;
+    text-align: center;
+    translate: none;
+  }
+  .wp-first {
+    --line: 40svh;
+  }
+  .wp-first [data-stand] {
+    --y: 42svh;
+    --u: min(34svh, 54vw);
+  }
+  .wp-list {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 22px;
+    bottom: 78px;
+  }
+}
+
+/* the switch between them */
+.ws-switch {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  top: 13px;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 99px;
+  background: #fff;
+  color: #0b0304;
+  font: 600 14px/1 var(--text, system-ui);
+  translate: -50%;
+}
+.ws-switch a {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 99px;
+}
+.ws-switch a[aria-current="page"] {
+  background: #0b0304;
+  color: #fff;
+}
+@media (max-width: 1100px) {
+  .ws-switch {
+    top: auto;
+    left: 14px;
+    bottom: 14px;
+    translate: none;
+  }
+}
