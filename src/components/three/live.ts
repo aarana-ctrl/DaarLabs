@@ -93,8 +93,9 @@ export function live(
   let t = 0;
   let slow = 0;
   let visible = true;
-  const io = new IntersectionObserver(([e]) => {
-    visible = !!e?.isIntersecting;
+  const io = new IntersectionObserver((all) => {
+    // several can come at once: the last is how it stands now
+    visible = !!all.at(-1)?.isIntersecting;
     if (visible && !raf) {
       last = performance.now();
       raf = requestAnimationFrame(tick);
