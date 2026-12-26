@@ -39,6 +39,8 @@ export function createWords(el: HTMLElement, color: string, shade?: string) {
       const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       const range = document.createRange();
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        // said, not shown
+        if (n.parentElement!.closest(".dl-sr")) continue;
         const text = n.textContent ?? "";
         for (let i = 0; i < text.length; i++) {
           range.setStart(n, i);
@@ -50,7 +52,8 @@ export function createWords(el: HTMLElement, color: string, shade?: string) {
           const box = asc + m.fontBoundingBoxDescent;
           letters.push([
             text[i]!,
-            r.left - b.left + pad,
+            // figures may be set in equal widths, which is not how they are drawn here
+            r.left - b.left + pad + (/\d/.test(text[i]!) ? (r.width - m.width) / 2 : 0),
             r.top - b.top + pad + (r.height - box) / 2 + asc,
           ]);
         }

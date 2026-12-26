@@ -17,6 +17,8 @@ export type Project = {
   values: [clear: string, exact: string, safe: string];
   /** One sentence in plain words: what it is and the problem it answers. Used in lists. */
   line: string;
+  /** The same in a handful of words, for beside the thing itself (the Work page). */
+  brief: string;
   /** A still of its working copy (src/components/live), for the places too small to run it in. */
   cover: string;
   /** Says why there is no phone app, or that one is coming. */
@@ -147,6 +149,7 @@ export const projects: Project[] = [
     mobileStatus:
       "Liquid is built for the desktop web — planning a degree needs the room — so there's no mobile app for this one.",
     line: "Planning a UW degree took four windows and twelve tabs. Liquid folds them into one planner.",
+    brief: "A whole UW degree in one planner.",
     stack: ["React 18", "Vite", "Node.js", "Express", "Firestore", "Chrome MV3", "JWT"],
     url: "https://github.com/aarana-ctrl/Liquid",
     liveUrl: "https://liquid-rouge.vercel.app",
@@ -248,6 +251,7 @@ export const projects: Project[] = [
       },
     ],
     line: "A running ledger for a friend group's poker nights, live on iPhone and the web. The night only closes once it nets to zero.",
+    brief: "A running ledger for poker nights.",
     stack: ["SwiftUI", "React 18", "TypeScript", "Vite", "Tailwind CSS", "Firebase", "Recharts"],
     url: "https://github.com/aarana-ctrl/Tabs",
     liveUrl: "https://tabs-web.vercel.app",
@@ -329,6 +333,7 @@ export const projects: Project[] = [
     ],
     mobileStatus: "There's a mobile app on the way too. It's still under development.",
     line: "Canvas, Gradescope and course sites in one list, plus tasks typed the way you'd say them.",
+    brief: "Every class deadline in one list.",
     stack: ["React", "Firebase Auth", "Firestore", "Vercel Functions", "iCal"],
     url: "https://github.com/aarana-ctrl/TaskFlow",
     liveUrl: "https://taskflow-deploy-lilac.vercel.app",
@@ -360,6 +365,7 @@ export const projects: Project[] = [
       "Rewards shop where credits buy hoodies, gift cards, and sticker packs",
     ],
     line: "Carpooling for a school's students and staff, organised around the events they already share.",
+    brief: "Carpooling to school events.",
     stack: ["SwiftUI", "iOS 17+", "Firebase Auth", "Cloud Firestore"],
     url: "https://github.com/aarana-ctrl/RidePool",
     year: "2026",
@@ -450,6 +456,7 @@ export const projects: Project[] = [
       },
     ],
     line: "Security scanning for sites shipped fast: it looks for the holes before attackers do.",
+    brief: "Security scanning for sites shipped fast.",
     stack: [
       "Next.js",
       "React",
@@ -546,6 +553,7 @@ export const projects: Project[] = [
       },
     ],
     line: "Clear, cited answers to immigration, tax and everyday legal questions.",
+    brief: "Cited answers to everyday legal questions.",
     stack: ["HTML/CSS/JS", "Vercel", "Postgres", "pgvector", "Python", "RAG", "GitHub Actions"],
     year: "2026",
   },

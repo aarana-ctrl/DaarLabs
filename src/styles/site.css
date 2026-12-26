@@ -351,7 +351,7 @@
 /* a thread of lightning that runs along the foot of what is pointed at, or where you are */
 .dl-nav ul a::after,
 .ar-row::after,
-.wl-name a::after {
+.wk-name a::after {
   content: "";
   position: absolute;
   height: 12px;
@@ -363,12 +363,12 @@
 .dl-nav ul a::after {
   inset: auto 12px 3px;
 }
-.dl-nav ul a[aria-current="page"]::after,
-.wl-item:hover .wl-name a::after {
+.dl-nav ul a[aria-current="page"]::after {
   clip-path: inset(-6px 0 -6px 0);
 }
 @media (hover: hover) and (pointer: fine) {
   .dl-nav ul a:hover::after,
+  .wk-name a:hover::after,
   .ar-row:hover::after {
     clip-path: inset(-6px 0 -6px 0);
   }
@@ -379,7 +379,7 @@
 @media (prefers-reduced-motion: reduce) {
   .dl-nav ul a::after,
   .ar-row::after,
-  .wl-name a::after {
+  .wk-name a::after {
     transition: none;
   }
 }
@@ -707,9 +707,7 @@
 /* words the liquid passes behind (home and Work): an edge of the ground they stand on, which can't be
    seen until something else is behind them. Close to the letters, so no line dims the one above it */
 .hx-three :is(.hx-key, .hx-small),
-.wk-index a,
-.wl-title,
-.wl-text :is(p, .dl-fear),
+.wk-text p,
 .wk .dl-close :is(p, .dl-close-links),
 .wk .dl-nav,
 .hx .dl-nav {
