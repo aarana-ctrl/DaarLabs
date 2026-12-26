@@ -100,6 +100,17 @@
   opacity: 1;
   transform: none;
 }
+/* on a phone the two are too close for a ground each: they share one */
+@media (max-width: 620px) {
+  .wk .dl-nav .dl-wordmark::before {
+    right: calc(-100vw + 2 * var(--gutter) + 100%);
+    margin-right: -14px;
+    left: -14px;
+  }
+  .wk .dl-nav nav::before {
+    display: none;
+  }
+}
 /* it goes up with the nav, and comes back down with it */
 .wk:has(.dl-nav[data-hidden]:not(:focus-within)) .wk-index {
   transform: translateY(calc(var(--off) - var(--nav-h)));
