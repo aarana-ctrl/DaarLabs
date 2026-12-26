@@ -21,6 +21,57 @@ export const CHOICES = [
 export const shownOf = (choice: number | null) =>
   choice === null ? trail : CHOICES[choice]!.stops.map((i) => trail[i]!);
 
+/** What a product is, in a few words, and the ways into it. */
+export function WorkText({ p }: { p: Project }) {
+  return (
+    <div className="wl-text">
+      <Fear>{p.fear}</Fear>
+      <h2 className="wl-name">
+        <Link to="/projects/$slug" params={{ slug: p.slug }} viewTransition>
+          <span style={{ viewTransitionName: vtName(p) }}>{p.name}</span>
+        </Link>
+      </h2>
+      <p className="wl-line">{p.line}</p>
+      <p className="wl-state" data-live={p.liveUrl ? "" : undefined}>
+        {stateOf(p)}
+      </p>
+      <p className="wl-stack">
+        <span className="dl-sr">Built in </span>
+        {p.stack.join(", ")}
+      </p>
+      <div className="wl-act">
+        <Link
+          to="/projects/$slug"
+          params={{ slug: p.slug }}
+          viewTransition
+          className="dl-btn dl-btn-primary"
+          aria-label={`Read the ${p.name} case study`}
+        >
+          Case study
+        </Link>
+        {p.liveUrl && (
+          <a className="dl-btn" href={p.liveUrl} target="_blank" rel="noreferrer noopener">
+            Open {p.name}
+            <ArrowUpRight aria-hidden />
+          </a>
+        )}
+        {p.url && (
+          <a
+            className="dl-btn"
+            href={p.url}
+            target="_blank"
+            rel="noreferrer noopener"
+            aria-label={`${p.name} source code`}
+          >
+            Source
+            <ArrowUpRight aria-hidden />
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /**
  * The products, each standing in the river that runs down the page (river-scene.ts), in an order
  * where every one shares its tools with the next. The first stands beside the trident.
@@ -30,51 +81,7 @@ export function WorkList({ shown }: { shown: Project[] }) {
     <ol className="wl-items">
       {shown.map((p, i) => (
         <li key={p.slug} id={p.slug} className="wl-item" data-side={i % 2 ? "left" : "right"}>
-          <div className="wl-text">
-            <Fear>{p.fear}</Fear>
-            <h2 className="wl-name">
-              <Link to="/projects/$slug" params={{ slug: p.slug }} viewTransition>
-                <span style={{ viewTransitionName: vtName(p) }}>{p.name}</span>
-              </Link>
-            </h2>
-            <p className="wl-line">{p.line}</p>
-            <p className="wl-state" data-live={p.liveUrl ? "" : undefined}>
-              {stateOf(p)}
-            </p>
-            <p className="wl-stack">
-              <span className="dl-sr">Built in </span>
-              {p.stack.join(", ")}
-            </p>
-            <div className="wl-act">
-              <Link
-                to="/projects/$slug"
-                params={{ slug: p.slug }}
-                viewTransition
-                className="dl-btn dl-btn-primary"
-                aria-label={`Read the ${p.name} case study`}
-              >
-                Case study
-              </Link>
-              {p.liveUrl && (
-                <a className="dl-btn" href={p.liveUrl} target="_blank" rel="noreferrer noopener">
-                  Open {p.name}
-                  <ArrowUpRight aria-hidden />
-                </a>
-              )}
-              {p.url && (
-                <a
-                  className="dl-btn"
-                  href={p.url}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  aria-label={`${p.name} source code`}
-                >
-                  Source
-                  <ArrowUpRight aria-hidden />
-                </a>
-              )}
-            </div>
-          </div>
+          <WorkText p={p} />
           <Live p={p} />
         </li>
       ))}
