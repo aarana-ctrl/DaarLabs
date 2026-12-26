@@ -42,8 +42,8 @@ export function useSeen<T extends HTMLElement>(share = 0.3) {
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e?.isIntersecting) return;
+      (all) => {
+        if (!all.at(-1)?.isIntersecting) return;
         el.dataset.seen = "";
         io.disconnect();
       },

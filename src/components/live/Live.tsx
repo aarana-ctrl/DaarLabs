@@ -108,8 +108,9 @@ export function Live({
     if (!el || !demo) return;
     let gone = false;
     const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e?.isIntersecting) return;
+      (all) => {
+        // they can come several at once: only the last is how it stands now
+        if (!all.at(-1)?.isIntersecting) return;
         io.disconnect();
         demo
           .load()
@@ -156,7 +157,8 @@ export function Live({
     const el = ref.current;
     if (!el || !App) return;
     const io = new IntersectionObserver(
-      ([e]) => {
+      (all) => {
+        const e = all.at(-1);
         if (!e?.isIntersecting) run.current?.abort();
         else if (e.intersectionRatio > 0.6 && !seen.current && !reducedMotion()) playRef.current();
       },
