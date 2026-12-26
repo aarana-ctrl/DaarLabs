@@ -1,11 +1,12 @@
-/* page: work · signature: one storm, split open from the trident down, with every product standing in the split */
-/* one list: the trident stands beside its first product, and its names stay in reach all the way down */
+/* page: work · signature: a page torn down the middle by the trident, because the work is for two things */
+/* iOS on the storm side, the web on the hot side, and one product to a screen: its name, a line, itself */
 
-/* the scene stands behind the whole page, first screen to last (river-scene.ts) */
+/* the scene stands behind the whole page, first screen to last (work-scene.ts) */
 .wk-page {
   position: relative;
   overflow-x: clip;
   isolation: isolate;
+  background: #05070a;
 }
 .wk-behind {
   position: absolute;
@@ -24,63 +25,30 @@
 .wk[data-gl="on"] .wk-canvas {
   opacity: 1;
 }
-/* the trident, beside the first product or over it */
-.wk-stage {
+/* the ground before the scene is up, and where it can't run */
+.wk:not([data-gl="on"]) :is(.wk-hero, .wk-item)::before {
+  content: "";
   position: absolute;
-  inset: 0 0 auto;
-  height: 100svh;
-  min-height: 700px;
-  pointer-events: none;
-}
-.wk .dl-poster {
-  /* the red under the first product is behind it */
-  background: none;
-  --in: min(100cqw - 2 * var(--gutter), var(--max));
-  --u: min(47cqh, 0.265 * var(--in));
-  --cx: calc(50cqw - 0.5 * var(--in) + 0.352 * var(--in));
-  --cy: calc(var(--top) + 0.8 * var(--u));
-}
-.wk {
-  --bar: 54px;
-  --top: calc(var(--nav-h) + var(--bar) + 26px);
-}
-.wk .wl-item {
-  scroll-margin-top: 44px;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  background: linear-gradient(90deg, #05070a calc(var(--seam) * 1%), #fa3614 0);
 }
 
-/* the names, in reach the whole way down. Once the page moves they float over it on black of their own, as
-   the filter beside them does, and the page runs on behind: nothing is cut off by a bar */
-.wk-index {
-  --off: 12px;
-  position: sticky;
-  z-index: 30;
-  top: var(--nav-h);
-  pointer-events: none;
-  transition: transform 300ms var(--ease-out);
-}
-.wk #list {
-  padding-top: var(--nav-h);
-}
+/* the nav, once the page moves under it: black behind its words, and no bar across the page */
 .wk .dl-nav[data-solid] {
   border-color: transparent;
   background: none;
   pointer-events: none;
 }
-.wk .dl-nav :is(.dl-wordmark, nav),
-.wk-index :is(nav, .wk-by) {
+.wk .dl-nav :is(.dl-wordmark, nav) {
+  position: relative;
   pointer-events: auto;
 }
-/* the black behind what floats: it grows out from behind the words, which stay where they are */
-.wk .dl-nav :is(.dl-wordmark, nav),
-.wk-index nav {
-  position: relative;
-}
-.wk .dl-nav :is(.dl-wordmark, nav)::before,
-.wk-index nav::before {
+.wk .dl-nav :is(.dl-wordmark, nav)::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 5px -20px;
+  inset: 0 -18px;
   border-radius: 99px;
   background: var(--bg);
   box-shadow: 0 0 0 1px var(--rule-2);
@@ -90,13 +58,10 @@
     opacity 220ms var(--ease-out),
     transform 220ms var(--ease-out);
 }
-.wk .dl-nav :is(.dl-wordmark, nav)::before {
-  inset: 0 -18px;
-}
 .wk .dl-nav nav::before {
   inset: 0 -20px 0 -8px;
 }
-.wk:has(.dl-nav[data-solid]) :is(.dl-nav :is(.dl-wordmark, nav), .wk-index nav)::before {
+.wk .dl-nav[data-solid] :is(.dl-wordmark, nav)::before {
   opacity: 1;
   transform: none;
 }
@@ -111,318 +76,340 @@
     display: none;
   }
 }
-/* it goes up with the nav, and comes back down with it */
-.wk:has(.dl-nav[data-hidden]:not(:focus-within)) .wk-index {
-  transform: translateY(calc(var(--off) - var(--nav-h)));
-}
-.wk-index > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  height: var(--bar);
-}
-.wk-index nav {
-  min-width: 0;
-}
-.wk-index ul {
-  position: relative;
-  display: flex;
-  gap: clamp(20px, 2.1vw, 34px);
-  overflow: auto hidden;
-  scrollbar-width: none;
-}
-.wk-index li {
-  flex: none;
-}
-.wk-index a {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: var(--bar);
-  font-size: 18px;
-  color: var(--fg-2);
-  transition:
-    color 220ms var(--ease-out),
-    text-shadow 220ms var(--ease-out);
-}
-.wk-index a[aria-current] {
-  color: var(--fg);
-}
-.wk-index a::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 5px;
-  height: 12px;
-  background: var(--bolt-line) 0 50% repeat-x;
-  clip-path: inset(-6px 100% -6px 0);
-  transition: clip-path 320ms var(--ease-out);
-}
-.wk-index a[aria-current]::after {
-  clip-path: inset(-6px 0);
-}
-@media (hover: hover) and (pointer: fine) {
-  .wk-index a:hover {
-    color: var(--fg);
-    text-shadow: 0 0 18px var(--bolt-glow);
-  }
-}
-.wk-by {
-  position: relative;
-  flex: none;
-}
-.dl .wk-by select {
-  appearance: none;
-  height: 40px;
-  padding: 0 38px 0 16px;
-  border: 1px solid var(--rule-2);
-  border-radius: 99px;
-  color: var(--fg);
-  background: var(--bg);
-  font: inherit;
-  font-size: 16px;
-  cursor: pointer;
-}
-.wk-by svg {
-  position: absolute;
-  right: 13px;
-  top: 12px;
-  width: 16px;
-  height: 16px;
-  pointer-events: none;
-}
 @media (prefers-reduced-motion: reduce) {
-  /* the nav stays where it is, so the names stay under it */
-  .wk:has(.dl-nav[data-hidden]:not(:focus-within)) .wk-index {
-    transform: none;
-  }
-  .wk-index,
-  .wk-index a::after,
-  .wk .dl-nav :is(.dl-wordmark, nav)::before,
-  .wk-index nav::before {
+  .wk .dl-nav :is(.dl-wordmark, nav)::before {
     transition: none;
   }
 }
+/* on the hot side its links are black */
+.wk .dl-nav:not([data-solid]) nav {
+  --fg: var(--soot);
+  --fg-2: var(--soot);
+  text-shadow: none;
+}
 
-/* =========================================================================
-   The products, standing in the river (WorkList.tsx)
-   ========================================================================= */
-.wl {
-  --gap: 84px;
-  --aside: calc(100% * 0.31 - var(--gap) / 2);
-  --say: clamp(25px, 2.05vw, 36px);
+/* --- words the scene draws: where the tear or the liquid runs through a letter it is in both colours */
+.wk-big,
+.wk-side[data-on="web"] li a,
+.wk .dl-nav:not([data-solid]) nav a {
+  --drawn: 1;
+}
+[data-gl="on"] .wk-big,
+[data-gl="on"] .wk-side[data-on="web"] li a,
+.wk[data-gl="on"] .dl-nav:not([data-solid]) nav a {
+  color: transparent;
+}
+
+/* --- the first screen ------------------------------------------------------------------------- */
+.wk-hero {
+  --seam: 50;
+  --x: 50%;
+  --y: 52svh;
+  --u: 62svh;
+  --cut: 0.6;
+  /* how far each word stands off the trident, and its size: what is left of its side */
+  --off: 26svh;
+  --big: min((50vw - var(--off) - var(--gutter)) / 2.74, 36svh);
   position: relative;
-  padding-top: 26px;
+  height: 100svh;
+  min-height: 600px;
+  margin-bottom: 8svh;
 }
-.wl-title {
-  font-size: var(--say);
-  font-weight: 300;
-  line-height: 1.18;
-  letter-spacing: -0.022em;
-  text-wrap: balance;
+/* where the trident is stood: its middle and its width. The live one goes exactly there */
+.wk [data-stand] {
+  position: absolute;
+  left: calc(var(--x) - var(--u) / 2);
+  top: var(--y);
+  width: var(--u);
+  height: 0;
+  pointer-events: none;
 }
-.wl-item {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 0.69fr) minmax(0, 0.31fr);
-  column-gap: var(--gap);
-  align-items: start;
-  padding-bottom: clamp(190px, 26svh, 260px);
+/* its picture, until that is up and where it can't run */
+.wk [data-stand]::before {
+  content: "";
+  position: absolute;
+  left: -7.64%;
+  top: calc(-0.8064 * var(--u));
+  width: 116.667%;
+  height: calc(2.3375 * var(--u));
+  background: url("/trident/art-1120.webp") 50% 0 / 100% auto no-repeat;
+  mask: linear-gradient(#000 calc(var(--cut) * 100%), transparent calc(var(--cut) * 100% + 9%));
 }
-.wl-item:last-child {
-  padding-bottom: 0;
+.wk[data-gl="on"] [data-stand]::before {
+  display: none;
 }
-.wl-item[data-side="right"] {
-  grid-template-columns: minmax(0, 0.31fr) minmax(0, 0.69fr);
+.wk-side {
+  --line: #eef4fb;
+  color: #eef4fb;
 }
-.wl-item > .lv {
-  --live-h: clamp(420px, min(40vw, 100svh - 210px), 690px);
-  grid-row: 1;
+.wk-side[data-on="web"] {
+  --line: var(--soot);
+  color: var(--soot);
 }
-.wl-item[data-side="left"] > .lv {
-  grid-column: 1;
-}
-.wl-item[data-side="right"] > .wl-text {
-  grid-column: 1;
-  grid-row: 1;
-}
-.wl-item[data-side="left"] .wl-text {
-  display: grid;
-  justify-items: start;
-}
-.wl-state {
-  margin-top: 14px;
-  font-size: 16px;
-  color: var(--fg);
-}
-.wl-state[data-live] {
-  color: var(--live);
-}
-.wl-name {
-  margin-top: 8px;
+.wk-big {
+  position: absolute;
+  bottom: 9svh;
+  padding: 0.06em 0;
   font-family: var(--display);
-  font-size: clamp(38px, 3.6vw, 56px);
+  font-size: var(--big);
+  font-weight: 400;
+  line-height: 0.8;
+  letter-spacing: -0.025em;
+}
+[data-on="ios"] > .wk-big {
+  right: calc(50% + var(--off));
+}
+[data-on="web"] > .wk-big {
+  left: calc(50% + var(--off));
+}
+.wk-side ul {
+  position: absolute;
+  top: calc(var(--nav-h) + 7svh);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wk-side[data-on="ios"] ul {
+  left: var(--edge);
+}
+.wk-side[data-on="web"] ul {
+  right: var(--edge);
+  text-align: right;
+}
+.wk-side li a {
+  position: relative;
+  display: inline-block;
+  padding: 0.16em 0;
+  font-size: clamp(22px, 2.1vw, 36px);
+  font-weight: 450;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+}
+.wk-side li a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.12em;
+  height: 2px;
+  background: var(--line);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 200ms var(--ease-out);
+}
+.wk-side[data-on="web"] li a::after {
+  transform-origin: 100% 50%;
+}
+.wk-side li a:focus-visible::after {
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wk-side li a:hover::after {
+    transform: none;
+  }
+}
+
+/* --- a product: one screen, its name on one side and the thing itself on the other -------------- */
+.wk-item {
+  position: relative;
+  display: grid;
+  align-items: center;
+  column-gap: clamp(30px, 3.4vw, 64px);
+  min-height: 100svh;
+  padding-block: 64px 104px;
+  /* a link to it puts it in the middle of the screen */
+  scroll-margin-top: -44px;
+}
+.wk-item > .lv {
+  --live-h: clamp(400px, 100svh - 292px, 760px);
+  position: relative;
+  color: var(--soot);
+}
+.wk-text {
+  position: relative;
+  z-index: 1;
+}
+.wk-name {
+  font-family: var(--display);
+  font-size: clamp(40px, 3.9vw, 66px);
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.035em;
 }
-.wl-name span {
+.wk-name a {
+  position: relative;
+}
+.wk-name a::after {
+  inset: auto 0 -14px;
+}
+.wk-name span {
   display: inline-block;
 }
-.wl-name a {
-  position: relative;
-}
-.wl-line {
-  max-width: 40ch;
+.wk-text > p {
+  max-width: 22ch;
   margin-top: 18px;
-  font-size: clamp(18px, 1.4vw, 21px);
-  line-height: 1.42;
-  text-wrap: pretty;
+  font-size: clamp(20px, 1.6vw, 26px);
+  line-height: 1.32;
+  text-wrap: balance;
 }
-.wl-stack {
-  max-width: 44ch;
-  margin-top: 6px;
-  font-size: 16px;
-  color: var(--fg);
-  text-wrap: pretty;
-}
-.wl-act {
+.wk-act {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-  margin-top: 26px;
+  margin-top: 28px;
 }
-
-/* what stands on the heat takes its ink from there; the red is laid here too until the scene is up,
-   and stays where it can't run */
-.wl-item > .lv {
-  position: relative;
-  color: var(--soot);
+.wk-state {
+  margin-left: 12px;
+  font-size: 16px;
 }
-.wl-item > .lv::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -64px;
-  border-radius: 110px;
-  background: url("/trident/ground-tile.webp") 50% 0 / 1400px auto;
-  box-shadow:
-    0 0 0 12px #8f0d0c,
-    0 0 0 26px #330409;
-}
-.wl-item[data-side="left"] > .lv::before {
-  left: -30vw;
-}
-.wl-item[data-side="right"] > .lv::before {
-  right: -30vw;
-}
-.wk[data-gl="on"] .wl-item > .lv::before {
-  display: none;
-}
-/* buttons keep a ground of their own, for where the river passes behind them */
-.wl-act .dl-btn:not(.dl-btn-primary) {
+/* a ground of its own, for where the liquid passes behind it */
+.wk-act .dl-btn:not(.dl-btn-primary) {
   background: var(--bg);
 }
+/* the one that runs on both stands its iPhone to the left of its laptop, as its sides are */
+@container lv (min-width: 861px) {
+  .wk .tb-set > .dv[data-kind="laptop"] {
+    left: auto;
+    right: 0;
+    width: 76%;
+  }
+  .wk .tb-set > .dv.tb-phone {
+    --tilt: -3deg;
+    right: auto;
+    left: 0;
+  }
+  .wk .tb-web .tb-body {
+    padding-right: 20px;
+  }
+}
+.wk-end {
+  --seam: 112;
+  /* room for the tear to cross the page */
+  margin-top: 24svh;
+}
 
-/* one column: the words, the product, then a short way down to the next */
+@media (min-width: 1101px) {
+  .wk-item {
+    --seam: 36;
+    grid-template-columns: minmax(0, 0.29fr) minmax(0, 0.71fr);
+  }
+  .wk-item[data-on="ios"] {
+    --seam: 63;
+    grid-template-columns: minmax(0, 0.64fr) minmax(0, 0.3fr);
+    justify-content: space-between;
+  }
+  .wk-item[data-on="both"] {
+    --seam: 47;
+    /* room for its iPhone as well as its laptop */
+    grid-template-columns: minmax(0, 0.22fr) minmax(0, 0.78fr);
+  }
+  .wk-item[data-on="ios"] > .wk-text {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* --- one column: the side a product is on is the whole width ------------------------------------- */
 @media (max-width: 1100px) {
-  .wl-item > .lv {
+  .wk-item {
+    --seam: -14;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: 34px;
+    min-height: 0;
+    padding-block: 90px 100px;
+  }
+  .wk-item > .lv {
     --live-h: min(68vw, 680px);
   }
-  .wl-item,
-  .wl-item[data-side="right"] {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 34px;
-    padding-bottom: 190px;
+  .wk-item:is([data-on="ios"], [data-on="both"]) {
+    --seam: 114;
   }
-  .wl-item[data-side] > :is(.lv, .wl-text) {
-    grid-column: 1;
-    grid-row: auto;
+  .wk-item[data-on="both"] > .lv {
+    --seam: 50;
   }
-  .wl-text {
-    padding-left: 48px;
+  .wk-hero {
+    --y: 34svh;
+    --u: min(66vw, 32svh);
+    --off: 7px;
+    --big: calc((50vw - 20px) / 2.74);
   }
-  .wl-item:first-child .wl-text {
-    padding-left: 0;
+  .wk-big {
+    bottom: 238px;
   }
-  .wl-item[data-side] > .lv::before {
-    inset: -30px -30vw;
+  .wk-side ul {
+    top: auto;
+    bottom: 46px;
+    height: 182px;
   }
-}
-/* the first one: its words, the trident, and the product, on one screen */
-@media (min-width: 1101px) {
-  .wl-title {
-    position: absolute;
-    width: 23%;
+  .wk-side li a {
+    padding: 0.2em 0;
+    font-size: 21px;
   }
-  .wl .wl-item:first-child {
-    grid-template-columns: minmax(0, 0.235fr) minmax(0, 0.235fr) minmax(0, 0.53fr);
-    column-gap: 0;
+  .wk-side[data-on="ios"] ul {
+    left: auto;
+    right: calc(50% + 14px);
+    text-align: right;
   }
-  .wl-item:first-child > .wl-text {
-    align-self: end;
-    padding-top: calc(var(--say) * 4.4);
+  .wk-side[data-on="web"] ul {
+    right: auto;
+    left: calc(50% + 14px);
+    text-align: left;
   }
-  .wl-item:first-child > .lv {
-    --live-h: clamp(420px, 100svh - var(--top) - 104px, 760px);
-    grid-column: 3;
-    /* it has the page's margin too: the red runs on under it to the edge */
-    margin-right: calc(-1 * min(var(--gutter), 90px));
-  }
-}
-/* less room: the words come up under the line above them, so that all of it is still on one screen */
-@media (min-width: 1101px) and (max-width: 1499px), (min-width: 1101px) and (max-height: 859px) {
-  .wk .dl-poster {
-    --cx: calc(50cqw - 0.5 * var(--in) + 0.335 * var(--in));
-    --u: min(47cqh, 0.25 * var(--in));
-  }
-  .wl .wl-item:first-child {
-    grid-template-columns: minmax(0, 0.225fr) minmax(0, 0.215fr) minmax(0, 0.56fr);
-  }
-  .wl-item:first-child > .wl-text {
-    align-self: start;
-    padding-top: calc(var(--say) * 3.4);
-  }
-}
-@media (min-width: 1500px) {
-  .wl-item:first-child > .lv {
-    margin-right: -90px;
-  }
-}
-@media (max-width: 1100px) {
-  .wk .dl-poster {
-    --u: min(46cqw, 23cqh);
-    --cx: 50cqw;
-    --cut: 61%;
-    --cut-end: 69%;
-  }
-  .wk {
-    --top: calc(var(--nav-h) + var(--bar) + 10px);
-  }
-  .wl {
-    padding-top: calc(1.62 * min(46vw, max(23svh, 161px)));
-  }
-  .wl-title {
-    margin-bottom: 30px;
-  }
-  .wk-index a {
-    font-size: 16px;
-  }
-  /* there are more names than fit: they run out under the end of it */
-  .wk-index ul {
-    margin-right: -12px;
-    padding-right: 24px;
-    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
-  }
-  .wk-index nav::before {
-    inset-inline: -14px;
+  .wk .dl-nav:not([data-solid]) nav li:first-child a {
+    color: #eef4fb;
   }
 }
 
-/* a fear stays on one line, or the strike would run between two */
+/* --- words on the hot side: beside an iPhone on a wide page, over a web product on a narrow one --- */
 @media (min-width: 1101px) {
-  .wl-text .dl-fear {
-    font-size: min(1.55vw, 26px);
-    white-space: nowrap;
+  .wk-item[data-on="ios"] > .wk-text {
+    --bg: var(--heat);
+    --fg: var(--soot);
+    --fg-2: #240508;
+    --rule-2: rgb(11 3 4 / 0.75);
+    --loud: var(--soot);
+    --loud-hi: #2a0a0c;
+    --loud-ink: #eef4fb;
+    color: var(--soot);
+    font-weight: 450;
+    text-shadow: none;
+  }
+  .wk-item[data-on="ios"] > .wk-text p {
+    text-shadow: none;
+  }
+  .wk-item[data-on="ios"] > .wk-text .dl-btn:not(.dl-btn-primary) {
+    color: var(--soot);
+  }
+  .wk-item[data-on="ios"] > .wk-text :is(.wk-name, p) {
+    --drawn: 1;
+  }
+  .wk[data-gl="on"] .wk-item[data-on="ios"] > .wk-text :is(.wk-name, p) {
+    color: transparent;
+  }
+}
+@media (max-width: 1100px) {
+  .wk-item[data-on="web"] > .wk-text {
+    --bg: var(--heat);
+    --fg: var(--soot);
+    --fg-2: #240508;
+    --rule-2: rgb(11 3 4 / 0.75);
+    --loud: var(--soot);
+    --loud-hi: #2a0a0c;
+    --loud-ink: #eef4fb;
+    color: var(--soot);
+    font-weight: 450;
+    text-shadow: none;
+  }
+  .wk-item[data-on="web"] > .wk-text p {
+    text-shadow: none;
+  }
+  .wk-item[data-on="web"] > .wk-text .dl-btn:not(.dl-btn-primary) {
+    color: var(--soot);
+  }
+  .wk-item[data-on="web"] > .wk-text :is(.wk-name, p) {
+    --drawn: 1;
+  }
+  .wk[data-gl="on"] .wk-item[data-on="web"] > .wk-text :is(.wk-name, p) {
+    color: transparent;
   }
 }

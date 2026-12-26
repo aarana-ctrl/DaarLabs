@@ -338,6 +338,10 @@
   line-height: 1.35;
   text-wrap: pretty;
 }
+.lv-plate[data-bare] {
+  padding: 0;
+  background: none;
+}
 .lv-plate small {
   color: #55595f;
   font-size: inherit;

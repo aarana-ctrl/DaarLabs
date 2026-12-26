@@ -80,7 +80,16 @@ class Safe extends Component<{ still: ReactNode; children: ReactNode }, { bad: b
   }
 }
 
-export function Live({ p, lead = false }: { p: Project; lead?: boolean }) {
+/** `quiet` is for where one product follows another: its button, and what it is about only said. */
+export function Live({
+  p,
+  lead = false,
+  quiet = false,
+}: {
+  p: Project;
+  lead?: boolean;
+  quiet?: boolean;
+}) {
   const demo = DEMOS[p.slug];
   const ref = useRef<HTMLDivElement>(null);
   const [App, setApp] = useState<ComponentType | null>(null);
@@ -224,9 +233,9 @@ export function Live({ p, lead = false }: { p: Project; lead?: boolean }) {
         </span>
       </div>
       {/* on a plate of its own: what is behind it changes with the pointer, and it has to be read on all of it */}
-      <figcaption className="lv-plate">
-        <span>
-          {demo.about}
+      <figcaption className="lv-plate" data-bare={quiet && demo.real ? "" : undefined}>
+        <span className={quiet && demo.real ? "dl-sr" : undefined}>
+          <span className={quiet ? "dl-sr" : undefined}>{demo.about}</span>
           {!demo.real && <small> Sample data.</small>}
         </span>
         {App && (

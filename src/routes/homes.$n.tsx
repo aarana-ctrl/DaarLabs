@@ -106,11 +106,11 @@ function Sides() {
       </h1>
       <p className="hs-for">
         <span className="hs-lede">Aaditya Rana builds apps for</span>{" "}
-        <Link to="/projects" search={{ on: "iOS" }} hash="list" viewTransition data-pick>
+        <Link to="/projects" hash="ridepool" viewTransition data-pick>
           iOS
         </Link>
         <span className="dl-sr"> and </span>
-        <Link to="/projects" search={{ on: "web" }} hash="list" viewTransition data-pick>
+        <Link to="/projects" hash="taskflow" viewTransition data-pick>
           Web
         </Link>
       </p>
