@@ -25,11 +25,7 @@ export function Wordmark() {
  * Fixed at the top. Clear over the page's first screen, it takes a veil once the page moves, steps
  * out of the way on the way down and comes back on the way up. Focus inside it always shows it.
  */
-export function SiteNav({
-  touch = false,
-}: {
-  /** The last link is the button to press. */ touch?: boolean;
-}) {
+export function SiteNav() {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -78,9 +74,8 @@ export function SiteNav({
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className={touch ? "dl-nav-touch" : undefined} viewTransition>
-                  {touch && <span>Get in touch</span>}
-                  {touch ? <span aria-hidden>Contact</span> : "Contact"}
+                <Link to="/contact" viewTransition>
+                  Contact
                 </Link>
               </li>
             </ul>

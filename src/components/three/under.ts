@@ -17,17 +17,13 @@ export function createUnder(
   metal: ReturnType<typeof createTrident>,
   maps: TridentMaps,
   storm: THREE.WebGLRenderTarget,
-  /** What the liquid lets through, where that isn't the heat. */
-  below?: THREE.Texture,
-  /** How big the drop is, against the usual. */
-  big = 1,
 ) {
-  const heat = below ? null : createHeat(renderer, metal, maps, false);
+  const heat = createHeat(renderer, metal, maps, false);
   const liquid = createLiquid(renderer, { rows: 380 });
   const screen = createPass();
   const mix = pass(`#define BEND 90.\n${LIQUID_MIX}`, {
     tTop: { value: storm.texture },
-    tUnder: { value: below ?? heat!.texture },
+    tUnder: { value: heat.texture },
     tPhi: { value: null },
     tBody: { value: null },
     uSize: { value: new THREE.Vector2(1, 1) },
@@ -42,11 +38,11 @@ export function createUnder(
   return {
     /** Build everything it draws with ahead of time, so nothing stops when it is first shown. */
     async ready(camera: THREE.Camera) {
-      await Promise.all([heat?.ready(camera), liquid.ready(), screen.ready(renderer, mix)]);
+      await Promise.all([heat.ready(camera), liquid.ready(), screen.ready(renderer, mix)]);
     },
     resize(w: number, h: number, ratio: number) {
       liquid.resize(w, h);
-      heat?.resize(w, h, ratio);
+      heat.resize(w, h, ratio);
       mix.uniforms.uSize!.value.set(w, h);
     },
     /** Lay the storm on the screen with the heat under it. */
@@ -67,7 +63,7 @@ export function createUnder(
     }) {
       const { dt, t, w, h, tip } = o;
       size += ((o.open ? 1 : 0) - size) * (1 - Math.exp(-dt * 4));
-      const R = Math.min(h * 0.15, w * 0.2) * big * (1 + 0.05 * Math.sin(t * 1.9));
+      const R = Math.min(h * 0.15, w * 0.2) * (1 + 0.05 * Math.sin(t * 1.9));
       const goal = o.hand.on
         ? o.hand
         : {
@@ -105,7 +101,7 @@ export function createUnder(
         }
       }
       liquid.step(dt, drops, { at: [0, 0], reach: 0 }, 0.5);
-      heat?.draw(o.camera, o.stand);
+      heat.draw(o.camera, o.stand);
       const m = mix.uniforms;
       m.tPhi!.value = liquid.field;
       m.tBody!.value = liquid.body;
@@ -114,7 +110,7 @@ export function createUnder(
     },
     dispose() {
       liquid.dispose();
-      heat?.dispose();
+      heat.dispose();
       screen.dispose();
       mix.dispose();
     },
