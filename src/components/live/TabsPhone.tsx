@@ -409,7 +409,7 @@ function Entry({
     <>
       <div className="ti-dim" onClick={shut} />
       <form
-        className="ti-sheet"
+        className="ti-sheet ti-entry"
         aria-label="Log Entry"
         onKeyDown={(e) => e.key === "Escape" && shut()}
         onSubmit={(e) => {
