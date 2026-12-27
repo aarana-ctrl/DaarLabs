@@ -109,7 +109,7 @@
 }
 .cs-facts > div {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-columns: max(96px, 5.2em) minmax(0, 1fr);
   gap: 16px;
   padding-block: 16px;
   border-top: 1px solid var(--rule);
