@@ -137,7 +137,7 @@
 /* room for the tear to cross the page */
 .wk-item,
 .wk-end {
-  margin-top: 26svh;
+  margin-top: 4svh;
 }
 .wk-name {
   position: absolute;

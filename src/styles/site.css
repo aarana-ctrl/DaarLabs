@@ -729,14 +729,6 @@
   background: var(--heat) url("/trident/ground-tile.webp") 50% 0 / clamp(1400px, 100%, 2000px) auto
     repeat;
 }
-/* under a sheet the paper starts out plain, so there is no line where the picture of it begins */
-.dl-hot:has(> [data-over="heat"]) {
-  background-image: linear-gradient(var(--heat) 30%, transparent), url("/trident/ground-tile.webp");
-  background-size:
-    100% 220px,
-    clamp(1400px, 100%, 2000px) auto;
-  background-repeat: no-repeat, repeat;
-}
 .dl-hot ::selection {
   color: #eef4fb;
 }
@@ -747,14 +739,19 @@
   background: url("/trident/shore.webp") 50% 0 / max(100%, 1400px) 100% no-repeat;
   pointer-events: none;
 }
-/* on a page whose heat has already begun, the ground comes back as one more sheet laid over it */
-.dl-shore[data-over="heat"] {
+/* what stands above it goes into the dark before the tear, or a straight line would show between the two */
+.dl-hot::before {
+  content: "";
   position: absolute;
   z-index: 1;
   inset: auto 0 100%;
-  height: calc(max(100vw, 1400px) * 0.1083);
-  translate: 0 1px;
-  background-image: url("/trident/sheet.webp");
+  height: max(80px, 8 * var(--vu));
+  background: linear-gradient(rgb(3 5 7 / 0), rgb(3 5 7 / 0.6) 55%, rgb(3 5 7) 96%);
+  pointer-events: none;
+}
+/* where the storm begins again under it: the same tear from the other side */
+.dl-shore[data-end] {
+  transform: scale(-1, -1);
 }
 .dl-shore + .dl-foot {
   border-top: 0;
@@ -986,10 +983,6 @@
 @media (min-width: 1101px) {
   .dl-hot {
     background-image: url("/trident/ground-tile-2x.webp");
-  }
-  .dl-hot:has(> [data-over="heat"]) {
-    background-image:
-      linear-gradient(var(--heat) 30%, transparent), url("/trident/ground-tile-2x.webp");
   }
 }
 

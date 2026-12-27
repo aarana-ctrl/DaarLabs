@@ -80,15 +80,15 @@ function Founder() {
         </div>
         <Why />
 
-        <Ground>
+        <Ground ends>
           <section className="dl-wrap fo-built" aria-labelledby="fo-built">
             <h2 id="fo-built">Built so far</h2>
             <Built />
           </section>
-          <ContactClose />
         </Ground>
+        <ContactClose />
       </main>
-      <Ground over="heat">
+      <Ground>
         <SiteFooter />
       </Ground>
     </div>

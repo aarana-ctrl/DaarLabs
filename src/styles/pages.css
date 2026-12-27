@@ -601,6 +601,7 @@
   .co-in {
     align-content: start;
     padding-top: calc(var(--nav-h) + 40svh);
+    padding-bottom: 88px;
   }
   .co-form {
     grid-template-columns: minmax(0, 1fr);

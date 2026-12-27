@@ -104,11 +104,11 @@ function Work() {
             </div>
           </section>
         ))}
-        <div data-seam data-on={trail.length % 2 ? "storm" : "heat"} className="wk-end">
+        <div data-seam data-on="storm" className="wk-end">
           <ContactClose />
         </div>
       </main>
-      <Ground over="heat">
+      <Ground>
         <SiteFooter />
       </Ground>
     </div>

@@ -152,12 +152,12 @@ function CaseStudy() {
           </div>
         )}
 
-        <Ground>
+        <Ground ends>
           <Onward from={p} />
-          <ContactClose />
         </Ground>
+        <ContactClose />
       </main>
-      <Ground over="heat">
+      <Ground>
         <SiteFooter />
       </Ground>
     </div>

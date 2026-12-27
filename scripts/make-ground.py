@@ -1,8 +1,7 @@
 """Draws the hot ground as pictures, in the same layers of cut paper as the scene (heat.ts).
 
   ground-tile.webp  the ground itself; repeats every way with no seam. ground-tile-2x.webp is for large screens
-  shore.webp        the storm torn back over it: laid across the top of every hot part of a page
-  sheet.webp        one sheet of the ground lying over another
+  shore.webp        the storm torn back over it: laid across the top of every hot part of a page, and over again at its foot
 
 Run: python3 scripts/make-ground.py   (needs numpy, scipy and Pillow)
 """
@@ -108,22 +107,5 @@ def shore():
     save(rgb, "shore.webp", np.where(bare, dark * 1.15, 1), 84)
 
 
-def sheet():
-    h, w = 260, 2400
-    y = np.arange(h * K)[:, None]
-    shape = [(230, 1.0), (80, 0.4), (26, 0.12)]
-    first = cut(w, 0, 1, shape)
-    step = np.zeros((h * K, w * K))
-    for i, reach in enumerate((96, 132, 172)):
-        step += y > reach * K + 44 * first + cut(w, 0, 8 + 4 * i, shape[1:])
-    dark, lip = lit(step, 12)
-    rgb = np.ones((h * K, w * K, 3)) * FAR * grain(h * K, w * K)[..., None]
-    rgb = rgb * (1 - dark * 0.7)[..., None] + np.array([0.13, 0.1, 0.05]) * (lip * 0.6)[..., None]
-    bare = step == 0
-    rgb[bare] = np.array([0.2, 0.0, 0.0])
-    save(rgb, "sheet.webp", np.where(bare, dark, 1), 80)
-
-
 tile()
 shore()
-sheet()
