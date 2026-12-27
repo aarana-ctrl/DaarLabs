@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { compile, createPass, createSheet, NOISE_GLSL, pass } from "./live";
-import { ART, type createTrident, type TridentMaps } from "./trident-live";
+import { ART, ART_GLSL, LONG_GLSL, type createTrident, type TridentMaps } from "./trident-live";
 
 /*
  * What lies under the storm: heat. The same trident in black steel, on ground that falls away from it
@@ -11,25 +11,28 @@ import { ART, type createTrident, type TridentMaps } from "./trident-live";
 const BLACK = /* glsl */ `
 uniform sampler2D tArt, tForm, tCharge;
 uniform vec3 uKeyDir, uCam, uPos, uPosCol;
-uniform vec2 uCut;
 uniform float uTime, uRun, uAlpha, uUnit;
 varying vec2 vUv;
 varying vec3 vP, vT, vB, vN;
 ${NOISE_GLSL}
+${LONG_GLSL}
+${ART_GLSL}
 void main() {
-  vec4 c = texture2D(tArt, vUv);
-  float a = c.a * uAlpha * (1. - smoothstep(uCut.x, uCut.y, 1. - vUv.y));
+  float keep;
+  vec2 q = along(vUv, keep);
+  vec4 c = artAt(q);
+  float a = c.a * uAlpha * keep;
   if (a < .01) discard;
-  vec3 l = texture2D(tCharge, vUv).rgb;
-  float hot = smoothstep(.74, .97, (c.g + c.b) * .5) * smoothstep(.0, .14, c.b - c.r + .05) * smoothstep(.02, .3, textureLod(tCharge, vUv, 1.).r);
+  vec3 l = textureLod(tCharge, q, 0.).rgb;
+  float hot = smoothstep(.74, .97, (c.g + c.b) * .5) * smoothstep(.0, .14, c.b - c.r + .05) * smoothstep(.02, .3, textureLod(tCharge, q, 1.).r);
   // drained: the red of the picture is the one part its lightning never lit
   vec3 lin = pow(c.rgb, vec3(2.2));
-  float near = textureLod(tCharge, vUv, 2.5).r;
+  float near = textureLod(tCharge, q, 2.5).r;
   float g = lin.r * (1. - .82 * smoothstep(.04, .5, near)) * .8;
-  float round_ = pow(textureLod(tArt, vUv, 4.).r, 2.2);
+  float round_ = pow(textureLod(tArt, q, 4.).r, 2.2);
   float worked = clamp(.5 + (sqrt(g) - sqrt(round_)) * 2.6, 0., 1.);
 
-  vec3 f = texture2D(tForm, vUv).rgb;
+  vec3 f = textureLod(tForm, q, 0.).rgb;
   vec2 nn = (f.rg - .5) * 2.;
   vec3 tn = normalize(vec3(nn.x, -nn.y, .75));
   vec3 N = normalize(vT * tn.x + vB * tn.y + vN * tn.z);
@@ -57,17 +60,17 @@ void main() {
   float heart = smoothstep(.55, 1., (c.g + c.b) * .5);
   vec3 vein = mix(vec3(1., .42, .12), vec3(1., .97, .88), clamp(heart * .8 + wave * .25 + lead, 0., 1.));
   col = mix(col, vein * (.95 + .3 * wave + lead), hot);
-  float glow = textureLod(tCharge, vUv, 3.).r * .6 + textureLod(tCharge, vUv, 5.).r * .6;
+  float glow = textureLod(tCharge, q, 3.).r * .6 + textureLod(tCharge, q, 5.).r * .6;
   col += vec3(.5, .07, .01) * glow * (.025 + wave * .04 + lead * .4) * (1. - hot);
   gl_FragColor = vec4(pow(clamp(col, 0., 1.), vec3(1. / 2.2)) * a, a);
 }`;
 
 /** How much ground round the trident is worked out, in trident widths. */
-export const FIELD = 7;
+const FIELD = 7;
 
 /** How far the ground has fallen at each place: the distance from the trident, made uneven. Worked out once. */
 const FALL = /* glsl */ `
-uniform sampler2D tFar; uniform float uRough; varying vec2 vUv;
+uniform sampler2D tFar; varying vec2 vUv;
 ${NOISE_GLSL}
 float away(vec2 q) {
   float d = texture2D(tFar, vec2((q.x + 1.6) / 3.2, (q.y + 2.) / 3.2)).r;
@@ -77,8 +80,8 @@ void main() {
   vec2 q = (vUv - .5) * ${FIELD}. + vec2(0., -.4);
   float d = away(q);
   vec2 bend = vec2(fbm(q * 1.3 + 9.), fbm(q * 1.3 + 31.)) - .47;
-  d = mix(d, away(q + bend * .9 * uRough), smoothstep(.04, .5, d));
-  gl_FragColor = vec4(d + (fbm(q * 1.7 + 4.) - .46) * .62 * uRough * smoothstep(-.12, .7, d), 0., 0., 1.);
+  d = mix(d, away(q + bend * .9), smoothstep(.04, .5, d));
+  gl_FragColor = vec4(d + (fbm(q * 1.7 + 4.) - .46) * .62 * smoothstep(-.12, .7, d), 0., 0., 1.);
 }`;
 
 const GROUND = /* glsl */ `
@@ -175,8 +178,6 @@ export function createHeat(
   maps: TridentMaps,
   /** Whether there is writing on it: the ground stays light then, and calmer the further out. */
   written: boolean,
-  /** Ground of another make, that moves: it is given how far everything has fallen, uSize and uAt. */
-  own?: (fall: THREE.Texture) => THREE.ShaderMaterial,
 ) {
   const far = farMap(maps.outline);
   const screen = createPass();
@@ -187,16 +188,14 @@ export function createHeat(
     type: THREE.HalfFloatType,
     depthBuffer: false,
   });
-  const fall = pass(FALL, { tFar: { value: far }, uRough: { value: own ? 0.16 : 1 } });
-  const ground =
-    own?.(fallen.texture) ??
-    pass(GROUND, {
-      tFall: { value: fallen.texture },
-      uSize: { value: new THREE.Vector2(1, 1) },
-      uAt: { value: new THREE.Vector4(0, 0, 1, 0) },
-      uDeep: { value: written ? 0 : 1 },
-      uCalm: { value: written ? 2.6 : 0.01 },
-    });
+  const fall = pass(FALL, { tFar: { value: far } });
+  const ground = pass(GROUND, {
+    tFall: { value: fallen.texture },
+    uSize: { value: new THREE.Vector2(1, 1) },
+    uAt: { value: new THREE.Vector4(0, 0, 1, 0) },
+    uDeep: { value: written ? 0 : 1 },
+    uCalm: { value: written ? 2.6 : 0.01 },
+  });
   const target = new THREE.WebGLRenderTarget(1, 1, { samples: 4 });
   // the ground is the dear part, and it only changes when the trident is stood somewhere else: once it
   // has stayed put for a frame it is kept, and laid down as it is
@@ -234,7 +233,7 @@ export function createHeat(
       now.set(...at);
       const still = now.equals(last);
       last.copy(now);
-      if (!still || own) have = false;
+      if (!still) have = false;
       else if (!have) {
         screen.render(renderer, ground, kept);
         have = true;

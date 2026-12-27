@@ -21,20 +21,22 @@ export function Poster({ gl, ring = true }: { gl: "wait" | "on" | "off"; ring?: 
           <i className="dl-rain" />
         </>
       )}
-      <img
-        src="/trident/art-560.webp"
-        // nothing sharper is coming from a scene, so the picture fetches it itself
-        srcSet={
-          gl === "off" ? "/trident/art-1120.webp 1120w, /trident/art-2240.webp 2240w" : undefined
-        }
-        sizes={gl === "off" ? "50vw" : undefined}
-        width={560}
-        height={1122}
-        alt=""
-        crossOrigin="anonymous"
-        // everything else that arrives is waiting for it
-        fetchPriority="high"
-      />
+      <span className="dl-tri">
+        <img
+          src="/trident/art-560.webp"
+          // nothing sharper is coming from a scene, so the picture fetches it itself
+          srcSet={
+            gl === "off" ? "/trident/art-1120.webp 1120w, /trident/art-2240.webp 2240w" : undefined
+          }
+          sizes={gl === "off" ? "50vw" : undefined}
+          width={560}
+          height={1122}
+          alt=""
+          crossOrigin="anonymous"
+          // everything else that arrives is waiting for it
+          fetchPriority="high"
+        />
+      </span>
       <script dangerouslySetInnerHTML={{ __html: ENTER }} />
     </div>
   );

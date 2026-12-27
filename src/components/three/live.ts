@@ -38,6 +38,7 @@ export function live(
   let seen = false;
   const top = Math.min(window.devicePixelRatio || 1, opts.maxRatio ?? 2);
   let ratio = top;
+  const least = Math.min(top, top > 1.5 ? 1.5 : 0.8);
   const size = () => {
     const b = canvas.getBoundingClientRect();
     w = Math.max(1, Math.round(b.width));
@@ -110,9 +111,10 @@ export function live(
     const dt = Math.min(0.05, Math.max(0.001, real));
     t += dt;
     // a machine that keeps missing frames gets fewer pixels, not fewer frames
-    slow = real > 0.024 && real < 0.2 ? slow + 1 : Math.max(0, slow - 0.5);
-    if (slow > 40 && ratio > 0.8) {
-      ratio = Math.max(0.75, ratio * 0.8);
+    // the first seconds don't count, the page is still loading; and it never gets so few that it is soft
+    slow = t > 3 && real > 0.024 && real < 0.2 ? slow + 1 : Math.max(0, slow - 0.5);
+    if (slow > 40 && ratio > least) {
+      ratio = Math.max(least, ratio * 0.8);
       slow = 0;
       size();
     }

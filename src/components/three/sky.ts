@@ -54,7 +54,7 @@ export function createSky() {
     void main() {
       vec2 px = vec2(vUv.x, 1. - vUv.y) * uSize;
       vec2 p = px - uRing.xy; float R = uRing.z;
-      float a = atan(p.x, -p.y) - uArc.y; a = mod(a + 3.14159265, 6.2831853) - 3.14159265;
+      float a = atan(p.x, abs(p.y) < 1e-3 ? 1e-3 : -p.y) - uArc.y; a = mod(a + 3.14159265, 6.2831853) - 3.14159265;
       float sweep = 1.5708 * uArc.x;
       float on = smoothstep(sweep + .015, sweep - .34, abs(a)) * uArc.z * step(.001, uArc.x);
       // past its ends the light still comes from its ends

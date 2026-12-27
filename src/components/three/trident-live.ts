@@ -6,8 +6,10 @@ import { NOISE_GLSL } from "./live";
  * repainted. The scene only gives it depth, turns it, moves a light over its carving and runs the
  * current through the lightning already drawn on it.
  *
- * Files in public/trident/: art-{560,1120,2240} (the picture, cut out), form (which way the metal
+ * Files in public/trident/: art-{560,1120,2240,3360} (the picture, cut out), form (which way the metal
  * faces, how far it stands out) and charge (where the lightning is, how far along, sparks outside).
+ * The last ninth of the picture is the end of the shaft, the boss and the point: a page can stand it on
+ * a shorter shaft (uLong) and it still ends in them.
  */
 
 /** Places are measured on a grid where the trident is this wide. */
@@ -29,6 +31,26 @@ const OY = 905;
 export const ART = { left: -0.5764, top: 0.8064, w: 1.16667, h: 2.3375 };
 export const placeOf = (k: Place, out = new THREE.Vector3()) =>
   out.set((AT[k][0] - OX) / GRID, (OY - AT[k][1]) / GRID, 0);
+
+/** The share of the picture above the end of the shaft. The still in site.css uses the same. */
+const FOOT = 0.889;
+/** Where to read the picture, for a shaft uLong of its whole length: the end moves up to close the gap. */
+export const LONG_GLSL = /* glsl */ `
+uniform float uLong;
+vec2 along(vec2 uv, out float keep) {
+  float v = 1. - uv.y, end = uLong - ${(1 - FOOT).toFixed(3)};
+  keep = step(v, uLong);
+  // the tassel beside the shaft hangs no lower than the end does
+  if (v > end) v += 1. - uLong;
+  else keep *= 1. - smoothstep(end - .07, end - .02, v) * step(.548, uv.x) * step(uv.x, .625) * step(.625, v) * step(uLong, .9);
+  return vec2(uv.x, 1. - v);
+}`;
+/**
+ * The picture, read a little finer than the screen asks for. Left to itself the card blends in a picture
+ * of half the size, and that is where the edge of the carving goes.
+ */
+export const ART_GLSL = /* glsl */ `
+vec4 artAt(vec2 q) { return textureGrad(tArt, q, dFdx(vUv) * .6, dFdy(vUv) * .6); }`;
 
 export type TridentMaps = {
   /** The small picture of it, for reading its shape. */
@@ -113,8 +135,8 @@ export async function loadTrident(renderer: THREE.WebGLRenderer): Promise<Triden
     form,
     charge,
     sharpen(pixels) {
-      const want =
-        pixels > 1200 && !thin && renderer.capabilities.maxTextureSize >= 8192 ? 2240 : 1120;
+      const room = !thin && renderer.capabilities.maxTextureSize >= 8192;
+      const want = room && pixels > 1900 ? 3360 : room && pixels > 1000 ? 2240 : 1120;
       if (want <= have) return;
       have = want;
       getBig(artUrl(want)).then(
@@ -138,9 +160,11 @@ uniform sampler2D tForm;
 uniform float uDepth, uSide;
 varying vec2 vUv;
 varying vec3 vP, vT, vB, vN;
+${LONG_GLSL}
 void main() {
   vUv = uv;
-  float h = textureLod(tForm, uv, 1.).b;
+  float keep;
+  float h = textureLod(tForm, along(uv, keep), 1.).b;
   vec3 p = position;
   p.z += uSide * h * uDepth;
   vec4 w = modelMatrix * vec4(p, 1.);
@@ -153,15 +177,18 @@ void main() {
 const FRAG = /* glsl */ `
 uniform sampler2D tArt, tForm, tCharge;
 uniform vec3 uKeyDir, uKey, uRimL, uRimR, uPos, uPosCol, uCam;
-uniform vec2 uCut;
 uniform float uTime, uCharge, uRun, uFlash, uAlpha, uUnit;
 varying vec2 vUv;
 varying vec3 vP, vT, vB, vN;
 ${NOISE_GLSL}
+${LONG_GLSL}
+${ART_GLSL}
 void main() {
-  vec4 c = texture2D(tArt, vUv);
-  vec3 l = texture2D(tCharge, vUv).rgb;
-  float keep = uAlpha * (1. - smoothstep(uCut.x, uCut.y, 1. - vUv.y));
+  float keep;
+  vec2 q = along(vUv, keep);
+  keep *= uAlpha;
+  vec4 c = artAt(q);
+  vec3 l = textureLod(tCharge, q, 0.).rgb;
   float a = c.a * keep;
   // sparks that leap off the metal, on their own clock
   float jump = smoothstep(.45, .8, vnoise(vec2(l.g * 7. + floor(uTime * 9.) * 3.7, uTime * 2.)));
@@ -170,9 +197,9 @@ void main() {
 
   vec3 art = pow(c.rgb, vec3(2.2));
   // the lightning, read off the picture itself so its edge is as fine as the picture's
-  float hot = smoothstep(.40, .78, (c.g + c.b) * .5) * smoothstep(.0, .14, c.b - c.r + .05) * smoothstep(.02, .3, textureLod(tCharge, vUv, 1.).r);
+  float hot = smoothstep(.40, .78, (c.g + c.b) * .5) * smoothstep(.0, .14, c.b - c.r + .05) * smoothstep(.02, .3, textureLod(tCharge, q, 1.).r);
 
-  vec3 f = texture2D(tForm, vUv).rgb;
+  vec3 f = textureLod(tForm, q, 0.).rgb;
   vec2 nn = (f.rg - .5) * 2.;
   vec3 tn = normalize(vec3(nn.x, -nn.y, .75));
   vec3 N = normalize(vT * tn.x + vB * tn.y + vN * tn.z);
@@ -199,7 +226,7 @@ void main() {
   float power = (.82 + .3 * wave + .14 * n) * (.7 + .3 * uCharge) + lead * 1.5;
   col = mix(col, art * power, hot);
   // and what it throws on the metal round it
-  float glow = textureLod(tCharge, vUv, 3.).r * .7 + textureLod(tCharge, vUv, 5.).r;
+  float glow = textureLod(tCharge, q, 3.).r * .7 + textureLod(tCharge, q, 5.).r;
   col += art * vec3(.5, 1.3, 1.6) * glow * (max(uCharge - .8, 0.) * 1.1 + wave * .22 + lead * 1.6) * (1. - hot);
   col += (sheen * 1.4) * uFlash * (.35 + max(N.y, 0.) + fr);
 
@@ -233,8 +260,8 @@ export function createTrident(maps: TridentMaps, opts: { depth?: number } = {}) 
     uAlpha: { value: 1 },
     /** How many world units make one trident width: lights fall off in tridents, not in pixels. */
     uUnit: { value: 1 },
-    /** Where the shaft fades out, as shares of the picture's height. */
-    uCut: { value: new THREE.Vector2(0.9, 0.995) },
+    /** How long it is, shaft and all, against the whole picture: 0.72 is the head, the drum and its end. */
+    uLong: { value: 1 },
   };
   const mats: THREE.ShaderMaterial[] = [];
   /** The same trident, in the same place and light, finished another way. */
@@ -291,9 +318,8 @@ export function fitPixelCamera(camera: THREE.PerspectiveCamera, w: number, h: nu
   camera.updateMatrixWorld();
 }
 
-/** On a narrow screen the shaft stops short of the words. */
-export const cutFor = (narrow: boolean, cut: THREE.Vector2) =>
-  narrow ? cut.set(0.63, 0.7) : cut.set(0.9, 0.995);
+/** On a narrow screen the shaft stops short of the words. The styles use the same, --long. */
+export const longFor = (narrow: boolean) => (narrow ? 0.76 : 1);
 
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 export const smooth = (x: number) => ((t) => t * t * (3 - 2 * t))(clamp01(x));
