@@ -77,10 +77,10 @@ await Promise.all(
       await p.getByRole("button", { name: "Ask" }).first().click();
       await p.waitForTimeout(1500);
     };
-    jobs.push([await shoot(s, 1440, 1.2, 0.08), `public/live/${s}-l.webp`]);
-    jobs.push([await shoot(s, 932, 1.6, 0.08), `public/live/${s}.webp`]);
-    jobs.push([await shoot(s, 390, 2, 0.08), `public/live/${s}-s.webp`]);
-    jobs.push([await shoot(s, 1440, 1600 / 1342, 0, COVER, ask), `public/projects/${s}.jpg`]);
+    jobs.push([await shoot(s, 1440, 1.6, 0.08), `public/live/${s}-l.webp`]);
+    jobs.push([await shoot(s, 932, 2, 0.08), `public/live/${s}.webp`]);
+    jobs.push([await shoot(s, 390, 2.8, 0.08), `public/live/${s}-s.webp`]);
+    jobs.push([await shoot(s, 1440, 2400 / 1342, 0, COVER, ask), `public/projects/${s}.jpg`]);
   }),
 );
 await browser.close();
@@ -90,8 +90,8 @@ execFileSync("python3", [
 from PIL import Image
 for a,b in json.loads(sys.argv[1]):
     im=Image.open(a)
-    if b.endswith("jpg"): im.convert("RGB").resize((1600,800),Image.LANCZOS).save(b,quality=88)
-    else: im.save(b,quality=78,method=6)
+    if b.endswith("jpg"): im.convert("RGB").resize((2400,1200),Image.LANCZOS).save(b,quality=88)
+    else: im.save(b,quality=74,method=6)
     print(b,im.size)`,
   JSON.stringify(jobs),
 ]);
