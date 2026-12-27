@@ -477,7 +477,7 @@
   pointer-events: none;
 }
 .co-in > * {
-  width: min(100%, 600px);
+  width: min(100%, max(600px, 30 * var(--vu)));
 }
 .co-in :is(a, button, input, textarea, label) {
   pointer-events: auto;
@@ -514,7 +514,7 @@
 }
 .co-field :is(input, textarea) {
   width: 100%;
-  min-height: 48px;
+  min-height: var(--press);
   padding: 8px 0;
   border: 0;
   border-bottom: 1px solid var(--rule-2);

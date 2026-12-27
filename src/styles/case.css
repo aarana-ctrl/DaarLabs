@@ -207,7 +207,7 @@
   position: absolute;
   right: var(--edge);
   top: 54%;
-  width: min(36vw, 520px);
+  width: min(36vw, max(520px, 26 * var(--vu)));
   aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: top;

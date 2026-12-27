@@ -62,7 +62,7 @@ uniform vec2 uSize; uniform vec3 uTri, uLit[${LIT}]; uniform float uOff, uTime;
 varying vec2 vUv;
 ${NOISE_GLSL}
 vec3 heat(vec2 uv) {
-  vec2 p = vec2(uv.x, 1. - uv.y) * uSize; float wide = max(uSize.x, 1400.);
+  vec2 p = vec2(uv.x, 1. - uv.y) * uSize; float wide = clamp(uSize.x, 1400., 2000.);
   vec3 c = texture2D(tTile, vec2((p.x - uSize.x * .5) / wide + .5, -(p.y + uOff) / (wide * 1.5))).rgb;
   // round the trident the ground falls away from it, and the trident stands on it in black
   vec2 q = abs((p - uTri.xy) / uTri.z - vec2(0., .4)) - vec2(.55, 1.2);
@@ -131,7 +131,7 @@ export async function mountWork(o: {
   const [maps, tile] = await Promise.all([
     loadTrident(renderer),
     new THREE.TextureLoader().loadAsync(
-      `/trident/ground-tile${Math.max(innerWidth, 1400) * devicePixelRatio > 2200 && innerWidth > 1100 ? "-2x" : ""}.webp`,
+      `/trident/ground-tile${Math.min(2000, Math.max(innerWidth, 1400)) * devicePixelRatio > 1700 && innerWidth > 1100 ? "-2x" : ""}.webp`,
     ),
     document.fonts?.ready,
   ]);

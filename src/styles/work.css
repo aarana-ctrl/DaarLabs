@@ -120,14 +120,18 @@
 
 /* --- a screen: the name behind, as large as the page takes, and what it names before it ----------- */
 .wk-screen {
-  /* where every name stands, and how much of it the thing before it covers */
-  --line: 37svh;
-  --lap: 6.5svh;
+  /* how large its name is, where it stands, and how much of it the thing before it covers: a share of
+     the name, never of the window, so that it can be read at any size */
+  --size: min(var(--in) / var(--wide), 42svh);
+  --line: min(37svh, 14svh + 0.74 * var(--size));
+  --lap: calc(0.11 * var(--size));
+  /* the room its bar and its foot take */
+  --under: max(128px, 6.6 * var(--vu));
   position: relative;
   height: 100svh;
   min-height: 624px;
   /* a name in the list lands on its whole screen */
-  scroll-margin-top: -88px;
+  scroll-margin-top: -10svh;
 }
 /* room for the tear to cross the page */
 .wk-item,
@@ -135,7 +139,6 @@
   margin-top: 26svh;
 }
 .wk-name {
-  --size: min(var(--in) / var(--wide), 42svh);
   position: absolute;
   left: 0;
   right: 0;
@@ -152,7 +155,7 @@
   display: inline-block;
 }
 .wk-item > .lv {
-  --live-h: calc(100svh - var(--line) + var(--lap) - 128px);
+  --live-h: calc(100svh - var(--line) + var(--lap) - var(--under));
   position: absolute;
   left: 50%;
   top: calc(var(--line) - var(--lap));
@@ -172,7 +175,7 @@
 .wk-foot {
   position: absolute;
   left: 50%;
-  bottom: 32px;
+  bottom: max(32px, 1.6 * var(--vu));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -201,13 +204,11 @@
 .wk-first {
   --line: 53svh;
   --u: 50svh;
+  --size: min(var(--in) / var(--wide), 58svh);
   --long: 1;
   --x: 50%;
   --y: 50svh;
   margin-bottom: 16svh;
-}
-.wk-first .wk-name {
-  --size: min(var(--in) / var(--wide), 58svh);
 }
 /* where the trident is stood: its middle and its width. The live one goes exactly there */
 .wk [data-stand] {
@@ -242,7 +243,7 @@
 .wk-list {
   position: absolute;
   left: 50%;
-  bottom: 40px;
+  bottom: max(40px, 2 * var(--vu));
   display: flex;
   justify-content: space-between;
   width: var(--in);
@@ -277,9 +278,9 @@
     height: auto;
     min-height: 0;
     padding: 88px var(--gutter) 64px;
+    --size: min(var(--in) / var(--wide), 26vw);
   }
   .wk-item > .wk-name {
-    --size: min(var(--in) / var(--wide), 26vw);
     position: static;
     line-height: 0.84;
   }
@@ -326,12 +327,10 @@
     --line: 72svh;
     --y: 72svh;
     --u: 62svh;
+    --size: min(var(--in) / var(--wide), 56svh);
     --long: 1;
     min-height: 0;
     margin-bottom: 64svh;
-  }
-  .wk-first .wk-name {
-    --size: min(var(--in) / var(--wide), 56svh);
   }
   .wk-list {
     bottom: 8px;

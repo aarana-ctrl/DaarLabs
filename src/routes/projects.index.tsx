@@ -68,8 +68,8 @@ function Work() {
         <div className="wk-behind" aria-hidden>
           <canvas className="wk-canvas" ref={canvasRef} />
         </div>
-        <section className="wk-screen wk-first" data-seam aria-label="Work">
-          <h1 className="wk-name" style={wide(3.16)}>
+        <section className="wk-screen wk-first" data-seam aria-label="Work" style={wide(3.16)}>
+          <h1 className="wk-name">
             <span data-behind>Work</span>
             <span className="dl-sr">. {COUNT}</span>
           </h1>
@@ -89,11 +89,12 @@ function Work() {
             key={p.slug}
             id={p.slug}
             className="wk-screen wk-item"
+            style={wide(WIDE[p.slug] ?? 6)}
             data-on={i % 2 ? "storm" : "heat"}
             data-seam
             aria-label={p.name}
           >
-            <h2 className="wk-name" data-ink style={wide(WIDE[p.slug] ?? 6)}>
+            <h2 className="wk-name" data-ink>
               <span style={{ viewTransitionName: vtName(p) }}>{p.name}</span>
             </h2>
             <Live p={p} quiet />

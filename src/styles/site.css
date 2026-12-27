@@ -93,19 +93,23 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --gutter: clamp(20px, 3.4vw, 56px);
-  --max: 1360px;
+  /* past the size of a laptop everything grows with the window: a twentieth of this is a pixel at 2000 */
+  --vu: min(1vw, 1.9svh);
+  --max: max(1360px, 68 * var(--vu));
   /* The container's edge, for things positioned against a full-width box. */
   --edge: max(var(--gutter), (100% - var(--max)) / 2);
-  --nav-h: 72px;
+  --nav-h: max(72px, 3.6 * var(--vu));
   /* one scale of sizes: small, body, lead, then titles, each about 1.4 times the one before */
-  --t-small: 14px;
-  --t-body: 16px;
-  --t-text: 18px;
-  --t-lead: clamp(18px, 1.5vw, 24px);
-  --t-title: clamp(24px, 2.4vw, 40px);
-  --t-head: clamp(32px, 4vw, 64px);
-  --t-large: clamp(40px, 5.4vw, 88px);
-  --t-huge: clamp(48px, 7vw, 112px);
+  --t-small: max(14px, 0.7 * var(--vu));
+  --t-body: max(16px, 0.8 * var(--vu));
+  --t-text: max(18px, 0.9 * var(--vu));
+  --t-lead: max(clamp(18px, 1.5vw, 24px), 1.2 * var(--vu));
+  --t-title: max(clamp(24px, 2.4vw, 40px), 2 * var(--vu));
+  --t-head: max(clamp(32px, 4vw, 64px), 3.2 * var(--vu));
+  --t-large: max(clamp(40px, 5.4vw, 88px), 4.4 * var(--vu));
+  --t-huge: max(clamp(48px, 7vw, 112px), 5.6 * var(--vu));
+  /* what is pressed */
+  --press: max(48px, 2.4 * var(--vu));
 }
 :root:has(.dl) {
   color-scheme: dark;
@@ -381,7 +385,7 @@
   pointer-events: none;
 }
 .dl-nav ul a::after {
-  inset: auto 16px 3px;
+  inset: auto max(16px, 0.8 * var(--vu)) 3px;
 }
 .dl-nav ul a[aria-current="page"]::after {
   clip-path: inset(-6px 0 -6px 0);
@@ -472,28 +476,30 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 48px;
+  min-height: var(--press);
   font-family: var(--display);
   font-weight: 400;
   font-size: var(--t-body);
   letter-spacing: -0.02em;
 }
 .dl-wordmark-mark {
-  width: 20px;
-  height: 24px;
+  width: max(20px, 1 * var(--vu));
+  height: max(24px, 1.2 * var(--vu));
   color: currentColor;
 }
 .dl-nav ul {
   display: flex;
   gap: 2px;
-  margin-right: -16px; /* the last link's words sit on the container's edge */
+  margin-right: calc(
+    -1 * max(16px, 0.8 * var(--vu))
+  ); /* the last link's words sit on the container's edge */
 }
 .dl-nav ul a {
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
-  padding: 0 16px;
+  min-height: var(--press);
+  padding: 0 max(16px, 0.8 * var(--vu));
   border-radius: 999px;
   color: var(--fg-2);
   font-size: var(--t-body);
@@ -530,8 +536,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 48px;
-  padding: 0 24px;
+  min-height: var(--press);
+  padding: 0 max(24px, 1.2 * var(--vu));
   border-radius: 999px;
   border: 1px solid var(--rule-2);
   font-size: var(--t-body);
@@ -543,8 +549,8 @@
     border-color 160ms var(--ease-out);
 }
 .dl-btn svg {
-  width: 16px;
-  height: 16px;
+  width: 1em;
+  height: 1em;
 }
 .dl-btn-primary {
   background: var(--loud);
@@ -651,8 +657,8 @@
   gap: 8px;
 }
 .dl-choice button {
-  min-height: 48px;
-  padding: 0 16px;
+  min-height: var(--press);
+  padding: 0 max(16px, 0.8 * var(--vu));
   border-radius: 999px;
   border: 1px solid var(--rule-2);
   font-size: var(--t-body);
@@ -678,7 +684,7 @@
 .dl-link {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
+  min-height: var(--press);
   color: var(--fg-2);
   background: linear-gradient(currentColor, currentColor) 0 calc(100% - 10px) / 0 1px no-repeat;
   transition:
@@ -717,15 +723,16 @@
   position: relative;
   color: var(--fg);
   font-weight: 450;
-  background: var(--heat) url("/trident/ground-tile.webp") 50% 0 / max(100%, 1400px) auto repeat-y;
+  background: var(--heat) url("/trident/ground-tile.webp") 50% 0 / clamp(1400px, 100%, 2000px) auto
+    repeat;
 }
 /* under a sheet the paper starts out plain, so there is no line where the picture of it begins */
 .dl-hot:has(> [data-over="heat"]) {
   background-image: linear-gradient(var(--heat) 30%, transparent), url("/trident/ground-tile.webp");
   background-size:
     100% 220px,
-    max(100%, 1400px) auto;
-  background-repeat: no-repeat, repeat-y;
+    clamp(1400px, 100%, 2000px) auto;
+  background-repeat: no-repeat, repeat;
 }
 .dl-hot ::selection {
   color: #eef4fb;
@@ -796,8 +803,8 @@
   position: relative;
   display: inline-grid;
   margin-top: 16px;
-  min-height: 56px;
-  padding: 0 24px;
+  min-height: max(56px, 2.8 * var(--vu));
+  padding: 0 max(24px, 1.2 * var(--vu));
   border-radius: 999px;
   background: var(--loud);
   color: var(--loud-ink);

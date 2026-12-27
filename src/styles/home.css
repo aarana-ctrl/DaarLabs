@@ -79,7 +79,7 @@
   position: absolute;
   left: var(--edge);
   bottom: max(6svh, 36px);
-  width: min(25vw, 380px);
+  width: min(25vw, max(380px, 19 * var(--vu)));
 }
 .hx-lede {
   font-size: var(--t-lead);
