@@ -128,7 +128,7 @@
   margin-inline: auto;
 }
 .su-hi p:first-child {
-  font: 500 clamp(28px, 4cqw, 42px) / 1.1 var(--s-serif);
+  font: 500 42px / 1.1 var(--s-serif);
 }
 .su-hi p:last-child {
   margin-top: 8px;
@@ -233,6 +233,9 @@
   opacity: 0.45;
 }
 @container (max-width: 700px) {
+  .su-hi p:first-child {
+    font-size: 28px;
+  }
   .su {
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   }

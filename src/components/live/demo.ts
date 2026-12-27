@@ -127,7 +127,8 @@ export async function show(stage: HTMLElement, tip: HTMLElement, steps: Step[], 
             behavior: "smooth",
           });
       }
-      if (overflowX !== "visible" && overflowX !== "clip" && up.scrollWidth > up.clientWidth + 1) {
+      // sideways only what is made to be scrolled sideways
+      if (/auto|scroll/.test(overflowX) && up.scrollWidth > up.clientWidth + 1) {
         if (b.left < c.left || b.right > c.right)
           up.scrollBy({
             left: (b.left + b.width / 2 - c.left - c.width / 2) / k,

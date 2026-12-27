@@ -453,7 +453,7 @@
 /* the web page keeps its last columns clear of the iPhone in front of it */
 @container lv (min-width: 861px) {
   .tb-web .tb-body {
-    padding-right: 18cqw;
+    padding-right: 180px;
   }
 }
 @container lv (max-width: 860px) {

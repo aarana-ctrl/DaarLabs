@@ -118,12 +118,27 @@
   position: absolute;
   left: 0;
   top: 0;
-  display: flex;
-  flex-direction: column;
   width: var(--wide);
   height: calc(100cqh / var(--fit));
   transform: scale(var(--fit));
   transform-origin: 0 0;
+}
+.dv-real {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+/* where the page can be zoomed out, it is laid out at three times its size and drawn at a third: a browser sets type
+   of a few pixels wider than it is, or not that small at all, and what is in here would outgrow the screen */
+@media (hover: hover) and (pointer: fine) {
+  .dv-real {
+    zoom: 3;
+    width: 300%;
+    height: 300%;
+    transform: scale(calc(1 / 3));
+    transform-origin: 0 0;
+  }
 }
 
 /* one ground under the bar and the page, or a hairline would show between them when it leans */
@@ -255,9 +270,7 @@
 .dv {
   --sb: #0a0a0c;
 }
-.dv:is([data-bar="dark"], :has(> .dv-screen > .dv-in > .dv-app > [data-dark])):not(
-    :has([data-light])
-  ) {
+.dv:is([data-bar="dark"], :has(> .dv-screen .dv-app > [data-dark])):not(:has([data-light])) {
   --sb: #fff;
 }
 .dv-bar {

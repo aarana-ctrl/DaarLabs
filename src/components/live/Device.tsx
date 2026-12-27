@@ -42,9 +42,11 @@ export function Device({
       <i className="dv-frame" aria-hidden />
       <div className="dv-screen">
         <div className="dv-in">
-          <PhoneBar />
-          <div className="dv-app">{children}</div>
-          <i className="dv-home" aria-hidden />
+          <div className="dv-real">
+            <PhoneBar />
+            <div className="dv-app">{children}</div>
+            <i className="dv-home" aria-hidden />
+          </div>
         </div>
       </div>
     </div>

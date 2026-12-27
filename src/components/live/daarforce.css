@@ -48,7 +48,7 @@
 }
 .df h4 {
   font:
-    600 clamp(30px, 4.8cqw, 58px) / 1.04 "Playfair Display",
+    600 57px / 1.04 "Playfair Display",
     Georgia,
     serif;
   letter-spacing: -0.01em;
@@ -301,6 +301,9 @@
   margin: 0;
 }
 @container (max-width: 700px) {
+  .df h4 {
+    font-size: 30px;
+  }
   .df > header {
     padding: 14px 16px;
   }
