@@ -18,12 +18,12 @@ import { createWords } from "./words";
 import { createZap } from "./zap";
 
 /*
- * The Work page. The storm lies over the hot ground and the trident is what tears it, down the whole
- * page: what is left of the tear is for iOS, what is right of it for the web.
+ * The Work page. The storm lies over the hot ground and is torn off it and back again, one product on
+ * each. Where, is read from the page's own layout:
  *
- * Where everything goes is the page's own layout, read from it: [data-stand] is where the trident is
- * stood (its middle, its width), and --seam on a [data-seam] is where the tear passes it, in hundredths
- * of the page's width.
+ *   [data-stand]   where the trident is stood: its middle and its width
+ *   [data-seam]    --seam is where the tear passes it, in hundredths of the page's width
+ *   [data-behind]  words that stand behind the trident
  */
 
 export type WorkHandle = {
@@ -33,6 +33,8 @@ export type WorkHandle = {
 };
 
 const KNOTS = 9;
+/** How many products can light the ground at once. */
+const LIT = 2;
 
 /** How far each place is from the tear, in pixels; less than nothing on the hot side. Three edges of it. */
 const SPLIT = /* glsl */ `
@@ -56,7 +58,7 @@ void main() {
 
 const PAGE = /* glsl */ `
 uniform sampler2D tStorm, tHeat, tTile, tSplit, tPhi, tBody, tName;
-uniform vec2 uSize; uniform vec3 uTri; uniform float uOff, uTime;
+uniform vec2 uSize; uniform vec3 uTri, uLit[${LIT}]; uniform float uOff, uTime;
 varying vec2 vUv;
 ${NOISE_GLSL}
 vec3 heat(vec2 uv) {
@@ -70,6 +72,13 @@ vec3 heat(vec2 uv) {
 vec3 page(vec2 uv, float other) {
   vec3 d = clamp(texture2D(tSplit, uv).rgb, -900., 900.);
   vec3 s = texture2D(tStorm, uv).rgb, h = heat(uv);
+  // each product lights the ground it stands before, and not the name between them
+  float lit = 0.;
+  for (int i = 0; i < ${LIT}; i++) {
+    vec2 q = (vec2(uv.x, 1. - uv.y) * uSize - uLit[i].xy) / max(uLit[i].z, 1.) * vec2(.8, 1.15);
+    lit += exp(-dot(q, q) * 2.6);
+  }
+  s += vec3(.035, .095, .2) * lit; h = mix(h, vec3(1., .47, .2), .42 * lit);
   float name = texture2D(tName, uv).a;
   h = mix(h, vec3(.043, .012, .016), name);
   float far = smoothstep(.8, -.8, d.b), mid = smoothstep(.8, -.8, d.g), near = smoothstep(.8, -.8, d.r);
@@ -100,8 +109,6 @@ void main() {
   gl_FragColor = vec4(top + (hash12(gl_FragCoord.xy + fract(uTime) * 61.) - .5) / 140., 1.);
 }`;
 
-type Stand = { x: number; y: number; u: number; cut: number };
-
 export async function mountWork(o: {
   canvas: HTMLCanvasElement;
   /** The whole page the canvas stands behind. */
@@ -123,7 +130,9 @@ export async function mountWork(o: {
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
   const [maps, tile] = await Promise.all([
     loadTrident(renderer),
-    new THREE.TextureLoader().loadAsync("/trident/ground-tile.webp"),
+    new THREE.TextureLoader().loadAsync(
+      `/trident/ground-tile${Math.max(innerWidth, 1400) * devicePixelRatio > 2200 && innerWidth > 1100 ? "-2x" : ""}.webp`,
+    ),
     document.fonts?.ready,
   ]);
   tile.wrapT = THREE.RepeatWrapping;
@@ -148,7 +157,7 @@ export async function mountWork(o: {
   // tear or the liquid runs through a letter it is in both colours. The styles mark them, --drawn
   const words = new Map<HTMLElement, ReturnType<typeof createWords>>();
   const writing = new THREE.Scene();
-  const WORDS = "[data-word], .wk-side li a, .wk-text :is(.wk-name, p), .dl-nav nav a";
+  const WORDS = ".wk :is([data-ink], .dl-close h2, .dl-close p)";
   const write = (ratio: number) => {
     const all = [...o.page.parentElement!.querySelectorAll<HTMLElement>(WORDS)];
     const now = new Set(all.filter((el) => num(el, "--drawn") === 1));
@@ -165,6 +174,14 @@ export async function mountWork(o: {
       x.draw(ratio);
     }
   };
+  // these stand on the ground itself, behind the trident: white on the storm, black on the heat
+  const behind = find("[data-behind]").map((el) => {
+    const two = [createWords(el, "#eef4fb"), createWords(el, "#0b0304")] as const;
+    two.forEach((x) => (x.mesh.renderOrder = -5));
+    solid.add(two[0].mesh);
+    heat.scene.add(two[1].mesh);
+    return two;
+  });
   const named = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
   const uSize = { value: new THREE.Vector2(1, 1) };
   const uOff = { value: 0 };
@@ -184,6 +201,7 @@ export async function mountWork(o: {
     tPhi: { value: null },
     tBody: { value: null },
     uTri: { value: new THREE.Vector3(0, -1e5, 1) },
+    uLit: { value: Array.from({ length: LIT }, () => new THREE.Vector3(0, -1e5, 1)) },
     uSize,
     uOff,
     uTime,
@@ -209,8 +227,11 @@ export async function mountWork(o: {
 
   /** Where the tear passes: from and to are where it crosses over to x. */
   let knots: { from: number; to: number; x: number }[] = [];
-  const at: Stand = { x: 0, y: 0, u: 0, cut: 0.9 };
-  let sway = 0;
+  const stood = find("[data-stand]")[0]!;
+  /** How much of its shaft it stands on. */
+  let long = 1;
+  /** The middle of each product on the page, and how far its light goes. */
+  let lamps: [number, number, number][] = [];
   let target: Element | null = null;
   let flash = 0;
   let reach = 0;
@@ -223,22 +244,14 @@ export async function mountWork(o: {
   const measure = () => {
     const P = o.page.getBoundingClientRect();
     const W = P.width;
-    const stand = o.page.querySelector("[data-stand]")!;
-    const s = stand.getBoundingClientRect();
-    Object.assign(at, {
-      x: s.left - P.left + s.width / 2,
-      y: s.top - P.top,
-      u: s.width,
-      cut: num(stand, "--cut") || 0.9,
+    long = num(stood, "--long") || 1;
+    lamps = find(".lv-stage").map((el) => {
+      const b = el.getBoundingClientRect();
+      return [b.left - P.left + b.width / 2, b.top - P.top + b.height / 2, b.height];
     });
     knots = [];
     let foot = 0;
-    // a product's words and the thing itself can stand on different sides
-    const passed = find("[data-seam]").flatMap((el) => {
-      const parts = [...el.querySelectorAll<HTMLElement>(":scope > :is(.wk-text, .lv)")];
-      return parts.length ? parts : [el];
-    });
-    for (const el of passed) {
+    for (const el of find("[data-seam]")) {
       const b = el.getBoundingClientRect();
       const top = b.top - P.top;
       const x = (num(el, "--seam") / 100) * W;
@@ -263,7 +276,8 @@ export async function mountWork(o: {
       flat.bottom = -h;
       flat.updateProjectionMatrix();
       measure();
-      maps.sharpen(at.u * ART.w * ratio);
+      maps.sharpen(stood.offsetWidth * ART.w * ratio);
+      behind.flat().forEach((x) => x.draw(ratio));
       const size = [Math.round(w * ratio), Math.round(h * ratio)] as const;
       storm.setSize(...size);
       named.setSize(...size);
@@ -287,10 +301,11 @@ export async function mountWork(o: {
       reach = Math.min(1, reach + dt / 0.11);
       flash = damp(flash, 0, 4.2, dt);
 
-      const { x: cx, u: unit } = at;
-      const cy = at.y - off;
-      u.uCut.value.set(at.cut, at.cut + 0.09);
-      const shown = cy + unit * 1.55 > 0 && cy - unit * 0.85 < h;
+      const own = stood.getBoundingClientRect();
+      const unit = own.width;
+      const cx = own.left - view.left + unit / 2;
+      const cy = own.top - view.top;
+      const shown = cy - unit < h && cy + unit * (ART.h * long - ART.top + 0.05) > 0;
       const drops: Drop[] = [];
 
       bolts.begin();
@@ -300,19 +315,28 @@ export async function mountWork(o: {
         x: aimed.left - view.left + aimed.width / 2,
         y: aimed.top - view.top + aimed.height / 2,
       };
+      const g = tri.group;
+      g.rotation.order = "ZYX";
+      const lookX = goal ? goal.x : p.on > 0.2 ? p.x : cx + Math.sin(t * 0.5) * w * 0.16;
+      const lookY = goal ? goal.y : p.on > 0.2 ? p.y : h * 0.4;
+      const turnY = clamp01((lookX - cx) / w + 0.5) * 0.9 - 0.45;
+      g.rotation.y = damp(g.rotation.y, turnY, 4.5, dt);
+      g.rotation.x = damp(g.rotation.x, (clamp01(lookY / h) - 0.45) * 0.22, 4.5, dt);
       if (shown) {
-        const lookX = goal ? goal.x : p.on > 0.2 ? p.x : cx + Math.sin(t * 0.5) * w * 0.16;
-        const lookY = goal ? goal.y : p.on > 0.2 ? p.y : h * 0.4;
-        const g = tri.group;
-        g.rotation.order = "ZYX";
-        g.rotation.y = damp(g.rotation.y, clamp01((lookX - cx) / w + 0.5) * 0.9 - 0.45, 4.5, dt);
-        g.rotation.x = damp(g.rotation.x, (clamp01(lookY / h) - 0.45) * 0.22, 4.5, dt);
         g.scale.setScalar(unit);
         g.position.set(cx - w / 2, h / 2 - cy + (reduced ? 0 : Math.sin(t * 0.9) * 4), 0);
         g.updateMatrixWorld();
+        u.uUnit.value = unit;
+        u.uLong.value = long;
         const on = (n: Place) => tri.screen(n, camera, w, h);
         tips = { left: on("left"), tip: on("tip"), right: on("right") };
       }
+      for (const two of behind)
+        for (const x of two) {
+          x.place(view);
+          x.mesh.position.x -= w / 2;
+          x.mesh.position.y += h / 2;
+        }
 
       // each side is struck by its own prong, and what is for both by two of them
       let power = 0;
@@ -401,7 +425,6 @@ export async function mountWork(o: {
       const pu = page.uniforms;
       if (shown) {
         u.uTime.value = tt;
-        u.uUnit.value = unit;
         u.uCam.value.copy(camera.position);
         u.uRun.value = reduced ? 2 : Math.min(2, (run += dt * 0.95));
         u.uCharge.value = 1 + 0.35 * power + flash * 0.8;
@@ -414,7 +437,11 @@ export async function mountWork(o: {
         u.uPosCol.value.set(b * 0.55, b * 0.88, b * 1.05);
         heat.draw(camera, [cx, cy, unit, 0]);
       }
-      pu.uTri!.value.set(cx, shown ? cy : -1e5, unit);
+      pu.uTri!.value.set(cx, cy, unit);
+      const near = lamps
+        .map(([x, y, r]) => [x, y - off, r] as const)
+        .sort((a, b) => Math.abs(a[1] - h / 2) - Math.abs(b[1] - h / 2));
+      for (let i = 0; i < LIT; i++) pu.uLit!.value[i].set(...(near[i] ?? [0, -1e5, 1]));
       sky.drift(renderer);
       bolts.draw(renderer);
       tri.group.visible = shown;
@@ -434,13 +461,9 @@ export async function mountWork(o: {
       }
       if (some) renderer.render(writing, flat);
 
-      // where it is torn: the side that is pointed at opens a little further
-      const side = (target as HTMLElement | null)?.dataset.aim;
-      sway = damp(sway, side === "left" ? 0.13 : side === "right" ? -0.13 : 0, 5, dt);
-      const su = split.uniforms;
       for (let i = 0; i < KNOTS; i++) {
         const n = knots[i] ?? knots.at(-1)!;
-        su.uKnot!.value[i].set(n.from, n.to, n.x + (i ? 0 : sway * w));
+        split.uniforms.uKnot!.value[i].set(n.from, n.to, n.x);
       }
       screen.render(renderer, split, splitAt);
       pu.tPhi!.value = liquid.field;
@@ -470,7 +493,7 @@ export async function mountWork(o: {
       [zap, liquid, heat, sky, bolts, storm, splitAt, named, split, page, screen, tile].forEach(
         (x) => x.dispose(),
       );
-      [...words.values(), tri, maps, renderer].forEach((x) => x.dispose());
+      [...behind.flat(), ...words.values(), tri, maps, renderer].forEach((x) => x.dispose());
     },
   };
 }

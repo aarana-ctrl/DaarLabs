@@ -1,6 +1,9 @@
-/* page: work · signature: a page torn down the middle by the trident, because the work is for two things */
-/* iOS on the storm side, the web on the hot side, and one product to a screen: its name, a line, itself */
+/* page: work · signature: each product stands where the trident stood, before its own name, one to a screen */
+/* the ground turns over between them: storm, heat, storm. A name, a line, the thing itself, and the way in */
 
+.wk {
+  --in: min(100vw - 2 * var(--gutter), var(--max));
+}
 /* the scene stands behind the whole page, first screen to last (work-scene.ts) */
 .wk-page {
   position: relative;
@@ -25,33 +28,26 @@
 .wk[data-gl="on"] .wk-canvas {
   opacity: 1;
 }
-/* the ground before the scene is up, and where it can't run */
-.wk:not([data-gl="on"]) :is(.wk-hero, .wk-item)::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 calc(50% - 50vw);
-  background: linear-gradient(90deg, #05070a calc(var(--seam) * 1%), #fa3614 0);
-}
 
 /* the nav, once the page moves under it: black behind its words, and no bar across the page */
 .wk .dl-nav[data-solid] {
   border-color: transparent;
   background: none;
+  backdrop-filter: none;
+  box-shadow: none;
   pointer-events: none;
 }
 .wk .dl-nav :is(.dl-wordmark, nav) {
   position: relative;
   pointer-events: auto;
 }
+/* glass (site.css) */
 .wk .dl-nav :is(.dl-wordmark, nav)::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 -18px;
+  inset: 0 -16px;
   border-radius: 99px;
-  background: var(--bg);
-  box-shadow: 0 0 0 1px var(--rule-2);
   opacity: 0;
   transform: scale(0.97);
   transition:
@@ -59,7 +55,7 @@
     transform 220ms var(--ease-out);
 }
 .wk .dl-nav nav::before {
-  inset: 0 -20px 0 -8px;
+  inset: 0 -16px 0 -4px;
 }
 .wk .dl-nav[data-solid] :is(.dl-wordmark, nav)::before {
   opacity: 1;
@@ -81,39 +77,137 @@
     transition: none;
   }
 }
-/* on the hot side its links are black */
+/* it stands on the storm at the top of the page, which is light on dark */
 .wk .dl-nav:not([data-solid]) nav {
-  --fg: var(--soot);
-  --fg-2: var(--soot);
-  text-shadow: none;
+  --fg: #eef4fb;
+  --fg-2: #c9d4e2;
 }
 
-/* --- words the scene draws: where the tear or the liquid runs through a letter it is in both colours */
-.wk-big,
-.wk-side[data-on="web"] li a,
-.wk .dl-nav:not([data-solid]) nav a {
+/* --- the ground each part stands on -------------------------------------------------------------- */
+[data-seam] {
+  --seam: 140;
+}
+[data-seam][data-on="heat"] {
+  --seam: -40;
+}
+/* everything on the heat is written in soot */
+.wk [data-on="heat"] {
+  --bg: var(--heat);
+  --fg: var(--soot);
+  --fg-2: #240508;
+  --rule-2: rgb(11 3 4 / 0.75);
+  --wash: rgb(11 3 4 / 0.1);
+  --loud: var(--soot);
+  --loud-hi: #2a0a0c;
+  --loud-ink: #eef4fb;
+  color: var(--soot);
+}
+.wk [data-on="heat"] .dl-btn:not(.dl-btn-primary) {
+  color: var(--soot);
+}
+/* the scene draws these words: where the tear or the liquid runs through a letter it is in both colours */
+.wk :is([data-ink], .dl-close h2, .dl-close p) {
   --drawn: 1;
 }
-[data-gl="on"] .wk-big,
-[data-gl="on"] .wk-side[data-on="web"] li a,
-.wk[data-gl="on"] .dl-nav:not([data-solid]) nav a {
+.wk[data-gl="on"] :is([data-ink], [data-behind], .dl-close h2, .dl-close p) {
   color: transparent;
+  text-shadow: none;
+}
+/* the ground before the scene is up, and where it can't run */
+.wk:not([data-gl="on"]) [data-on="heat"] {
+  background: var(--heat);
 }
 
-/* --- the first screen ------------------------------------------------------------------------- */
-.wk-hero {
-  --seam: 50;
-  --x: 50%;
-  --y: 52svh;
-  --u: 62svh;
-  --cut: 0.6;
-  /* how far each word stands off the trident, and its size: what is left of its side */
-  --off: 26svh;
-  --big: min((50vw - var(--off) - var(--gutter)) / 2.74, 36svh);
+/* --- a screen: the name behind, as large as the page takes, and what it names before it ----------- */
+.wk-screen {
+  /* where every name stands, and how much of it the thing before it covers */
+  --line: 37svh;
+  --lap: 6.5svh;
   position: relative;
   height: 100svh;
-  min-height: 600px;
-  margin-bottom: 8svh;
+  min-height: 624px;
+  /* a name in the list lands on its whole screen */
+  scroll-margin-top: -88px;
+}
+/* room for the tear to cross the page */
+.wk-item,
+.wk-end {
+  margin-top: 26svh;
+}
+.wk-name {
+  --size: min(var(--in) / var(--wide), 42svh);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--line) - 0.87 * var(--size));
+  font-family: var(--display);
+  font-size: var(--size);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-align: center;
+  white-space: nowrap;
+}
+.wk-name span {
+  display: inline-block;
+}
+.wk-item > .lv {
+  --live-h: calc(100svh - var(--line) + var(--lap) - 128px);
+  position: absolute;
+  left: 50%;
+  top: calc(var(--line) - var(--lap));
+  width: var(--in);
+  color: var(--soot);
+  translate: -50%;
+}
+/* what holds a product's place is kept to the size the product will have */
+.wk .lv-still {
+  left: 50%;
+  top: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: contain;
+  translate: -50%;
+}
+.wk-foot {
+  position: absolute;
+  left: 50%;
+  bottom: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: var(--in);
+  min-height: 56px;
+  pointer-events: none;
+  translate: -50%;
+}
+.wk-foot > p {
+  font-size: var(--t-lead);
+  font-weight: 450;
+}
+.wk-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+.wk-state {
+  margin-left: 16px;
+  font-size: var(--t-body);
+}
+
+/* --- the first: the trident, before the word ------------------------------------------------------ */
+.wk-first {
+  --line: 53svh;
+  --u: 50svh;
+  --long: 1;
+  --x: 50%;
+  --y: 50svh;
+  margin-bottom: 16svh;
+}
+.wk-first .wk-name {
+  --size: min(var(--in) / var(--wide), 58svh);
 }
 /* where the trident is stood: its middle and its width. The live one goes exactly there */
 .wk [data-stand] {
@@ -124,147 +218,42 @@
   height: 0;
   pointer-events: none;
 }
-/* its picture, until that is up and where it can't run */
-.wk [data-stand]::before {
+/* its picture, until that is up and where it can't run. The end of the shaft is a picture of its own */
+.wk [data-stand]::before,
+.wk [data-stand]::after {
+  --h: calc(2.3375 * var(--u));
   content: "";
   position: absolute;
   left: -7.64%;
   top: calc(-0.8064 * var(--u));
   width: 116.667%;
-  height: calc(2.3375 * var(--u));
+  height: calc((var(--long) - 0.111) * var(--h));
   background: url("/trident/art-1120.webp") 50% 0 / 100% auto no-repeat;
-  mask: linear-gradient(#000 calc(var(--cut) * 100%), transparent calc(var(--cut) * 100% + 9%));
 }
-.wk[data-gl="on"] [data-stand]::before {
+.wk [data-stand]::after {
+  top: calc(-0.8064 * var(--u) + (var(--long) - 0.111) * var(--h));
+  height: calc(0.111 * var(--h));
+  background: url("/trident/foot.webp") 0 0 / 100% 100%;
+}
+.wk[data-gl="on"] [data-stand]::before,
+.wk[data-gl="on"] [data-stand]::after {
   display: none;
 }
-.wk-side {
-  --line: #eef4fb;
-  color: #eef4fb;
-}
-.wk-side[data-on="web"] {
-  --line: var(--soot);
-  color: var(--soot);
-}
-.wk-big {
+.wk-list {
   position: absolute;
-  bottom: 9svh;
-  padding: 0.06em 0;
-  font-family: var(--display);
-  font-size: var(--big);
-  font-weight: 400;
-  line-height: 0.8;
-  letter-spacing: -0.025em;
+  left: 50%;
+  bottom: 40px;
+  display: flex;
+  justify-content: space-between;
+  width: var(--in);
+  font-size: var(--t-lead);
+  translate: -50%;
 }
-[data-on="ios"] > .wk-big {
-  right: calc(50% + var(--off));
-}
-[data-on="web"] > .wk-big {
-  left: calc(50% + var(--off));
-}
-.wk-side ul {
-  position: absolute;
-  top: calc(var(--nav-h) + 7svh);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wk-side[data-on="ios"] ul {
-  left: var(--edge);
-}
-.wk-side[data-on="web"] ul {
-  right: var(--edge);
-  text-align: right;
-}
-.wk-side li a {
-  position: relative;
-  display: inline-block;
-  padding: 0.16em 0;
-  font-size: clamp(22px, 2.1vw, 36px);
-  font-weight: 450;
-  line-height: 1.16;
-  letter-spacing: -0.02em;
-}
-.wk-side li a::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0.12em;
-  height: 2px;
-  background: var(--line);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  transition: transform 200ms var(--ease-out);
-}
-.wk-side[data-on="web"] li a::after {
-  transform-origin: 100% 50%;
-}
-.wk-side li a:focus-visible::after {
-  transform: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .wk-side li a:hover::after {
-    transform: none;
-  }
+.wk-list a {
+  display: block;
+  padding: 8px 0;
 }
 
-/* --- a product: one screen, its name on one side and the thing itself on the other -------------- */
-.wk-item {
-  position: relative;
-  display: grid;
-  align-items: center;
-  column-gap: clamp(30px, 3.4vw, 64px);
-  min-height: 100svh;
-  padding-block: 64px 104px;
-  /* a link to it puts it in the middle of the screen */
-  scroll-margin-top: -44px;
-}
-.wk-item > .lv {
-  --live-h: clamp(400px, 100svh - 292px, 760px);
-  position: relative;
-  color: var(--soot);
-}
-.wk-text {
-  position: relative;
-  z-index: 1;
-}
-.wk-name {
-  font-family: var(--display);
-  font-size: clamp(40px, 3.9vw, 66px);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-.wk-name a {
-  position: relative;
-}
-.wk-name a::after {
-  inset: auto 0 -14px;
-}
-.wk-name span {
-  display: inline-block;
-}
-.wk-text > p {
-  max-width: 22ch;
-  margin-top: 18px;
-  font-size: clamp(20px, 1.6vw, 26px);
-  line-height: 1.32;
-  text-wrap: balance;
-}
-.wk-act {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 28px;
-}
-.wk-state {
-  margin-left: 12px;
-  font-size: 16px;
-}
-/* a ground of its own, for where the liquid passes behind it */
-.wk-act .dl-btn:not(.dl-btn-primary) {
-  background: var(--bg);
-}
 /* the one that runs on both stands its iPhone to the left of its laptop, as its sides are */
 @container lv (min-width: 861px) {
   .wk .tb-set > .dv[data-kind="laptop"] {
@@ -281,135 +270,74 @@
     padding-right: 20px;
   }
 }
-.wk-end {
-  --seam: 112;
-  /* room for the tear to cross the page */
-  margin-top: 24svh;
-}
 
-@media (min-width: 1101px) {
-  .wk-item {
-    --seam: 36;
-    grid-template-columns: minmax(0, 0.29fr) minmax(0, 0.71fr);
-  }
-  .wk-item[data-on="ios"] {
-    --seam: 63;
-    grid-template-columns: minmax(0, 0.64fr) minmax(0, 0.3fr);
-    justify-content: space-between;
-  }
-  .wk-item[data-on="both"] {
-    --seam: 47;
-    /* room for its iPhone as well as its laptop */
-    grid-template-columns: minmax(0, 0.22fr) minmax(0, 0.78fr);
-  }
-  .wk-item[data-on="ios"] > .wk-text {
-    grid-column: 2;
-    grid-row: 1;
-  }
-}
-
-/* --- one column: the side a product is on is the whole width ------------------------------------- */
+/* --- one column ---------------------------------------------------------------------------------- */
 @media (max-width: 1100px) {
   .wk-item {
-    --seam: -14;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    row-gap: 34px;
+    height: auto;
     min-height: 0;
-    padding-block: 90px 100px;
+    padding: 88px var(--gutter) 64px;
+  }
+  .wk-item > .wk-name {
+    --size: min(var(--in) / var(--wide), 26vw);
+    position: static;
+    line-height: 0.84;
   }
   .wk-item > .lv {
     --live-h: min(68vw, 680px);
-  }
-  .wk-item:is([data-on="ios"], [data-on="both"]) {
-    --seam: 114;
-  }
-  .wk-item[data-on="both"] > .lv {
-    --seam: 50;
-  }
-  .wk-hero {
-    --y: 34svh;
-    --u: min(66vw, 32svh);
-    --off: 7px;
-    --big: calc((50vw - 20px) / 2.74);
-  }
-  .wk-big {
-    bottom: 238px;
-  }
-  .wk-side ul {
-    top: auto;
-    bottom: 46px;
-    height: 182px;
-  }
-  .wk-side li a {
-    padding: 0.2em 0;
-    font-size: 21px;
-  }
-  .wk-side[data-on="ios"] ul {
+    position: relative;
     left: auto;
-    right: calc(50% + 14px);
-    text-align: right;
+    top: auto;
+    width: 100%;
+    max-width: 900px;
+    margin: -8px auto 0;
+    translate: none;
   }
-  .wk-side[data-on="web"] ul {
-    right: auto;
-    left: calc(50% + 14px);
-    text-align: left;
+  /* the switch over its phone stands clear of the name */
+  #ridepool > .lv {
+    margin-top: 16px;
   }
-  .wk .dl-nav:not([data-solid]) nav li:first-child a {
-    color: #eef4fb;
+  .wk-foot {
+    position: static;
+    flex-direction: column;
+    gap: 16px;
+    width: auto;
+    margin-top: 24px;
+    text-align: center;
+    translate: none;
+  }
+  .wk-first {
+    --line: 40svh;
+    --y: 42svh;
+    --u: min(34svh, 54vw);
+    --long: 0.76;
+  }
+  .wk-list {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 24px;
+    bottom: 80px;
   }
 }
 
-/* --- words on the hot side: beside an iPhone on a wide page, over a web product on a narrow one --- */
-@media (min-width: 1101px) {
-  .wk-item[data-on="ios"] > .wk-text {
-    --bg: var(--heat);
-    --fg: var(--soot);
-    --fg-2: #240508;
-    --rule-2: rgb(11 3 4 / 0.75);
-    --loud: var(--soot);
-    --loud-hi: #2a0a0c;
-    --loud-ink: #eef4fb;
-    color: var(--soot);
-    font-weight: 450;
-    text-shadow: none;
+/* a phone on its side */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .wk-first {
+    --line: 72svh;
+    --y: 72svh;
+    --u: 62svh;
+    --long: 1;
+    min-height: 0;
+    margin-bottom: 64svh;
   }
-  .wk-item[data-on="ios"] > .wk-text p {
-    text-shadow: none;
+  .wk-first .wk-name {
+    --size: min(var(--in) / var(--wide), 56svh);
   }
-  .wk-item[data-on="ios"] > .wk-text .dl-btn:not(.dl-btn-primary) {
-    color: var(--soot);
+  .wk-list {
+    bottom: 8px;
   }
-  .wk-item[data-on="ios"] > .wk-text :is(.wk-name, p) {
-    --drawn: 1;
-  }
-  .wk[data-gl="on"] .wk-item[data-on="ios"] > .wk-text :is(.wk-name, p) {
-    color: transparent;
-  }
-}
-@media (max-width: 1100px) {
-  .wk-item[data-on="web"] > .wk-text {
-    --bg: var(--heat);
-    --fg: var(--soot);
-    --fg-2: #240508;
-    --rule-2: rgb(11 3 4 / 0.75);
-    --loud: var(--soot);
-    --loud-hi: #2a0a0c;
-    --loud-ink: #eef4fb;
-    color: var(--soot);
-    font-weight: 450;
-    text-shadow: none;
-  }
-  .wk-item[data-on="web"] > .wk-text p {
-    text-shadow: none;
-  }
-  .wk-item[data-on="web"] > .wk-text .dl-btn:not(.dl-btn-primary) {
-    color: var(--soot);
-  }
-  .wk-item[data-on="web"] > .wk-text :is(.wk-name, p) {
-    --drawn: 1;
-  }
-  .wk[data-gl="on"] .wk-item[data-on="web"] > .wk-text :is(.wk-name, p) {
-    color: transparent;
+  /* three names to each side of the shaft */
+  .wk-list li:nth-child(4) {
+    margin-left: 104px;
   }
 }

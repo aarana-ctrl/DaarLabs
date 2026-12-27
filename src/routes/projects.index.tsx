@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { Live } from "@/components/live/Live";
 import { ContactClose, SiteFooter, SiteNav } from "@/components/site/Chrome";
 import { Ground } from "@/components/site/Ground";
 import { siteHead } from "@/components/site/head";
 import { useScripted } from "@/components/site/hooks";
-import { liveProjects, platformOf, vtName, word, Word } from "@/components/site/project";
+import { liveProjects, vtName, word, Word } from "@/components/site/project";
 import { early, useStage } from "@/components/site/useStage";
 import type { WorkHandle } from "@/components/three/work-scene";
 import type { Project } from "@/lib/projects-data";
@@ -28,21 +28,20 @@ export const Route = createFileRoute("/projects/")({
 
 const scene = early(() => import("@/components/three/work-scene"));
 
-/** Which side of the tear a product stands on: what it runs on. */
-const sideOf = (p: Project) =>
-  ({ iOS: "ios", "the web": "web", "iOS and the web": "both" })[platformOf(p)]!;
-/** The prong that is for that side; what runs on both has two. */
-const PRONG = { ios: "left", web: "right", both: "left right" } as Record<string, string>;
-
-const SIDES = [
-  { on: "ios", name: "iOS" },
-  { on: "web", name: "Web" },
-].map((s) => ({ ...s, has: trail.filter((p) => [s.on, "both"].includes(sideOf(p))) }));
+/** How wide each name is set at a size of one, so that it can be as large as the page takes. */
+const WIDE: Record<string, number> = {
+  ridepool: 4.95,
+  tabs: 2.67,
+  taskflow: 5.27,
+  liquid: 3.37,
+  daarforce: 5.88,
+  "suits-ai": 4.24,
+};
+const wide = (n: number) => ({ "--wide": n }) as CSSProperties;
 
 /**
- * iOS to the left of the trident and the web to the right, and the tear it stands in goes on down the
- * whole page: every product stands on the side it runs on, and the one that runs on both, across it.
- * Beside each only its name, what it is and the way in; the rest is in its case study.
+ * The trident stands before the word Work, and then each product stands where it stood, before its own
+ * name, one to a screen. The ground turns over between them: the storm, the heat, the storm again.
  */
 function Work() {
   const root = useScripted<HTMLDivElement>();
@@ -69,44 +68,42 @@ function Work() {
         <div className="wk-behind" aria-hidden>
           <canvas className="wk-canvas" ref={canvasRef} />
         </div>
-        <section className="wk-hero" data-seam aria-label="Work">
-          <h1 className="dl-sr">Work. {COUNT}</h1>
-          {SIDES.map((s) => (
-            <div key={s.on} className="wk-side" data-on={s.on}>
-              <ul>
-                {s.has.map((p) => (
-                  <li key={p.slug}>
-                    <a href={`#${p.slug}`} data-aim={PRONG[sideOf(p)]}>
-                      {p.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <a
-                className="wk-big"
-                href={`#${s.has.find((p) => sideOf(p) === s.on)!.slug}`}
-                data-aim={PRONG[s.on]}
-              >
-                <span data-word>{s.name}</span>
-              </a>
-            </div>
-          ))}
+        <section className="wk-screen wk-first" data-seam aria-label="Work">
+          <h1 className="wk-name" style={wide(3.16)}>
+            <span data-behind>Work</span>
+            <span className="dl-sr">. {COUNT}</span>
+          </h1>
           <i data-stand aria-hidden />
+          <ul className="wk-list">
+            {trail.map((p) => (
+              <li key={p.slug}>
+                <a href={`#${p.slug}`} data-aim="tip">
+                  {p.name}
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
-        {trail.map((p) => (
+        {trail.map((p, i) => (
           <section
             key={p.slug}
             id={p.slug}
-            className="wk-item dl-wrap"
-            data-on={sideOf(p)}
+            className="wk-screen wk-item"
+            data-on={i % 2 ? "storm" : "heat"}
             data-seam
             aria-label={p.name}
           >
-            <Text p={p} />
+            <h2 className="wk-name" data-ink style={wide(WIDE[p.slug] ?? 6)}>
+              <span style={{ viewTransitionName: vtName(p) }}>{p.name}</span>
+            </h2>
             <Live p={p} quiet />
+            <div className="wk-foot">
+              <p data-ink>{p.brief}</p>
+              <Act p={p} />
+            </div>
           </section>
         ))}
-        <div data-seam className="wk-end">
+        <div data-seam data-on={trail.length % 2 ? "storm" : "heat"} className="wk-end">
           <ContactClose />
         </div>
       </main>
@@ -117,39 +114,33 @@ function Work() {
   );
 }
 
-function Text({ p }: { p: Project }) {
-  const to = { to: "/projects/$slug", params: { slug: p.slug }, viewTransition: true } as const;
+/** The ways into a product, or how far along it is. */
+function Act({ p }: { p: Project }) {
   return (
-    <div className="wk-text">
-      <h2 className="wk-name">
-        <Link {...to}>
-          <span style={{ viewTransitionName: vtName(p) }}>{p.name}</span>
-        </Link>
-      </h2>
-      <p>{p.brief}</p>
-      <div className="wk-act">
-        <Link
-          {...to}
-          className="dl-btn dl-btn-primary"
-          aria-label={`Read the ${p.name} case study`}
+    <div className="wk-act">
+      <Link
+        to="/projects/$slug"
+        params={{ slug: p.slug }}
+        viewTransition
+        className="dl-btn dl-btn-primary"
+        aria-label={`Read the ${p.name} case study`}
+      >
+        Case study
+      </Link>
+      {p.liveUrl ? (
+        <a
+          className="dl-btn"
+          href={p.liveUrl}
+          target="_blank"
+          rel="noreferrer noopener"
+          aria-label={`Open ${p.name}`}
         >
-          Case study
-        </Link>
-        {p.liveUrl ? (
-          <a
-            className="dl-btn"
-            href={p.liveUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-            aria-label={`Open ${p.name}`}
-          >
-            Open
-            <ArrowUpRight aria-hidden />
-          </a>
-        ) : (
-          <p className="wk-state">{p.note}</p>
-        )}
-      </div>
+          Open
+          <ArrowUpRight aria-hidden />
+        </a>
+      ) : (
+        <p className="wk-state">{p.note}</p>
+      )}
     </div>
   );
 }
