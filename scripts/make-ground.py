@@ -1,6 +1,6 @@
 """Draws the hot ground as pictures, in the same layers of cut paper as the scene (heat.ts).
 
-  ground-tile.webp  the ground itself; repeats downwards with no seam. ground-tile-2x.webp is for large screens
+  ground-tile.webp  the ground itself; repeats every way with no seam. ground-tile-2x.webp is for large screens
   shore.webp        the storm torn back over it: laid across the top of every hot part of a page
   sheet.webp        one sheet of the ground lying over another
 
@@ -16,10 +16,10 @@ rng = np.random.default_rng(7)
 K = 2
 
 
-def field(h, w, size, wrap_y=False):
-    """Smooth noise, as large as `size` pixels. The row direction can join up with itself."""
+def field(h, w, size, wrap=False):
+    """Smooth noise, as large as `size` pixels. It can join up with itself on every side."""
     n = rng.standard_normal((h, w))
-    mode = ("wrap" if wrap_y else "reflect", "reflect")
+    mode = "wrap" if wrap else "reflect"
     out = np.zeros((h, w))
     for k, amp in ((1, 1), (0.5, 0.45), (0.25, 0.2)):
         f = gaussian_filter(np.roll(n, int(977 * k), 0), size * k, mode=mode)
@@ -31,7 +31,7 @@ def lit(step, soft, wrap=False):
     """How dark each place is from the layer above it, and how lit the lip of its own layer is."""
     pad = 160 * K
     s = np.pad(step, ((pad, pad), (0, 0)), "wrap" if wrap else "edge")
-    s = np.pad(s, ((0, 0), (pad, pad)), "edge")
+    s = np.pad(s, ((0, 0), (pad, pad)), "wrap" if wrap else "edge")
     dark = np.zeros(s.shape)
     lip = np.zeros(s.shape)
     for i in range(int(s.min()) + 1, int(s.max()) + 1):
@@ -64,7 +64,7 @@ FAR = np.array([0.98, 0.212, 0.078])
 
 def tile():
     h, w = 2400, 1600
-    v = field(h, w, 150, wrap_y=True) * 1.15 + field(h, w, 460, wrap_y=True) * 0.9
+    v = field(h, w, 150, wrap=True) * 1.15 + field(h, w, 460, wrap=True) * 0.9
     v = zoom(v, K, order=3, mode="grid-wrap", grid_mode=True)
     h, w = v.shape
     step = np.floor(v * 1.25)

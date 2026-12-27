@@ -36,13 +36,18 @@ export function live(
   let h = 1;
   let over = false;
   let seen = false;
-  const top = Math.min(window.devicePixelRatio || 1, opts.maxRatio ?? 2);
-  let ratio = top;
-  const least = Math.min(top, top > 1.5 ? 1.5 : 0.8);
+  // as many pixels as the screen has, up to a good deal more than 4K of them
+  const most = () =>
+    Math.min(window.devicePixelRatio || 1, opts.maxRatio ?? 2, Math.sqrt(12e6 / (w * h)));
+  const least = () => Math.min(most(), most() > 1.5 ? 1.5 : 1);
+  /** How much of that a machine that can't keep up is left with. */
+  let share = 1;
+  let ratio = 1;
   const size = () => {
     const b = canvas.getBoundingClientRect();
     w = Math.max(1, Math.round(b.width));
     h = Math.max(1, Math.round(b.height));
+    ratio = Math.max(least(), most() * share);
     renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     opts.resize(w, h, ratio);
@@ -113,8 +118,8 @@ export function live(
     // a machine that keeps missing frames gets fewer pixels, not fewer frames
     // the first seconds don't count, the page is still loading; and it never gets so few that it is soft
     slow = t > 3 && real > 0.024 && real < 0.2 ? slow + 1 : Math.max(0, slow - 0.5);
-    if (slow > 40 && ratio > least) {
-      ratio = Math.max(least, ratio * 0.8);
+    if (slow > 40 && ratio > least()) {
+      share *= 0.8;
       slow = 0;
       size();
     }
