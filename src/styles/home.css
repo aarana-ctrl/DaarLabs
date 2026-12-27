@@ -82,7 +82,7 @@
   width: min(25vw, 380px);
 }
 .hx-lede {
-  font-size: clamp(18px, 1.5vw, 23px);
+  font-size: var(--t-lead);
   line-height: 1.4;
   letter-spacing: -0.012em;
   text-wrap: balance;
@@ -90,7 +90,7 @@
 .hx-act {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-top: 24px;
 }
 /* the two buttons are wider than the sentence's measure */
@@ -109,11 +109,13 @@
    The second screen: a prong to each way on
    ========================================================================= */
 .hx-three {
+  /* the shaft hangs below the first screen: all of it goes by before the names come */
+  margin-top: 36svh;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: auto 1fr;
   gap: 0 clamp(24px, 4vw, 72px);
-  padding-block: calc(var(--nav-h) + 5svh) max(6svh, 36px);
+  padding-block: calc(var(--nav-h) + 5svh) max(6svh, 40px);
 }
 .hx-ways {
   display: grid;
@@ -127,7 +129,7 @@
   text-align: center;
 }
 .hx-way {
-  font-size: clamp(34px, 4.2vw, 68px);
+  font-size: var(--t-head);
   line-height: 1;
 }
 /* the one thing to know about each: numbers and links, never a sentence */
@@ -136,10 +138,10 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  gap: 4px clamp(14px, 1.4vw, 24px);
-  margin-top: 14px;
-  font-size: clamp(18px, 1.5vw, 23px);
+  min-height: 48px;
+  gap: 4px clamp(16px, 1.4vw, 24px);
+  margin-top: 16px;
+  font-size: var(--t-lead);
   line-height: 1.3;
   letter-spacing: -0.012em;
 }
@@ -153,7 +155,7 @@
   position: absolute;
   right: var(--edge);
   bottom: max(4svh, 24px);
-  font-size: 15px;
+  font-size: var(--t-body);
 }
 /* the strike that lands on each runs once round its name; so does the one that is called */
 .hx-ways .dl-charged path {
@@ -275,8 +277,7 @@
     --rx: 50cqw;
     --ry: calc(var(--cy) - 1.8cqh);
     --rr: calc(0.485 * var(--u));
-    --cut: 63%;
-    --cut-end: 70%;
+    --long: 0.76;
   }
   .hx-intro {
     right: var(--edge);
@@ -284,9 +285,10 @@
     width: auto;
   }
   .hx-act {
-    margin-top: 18px;
+    margin-top: 16px;
   }
   .hx-three {
+    margin-top: 0;
     grid-template-rows: 1fr;
     gap: 0 8px;
     padding-block: calc(var(--nav-h) + 16px) 0;
@@ -294,17 +296,17 @@
   .hx-ways {
     align-content: start;
     /* room for the prongs under the names, however short the phone */
-    min-height: max(36svh, 260px);
+    min-height: max(36svh, 264px);
   }
   .hx-key {
     display: grid;
     justify-items: center;
     margin-top: 2px;
-    font-size: 15px;
+    font-size: var(--t-body);
   }
   .hx-key > * {
     min-height: 0;
-    padding-block: 11px;
+    padding-block: 8px;
   }
   .hx-mail {
     display: none;
@@ -317,6 +319,6 @@
   }
   .hx-way a {
     display: block;
-    padding: 14px 4px;
+    padding: 16px 4px;
   }
 }

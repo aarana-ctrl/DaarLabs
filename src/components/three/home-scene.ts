@@ -6,10 +6,10 @@ import {
   ART,
   clamp01,
   createTrident,
-  cutFor,
   damp,
   fitPixelCamera,
   loadTrident,
+  longFor,
   pixelCamera,
   type Place,
 } from "./trident-live";
@@ -143,6 +143,9 @@ export async function mountHome(o: {
   let pose = o.pose(false);
   /** How far up it is under the second screen, 0 to 1. */
   let rise = 0;
+  /** How far the first has gone up out of the way. There is one trident: never both on the screen. */
+  let out = 0;
+  let near = false;
   let burst = -1;
   /** A strike out of the sky onto the middle prong: once as it lands, then every so often. */
   let bolt = -1;
@@ -211,7 +214,7 @@ export async function mountHome(o: {
       narrow = window.matchMedia(NARROW).matches;
       pose = o.pose(narrow);
       unit = o.unit(w, h, narrow);
-      cutFor(narrow, m.uCut.value);
+      m.uLong.value = longFor(narrow);
       maps.sharpen(unit * ART.w * ratio);
       readWords(ratio);
     },
@@ -227,12 +230,17 @@ export async function mountHome(o: {
           : 0;
       const left = o.lead ? clamp01(gone / h) : clamp01(gone / view.height);
       const lift = o.lead ? gone * 1.12 : left * h * 0.42;
-      const first = left < 0.99;
       const ways = o.under?.ways.map((el) => el.getBoundingClientRect());
       if (o.under && ways) {
         const was = rise;
-        const near = left > 0.5;
-        rise = reduced ? (near ? 1 : 0) : clamp01(rise + (near ? dt / 1.15 : -dt / 0.3));
+        // once the names it points at are well onto the screen, it goes up, and comes from below
+        near = Math.min(...ways.map((b) => b.top)) - view.top < h * (near ? 0.62 : 0.54);
+        if (reduced) rise = out = near ? 1 : 0;
+        else if (near) {
+          if (out < 1) out = Math.min(1, out + dt / 0.36);
+          else rise = clamp01(rise + dt / 1.05);
+        } else if (rise > 0) rise = Math.max(0, rise - dt / 0.26);
+        else out = Math.max(0, out - dt / 0.5);
         if (was < 0.72 && rise >= 0.72) {
           run = -0.05;
           flash = Math.max(flash, reduced ? 0.15 : 0.7);
@@ -249,7 +257,7 @@ export async function mountHome(o: {
         boltDue = t + 7.5;
         if (!form?.contains(document.activeElement)) {
           // there it would come down through the names, so it only charges the three it holds
-          if (rise < 0.05) bolt = 0;
+          if (!out && left < 0.5) bolt = 0;
           run = -0.05;
           flash = Math.max(flash, 0.75);
           shake = Math.max(shake, 0.35);
@@ -276,7 +284,8 @@ export async function mountHome(o: {
       const bob = reduced ? 0 : Math.sin(t * 0.85) * 5;
       const places: [number, number, number, number][] = [];
       let rest: [number, number, number, number] = [0, 0, 1, 0];
-      if (first) places.push([P.x * w + sx, P.y * h - lift + bob + sy, unit * P.size, lean]);
+      const top = P.y * h - lift - out * out * h * 1.5;
+      if (left < 1.4 && out < 1) places.push([P.x * w + sx, top + bob + sy, unit * P.size, lean]);
       if (o.under && ways && rise > 0) {
         const U2 = o.under.width(w, h, narrow);
         const foot = Math.max(...ways.map((b) => b.bottom)) - view.top;
@@ -285,7 +294,7 @@ export async function mountHome(o: {
         places.push([w / 2 + sx, y + bob + sy, U2, lean]);
         rest = [w / 2, y, U2, P.lean];
       }
-      const main = places[places.length - 1] ?? [P.x * w, P.y * h - lift, unit * P.size, lean];
+      const main = places[places.length - 1] ?? [P.x * w, top, unit * P.size, lean];
       stand(...main, w, h);
 
       // the words go with the page, and fall a little behind it, being further back
@@ -364,7 +373,7 @@ export async function mountHome(o: {
         });
       }
       // it strikes what is about to be pressed
-      if (called > 0.03 && target?.isConnected && !rise) {
+      if (called > 0.03 && target?.isConnected && !out) {
         const b = target.getBoundingClientRect();
         const l = b.left - view.left;
         const u = b.top - view.top;
