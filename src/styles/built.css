@@ -100,7 +100,7 @@
   padding: 56px max(var(--gutter), (100vw - var(--max)) / 2) 0 64px;
 }
 /* the way in is the row; there is no room here for a word on how to use it */
-.bt-torn .lv-plate {
+.bt-torn .lv-under {
   display: none;
 }
 .bt-torn .lv {

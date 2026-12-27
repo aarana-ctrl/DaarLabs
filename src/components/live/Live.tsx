@@ -11,6 +11,7 @@ import { reducedMotion } from "@/components/site/hooks";
 import type { Project } from "@/lib/projects-data";
 import { show, SHOWS } from "./demo";
 import { Device, type DeviceKind } from "./Device";
+import { Switch } from "./Switch";
 // with the code that needs it, so that the two can never be of different ages
 import "@/styles/live.css";
 
@@ -141,17 +142,25 @@ export function Live({
     run.current = mine;
     setPlaying(true);
     window.setTimeout(() => {
-      if (!ref.current || !tipRef.current) return;
+      if (mine.signal.aborted || !ref.current || !tipRef.current) return;
       void show(ref.current, tipRef.current, steps, mine.signal).then(() => {
-        if (run.current === mine) run.current = null;
+        // another may have been started since
+        if (run.current !== mine) return;
+        run.current = null;
         setPlaying(false);
       });
     }, 500);
   };
-  const stop = () => run.current?.abort();
+  const stop = () => {
+    run.current?.abort();
+    run.current = null;
+    setPlaying(false);
+  };
   const playRef = useRef(play);
+  const stopRef = useRef(stop);
   useEffect(() => {
     playRef.current = play;
+    stopRef.current = stop;
   });
   useEffect(() => {
     const el = ref.current;
@@ -159,7 +168,7 @@ export function Live({
     const io = new IntersectionObserver(
       (all) => {
         const e = all.at(-1);
-        if (!e?.isIntersecting) run.current?.abort();
+        if (!e?.isIntersecting) stopRef.current();
         else if (e.intersectionRatio > 0.6 && !seen.current && !reducedMotion()) playRef.current();
       },
       { threshold: [0, 0.62] },
@@ -234,17 +243,25 @@ export function Live({
           <i />
         </span>
       </div>
-      {/* on a plate of its own: what is behind it changes with the pointer, and it has to be read on all of it */}
-      <figcaption className="lv-plate" data-bare={quiet && demo.real ? "" : undefined}>
-        <span className={quiet && demo.real ? "dl-sr" : undefined}>
-          <span className={quiet ? "dl-sr" : undefined}>{demo.about}</span>
-          {!demo.real && <small> Sample data.</small>}
-        </span>
-        {App && (
-          <button type="button" onClick={playing ? stop : play}>
-            {playing ? "Take over" : "Watch it"}
-          </button>
+      <figcaption className="lv-under">
+        {quiet && <span className="dl-sr">{demo.about}</span>}
+        {(!quiet || !demo.real) && (
+          <p className="lv-note" data-ink>
+            {quiet ? "Sample data" : demo.real ? demo.about : `${demo.about} Sample data.`}
+          </p>
         )}
+        {/* its room is kept until there is something to watch */}
+        <div className="lv-turn" inert={!App} data-off={App ? undefined : ""}>
+          <Switch
+            on={playing}
+            set={(watch) => {
+              if (watch) return play();
+              seen.current = true;
+              stop();
+              setUsed(true);
+            }}
+          />
+        </div>
       </figcaption>
     </figure>
   );

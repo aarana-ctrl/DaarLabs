@@ -126,7 +126,8 @@
   --line: min(37svh, 14svh + 0.74 * var(--size));
   --lap: calc(0.11 * var(--size));
   /* the room its bar and its foot take */
-  --under: max(128px, 6.6 * var(--vu));
+  --under: max(148px, 7.4 * var(--vu));
+  --foot: max(32px, 1.6 * var(--vu));
   position: relative;
   height: 100svh;
   min-height: 624px;
@@ -163,6 +164,24 @@
   color: var(--soot);
   translate: -50%;
 }
+/* the switch stands on the foot's own line, and what is said of the product between the two */
+@media (min-width: 1101px) {
+  .wk-item > .lv > .lv-under {
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    gap: 0;
+    height: calc(var(--under) - var(--foot));
+    margin-top: 0;
+  }
+  /* low in its room: a laptop's shade falls on the top of it */
+  .wk-item > .lv > .lv-under > .lv-note {
+    align-self: end;
+    padding-bottom: max(10px, 0.5 * var(--vu));
+  }
+  .wk-item > .lv > .lv-under > .lv-turn {
+    grid-row: 2;
+  }
+}
 /* what holds a product's place is kept to the size the product will have */
 .wk .lv-still {
   left: 50%;
@@ -175,12 +194,12 @@
 .wk-foot {
   position: absolute;
   left: 50%;
-  bottom: max(32px, 1.6 * var(--vu));
+  bottom: var(--foot);
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: var(--in);
-  min-height: 56px;
+  min-height: calc(var(--press) + 8px);
   pointer-events: none;
   translate: -50%;
 }
@@ -191,7 +210,7 @@
 .wk-act {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
   pointer-events: auto;
 }

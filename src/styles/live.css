@@ -332,17 +332,33 @@
   }
 }
 
-/* what to do in it, and the way to have it shown */
-.lv-plate {
+/* under it: what is in it, and whether it is being shown or is the reader's to use */
+.lv-under {
   position: relative;
   z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 8px 16px;
-  width: fit-content;
-  max-width: min(100%, max(640px, 32 * var(--vu)));
-  margin: max(32px, 1.6 * var(--vu)) auto 0;
-  padding: 4px 4px 4px max(24px, 1.2 * var(--vu));
+  display: grid;
+  justify-items: center;
+  gap: max(16px, 0.8 * var(--vu));
+  margin-top: max(24px, 1.2 * var(--vu));
+}
+.lv-note {
+  max-width: max(560px, 28 * var(--vu));
+  color: var(--fg);
+  font-size: var(--t-body);
+  font-weight: 450;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+.lv-turn[data-off] {
+  visibility: hidden;
+}
+.lv-switch {
+  --at: 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
   border-radius: 99px;
   /* smoked glass: dark enough to be read on the storm, the heat and the liquid alike */
   background: rgb(11 5 8 / 0.78);
@@ -353,34 +369,50 @@
     0 8px 24px rgb(0 0 0 / 0.2);
   color: #fff;
   font-size: var(--t-body);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.35;
-  text-wrap: pretty;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
 }
-.lv-plate[data-bare] {
-  padding: 0;
-  background: none;
-  backdrop-filter: none;
-  box-shadow: none;
-}
-.lv-plate small {
-  color: #d3d6dc;
-  font-size: inherit;
-}
-.lv-plate button {
-  flex: none;
-  min-width: max(104px, 5.2 * var(--vu));
+.lv-switch > button,
+.lv-thumb > b {
+  min-width: max(120px, 6 * var(--vu));
   min-height: var(--press);
-  padding: 0 max(24px, 1.2 * var(--vu));
+  padding: 0 max(16px, 0.8 * var(--vu)) var(--lift);
   border-radius: 99px;
+  font: inherit;
+  text-align: center;
+}
+.lv-switch > button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.lv-thumb {
+  position: absolute;
+  inset: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   background: #fff;
   color: #0b0304;
-  font-size: var(--t-body);
-  font-weight: 650;
-  transition: transform 160ms var(--ease-out);
+  clip-path: inset(0 calc(50% * (1 - var(--at))) 0 calc(50% * var(--at)) round 99px);
+  pointer-events: none;
+  transition: clip-path 280ms var(--ease-out);
 }
-.lv-plate button:active {
-  transform: scale(0.97);
+.lv-thumb > b {
+  display: grid;
+  place-content: center;
+}
+.lv-switch[data-held] {
+  cursor: grabbing;
+}
+.lv-switch[data-held] > .lv-thumb {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lv-thumb {
+    transition: none;
+  }
 }
 
 /* on a small screen everything is in the phone */
@@ -397,10 +429,6 @@
   }
   .dv-app .lq-in {
     padding: 66px 12px 26px;
-  }
-  .lv-plate {
-    margin-top: 24px;
-    padding-left: 16px;
   }
 }
 
