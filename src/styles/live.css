@@ -325,14 +325,20 @@
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: 8px 18px;
+  gap: 8px 16px;
   width: fit-content;
   max-width: min(100%, 640px);
-  margin: 34px auto 0;
-  padding: 6px 6px 6px 20px;
-  border-radius: 14px;
-  background: #fff;
-  color: #0b0304;
+  margin: 32px auto 0;
+  padding: 4px 4px 4px 24px;
+  border-radius: 28px;
+  /* smoked glass: dark enough to be read on the storm, the heat and the liquid alike */
+  background: rgb(11 5 8 / 0.78);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.2),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 8px 24px rgb(0 0 0 / 0.2);
+  color: #fff;
   font-size: 16px;
   font-weight: 500;
   line-height: 1.35;
@@ -341,20 +347,22 @@
 .lv-plate[data-bare] {
   padding: 0;
   background: none;
+  backdrop-filter: none;
+  box-shadow: none;
 }
 .lv-plate small {
-  color: #55595f;
+  color: #d3d6dc;
   font-size: inherit;
 }
 .lv-plate button {
   flex: none;
   min-width: 104px;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 9px;
-  background: #0b0304;
-  color: #fff;
-  font-size: 15px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 24px;
+  background: #fff;
+  color: #0b0304;
+  font-size: 16px;
   font-weight: 650;
   transition: transform 160ms var(--ease-out);
 }

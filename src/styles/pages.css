@@ -65,13 +65,13 @@
   grid-row: 2;
   align-self: start;
   display: grid;
-  gap: 28px;
-  padding-top: clamp(28px, 6svh, 72px);
+  gap: 32px;
+  padding-top: clamp(32px, 6svh, 72px);
   justify-items: start;
 }
 .fo-role {
   max-width: 22ch;
-  font-size: clamp(24px, 2.5vw, 38px);
+  font-size: var(--t-title);
   font-weight: 350;
   line-height: 1.18;
   letter-spacing: -0.025em;
@@ -80,15 +80,15 @@
 .fo-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 /* two long thoughts, lit as you read them */
 .fo-say {
   display: grid;
   gap: 0.9em;
   max-width: 26ch;
-  padding-block: clamp(88px, 14svh, 150px);
-  font-size: clamp(28px, 3.7vw, 58px);
+  padding-block: clamp(88px, 14svh, 152px);
+  font-size: var(--t-head);
   font-weight: 350;
   line-height: 1.14;
   letter-spacing: -0.035em;
@@ -110,11 +110,11 @@
   text-align: center;
 }
 .fo-three li {
-  padding: 0 20px 14px;
+  padding: 0 24px 16px;
 }
 .fo-three h3 {
   font-family: var(--display);
-  font-size: clamp(44px, 6.4vw, 104px);
+  font-size: var(--t-huge);
   font-weight: 400;
   line-height: 0.95;
   letter-spacing: -0.04em;
@@ -124,7 +124,7 @@
   /* room for the longest of the six, so nothing under it moves */
   min-height: 2.8em;
   margin: 16px auto 0;
-  font-size: clamp(18px, 1.5vw, 22px);
+  font-size: var(--t-lead);
   line-height: 1.4;
   text-wrap: balance;
 }
@@ -234,15 +234,15 @@
 }
 .fo-why-say h2 {
   max-width: 12ch;
-  font-size: clamp(26px, 2.5vw, 40px);
+  font-size: var(--t-title);
   font-weight: 300;
   line-height: 1.15;
   letter-spacing: -0.025em;
 }
 .fo-why-say p {
   max-width: 22ch;
-  margin-top: 14px;
-  font-size: clamp(18px, 1.5vw, 22px);
+  margin-top: 16px;
+  font-size: var(--t-lead);
   line-height: 1.4;
 }
 /* whose three they are */
@@ -256,9 +256,9 @@
 }
 .fo-pick button {
   position: relative;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 0 0 16px;
-  font-size: clamp(20px, 1.7vw, 26px);
+  font-size: var(--t-lead);
   color: var(--fg-2);
   transition: color 200ms var(--ease-out);
 }
@@ -322,7 +322,7 @@
   .fo-why-art {
     width: 62vw;
     height: 92vw;
-    margin-top: 12px;
+    margin-top: 16px;
   }
   .fo-bolts {
     display: none;
@@ -333,11 +333,11 @@
     text-align: left;
   }
   .fo-three li {
-    padding: 14px 0;
+    padding: 16px 0;
   }
   .fo-three p {
     max-width: none;
-    margin: 6px 0 0;
+    margin: 8px 0 0;
     min-height: 2.8em;
   }
   .fo-pick {
@@ -345,8 +345,8 @@
     display: flex;
     flex-wrap: wrap;
     justify-self: start;
-    column-gap: 22px;
-    margin-block: 8px 14px;
+    column-gap: 24px;
+    margin-block: 8px 16px;
   }
   .fo-pick button {
     padding: 0;
@@ -357,7 +357,7 @@
 }
 .fo-built h2 {
   font-family: var(--display);
-  font-size: clamp(38px, 5.2vw, 84px);
+  font-size: var(--t-large);
   font-weight: 400;
   line-height: 0.96;
   letter-spacing: -0.035em;
@@ -464,8 +464,7 @@
     --rx: 56cqw;
     --ry: 24svh;
     --rr: calc(0.2 * min(125cqw, 100cqh));
-    --cut: 63%;
-    --cut-end: 70%;
+    --long: 0.76;
   }
 }
 .co-in {
@@ -485,7 +484,7 @@
 }
 .co-h {
   font-family: var(--display);
-  font-size: clamp(46px, 6.6vw, 108px);
+  font-size: var(--t-huge);
   font-weight: 400;
   line-height: 0.92;
   letter-spacing: -0.045em;
@@ -493,14 +492,14 @@
   max-width: 100%;
 }
 .co-line {
-  margin-top: 18px;
-  font-size: 20px;
+  margin-top: 16px;
+  font-size: var(--t-text);
 }
 .co-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 26px 28px;
-  margin-top: clamp(28px, 5svh, 52px);
+  gap: 24px 32px;
+  margin-top: clamp(32px, 5svh, 56px);
 }
 .co-field {
   display: grid;
@@ -511,19 +510,19 @@
   grid-column: 1 / -1;
 }
 .co-field label {
-  font-size: 15px;
+  font-size: var(--t-body);
 }
 .co-field :is(input, textarea) {
   width: 100%;
   min-height: 48px;
-  padding: 10px 0;
+  padding: 8px 0;
   border: 0;
   border-bottom: 1px solid var(--rule-2);
   border-radius: 0;
   background: transparent;
   color: var(--fg);
   font: inherit;
-  font-size: 19px;
+  font-size: var(--t-text);
   resize: none;
 }
 .co-field :is(input, textarea):focus-visible {
@@ -564,9 +563,9 @@
   transition: background-color 99999s;
 }
 .co-err {
-  margin-top: 6px;
+  margin-top: 8px;
   color: var(--bad);
-  font-size: 15px;
+  font-size: var(--t-body);
   font-weight: 500;
 }
 .co-mail {
@@ -577,7 +576,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 24px;
+  gap: 16px 24px;
 }
 .co-send .dl-btn {
   min-width: 148px;
@@ -590,7 +589,7 @@
 .co-else {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 28px;
+  gap: 0 32px;
   margin-top: clamp(24px, 4svh, 40px);
 }
 @media (max-width: 860px) and (min-aspect-ratio: 1/1) {
@@ -638,14 +637,14 @@
 }
 .pv-head h1 {
   font-family: var(--display);
-  font-size: clamp(50px, 9.6vw, 152px);
+  font-size: clamp(48px, 9.6vw, 152px);
   font-weight: 400;
   line-height: 0.88;
   letter-spacing: -0.05em;
   margin-left: -0.03em;
 }
 .pv-head p {
-  margin-top: 28px;
+  margin-top: 32px;
   color: var(--fg-2);
 }
 .pv-body {
@@ -653,7 +652,7 @@
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
   gap: 0 clamp(32px, 5vw, 88px);
   margin-top: clamp(56px, 9svh, 96px);
-  padding-bottom: clamp(96px, 16svh, 180px);
+  padding-bottom: clamp(96px, 16svh, 184px);
 }
 .pv-sec {
   max-width: 66ch;
@@ -661,7 +660,7 @@
   scroll-margin-top: calc(var(--nav-h) + 24px);
 }
 .pv-sec h2 {
-  font-size: clamp(24px, 2.1vw, 32px);
+  font-size: var(--t-title);
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.025em;
@@ -670,14 +669,14 @@
   display: grid;
   gap: 16px;
   margin-top: 16px;
-  font-size: 18px;
+  font-size: var(--t-text);
   line-height: 1.6;
 }
 .pv-sec strong {
   font-weight: 600;
 }
 .pv-sec li {
-  padding-block: 12px;
+  padding-block: 16px;
   border-top: 1px solid var(--rule);
 }
 .pv-sec a {
@@ -708,8 +707,7 @@
   --rx: 50cqw;
   --ry: calc(var(--cy) - 0.04 * var(--u));
   --rr: calc(0.68 * var(--u));
-  --cut: 52%;
-  --cut-end: 74%;
+  --long: 0.76;
 }
 .nf-in {
   position: relative;
@@ -717,13 +715,13 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 28px;
+  gap: 32px;
   padding-block: 0 max(5svh, 32px);
 }
 .nf-in h1 {
   max-width: 9ch;
   font-family: var(--display);
-  font-size: clamp(42px, 6.6vw, 108px);
+  font-size: var(--t-huge);
   font-weight: 400;
   line-height: 0.92;
   letter-spacing: -0.045em;
@@ -731,10 +729,10 @@
 .nf-in p {
   max-width: 30ch;
   margin-top: 16px;
-  font-size: 19px;
+  font-size: var(--t-text);
 }
 .nf-act {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }

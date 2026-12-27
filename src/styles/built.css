@@ -10,9 +10,9 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px 20px;
+  gap: 8px 24px;
   align-items: baseline;
-  padding-block: 20px 22px;
+  padding-block: 24px 24px;
   border-top: 1px solid var(--rule);
 }
 .bt-name {
@@ -23,13 +23,13 @@
   letter-spacing: -0.035em;
 }
 .bt-state {
-  font-size: 15px;
+  font-size: var(--t-body);
   white-space: nowrap;
 }
 .bt-line {
   grid-column: 1 / -1;
   max-width: 46ch;
-  font-size: 16px;
+  font-size: var(--t-body);
   line-height: 1.4;
   text-wrap: pretty;
 }
@@ -47,7 +47,7 @@
     /* the crack runs on from the row into the hole */
     position: relative;
     z-index: 1;
-    padding-right: 28px;
+    padding-right: 32px;
   }
   .bt-row::after {
     content: "";

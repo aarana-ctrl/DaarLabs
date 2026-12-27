@@ -10,8 +10,8 @@
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 44px;
-  padding-left: 20px;
+  min-height: 48px;
+  padding-left: 24px;
   color: var(--fg-3);
   transition:
     color 220ms var(--ease-out),
