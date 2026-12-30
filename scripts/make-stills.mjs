@@ -6,7 +6,8 @@
  *
  * Run it after changing one, with the dev server up, then run make-pictures.py:
  *
- *   node scripts/make-stills.mjs [address]     (needs playwright-core, Chrome, python3 and Pillow)
+ *   node scripts/make-stills.mjs [address] [slug ...]     every product if none is named
+ *                                                         (needs playwright-core, Chrome, python3, Pillow)
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
@@ -18,7 +19,10 @@ const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ?? import.meta.ur
   "playwright-core",
 );
 const base = process.argv[2] ?? "http://localhost:8080";
-const slugs = ["ridepool", "tabs", "taskflow", "liquid", "daarforce", "suits-ai"];
+const named = process.argv.slice(3);
+const slugs = named.length
+  ? named
+  : ["ridepool", "tabs", "taskflow", "liquid", "daarforce", "suits-ai"];
 const tmp = mkdtempSync(join(tmpdir(), "stills-"));
 mkdirSync("public/live", { recursive: true });
 mkdirSync("public/projects", { recursive: true });
@@ -50,6 +54,8 @@ async function shoot(slug, w, ratio, bleed, extra = "", first) {
   const stage = p.locator(`[data-app="${slug}"] .lv-stage`);
   await stage.scrollIntoViewIfNeeded();
   await stage.locator(":scope > :not(picture)").first().waitFor({ timeout: 20000 });
+  // TaskFlow's metal is a shader, and is there once it has been compiled
+  if (slug === "taskflow") await p.locator(".tf-metal[data-on]").waitFor({ timeout: 30000 });
   await first?.(p);
   await p.addStyleTag({ content: ALONE + extra });
   await p.waitForTimeout(700);
