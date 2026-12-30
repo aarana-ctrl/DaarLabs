@@ -9,17 +9,18 @@ type Step = { on?: "wide" | "small"; hold?: number } & (
   | { tap: RegExp; last?: boolean }
   /** Typed into a field, a letter at a time: the one with this label, or the first on show. */
   | { type: string; label?: RegExp }
+  /** Taken hold of at its left end and drawn across. */
+  | { slide: RegExp }
 );
 
 export const SHOWS: Record<string, Step[] | undefined> = {
   ridepool: [
-    { tap: /^ISA Garba/, hold: 700 },
-    { tap: /^Request a Ride/, hold: 1100 },
-    { tap: /^Sarah is driving/ },
-    { tap: /Inbox$/, last: true, hold: 700 },
-    { tap: /^Accept$/, hold: 1000 },
-    { tap: /^Rana needs/ },
-    { tap: /Inbox$/, hold: 1200 },
+    { tap: /^Boys Basketball/, hold: 900 },
+    { slide: /^Ask Marcus/, hold: 2300 },
+    { tap: /^Marcus is driving/ },
+    { tap: /^Inbox/, last: true, hold: 700 },
+    { tap: /^Accept Ava/, hold: 1400 },
+    { tap: /^Ava needs/, hold: 1400 },
   ],
   tabs: [
     { tap: /^Start New Session/, hold: 900 },
@@ -33,10 +34,13 @@ export const SHOWS: Record<string, Step[] | undefined> = {
     { tap: /^Settle Session/, hold: 1200 },
   ],
   taskflow: [
-    { type: "CS hw tuesday at 11pm", hold: 900 },
-    { tap: /^Add$/, hold: 1300 },
-    { tap: /^Lab Report Draft/, hold: 900 },
-    { tap: /^Calendar/, hold: 1200 },
+    { tap: /^New task/, hold: 500 },
+    { type: "CSE 331 homework due Friday at 5", hold: 900 },
+    { tap: /^Add$/, hold: 2300 },
+    { tap: /^Mark done$/, hold: 2300 },
+    { tap: /^Metal$/, hold: 600 },
+    { tap: /^Black & purple/, hold: 1500 },
+    { tap: /^Done$/, hold: 800 },
   ],
   liquid: [
     { tap: /^Auto Plan/, hold: 1700 },
@@ -213,9 +217,9 @@ export async function show(stage: HTMLElement, tip: HTMLElement, steps: Step[], 
     for (const step of steps) {
       if (step.on && step.on !== room) continue;
       if ("type" in step) {
-        const fields = [...stage.querySelectorAll<HTMLInputElement>("input")].filter(
-          (e) => shown(e) && e.type !== "checkbox",
-        );
+        const fields = [
+          ...stage.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea"),
+        ].filter((e) => shown(e) && e.type !== "checkbox");
         const field = step.label
           ? fields.find((e) =>
               step.label!.test(e.labels?.[0]?.textContent?.trim() ?? e.ariaLabel ?? ""),
@@ -224,12 +228,52 @@ export async function show(stage: HTMLElement, tip: HTMLElement, steps: Step[], 
         if (!field) continue;
         if (!(await reach(field, 0.3))) continue;
         // written the way React listens for, without taking the reader's focus
-        const write = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+        const write = Object.getOwnPropertyDescriptor(
+          Object.getPrototypeOf(field) as object,
+          "value",
+        )!.set!;
         for (let i = 1; i <= step.type.length; i++) {
           write.call(field, step.type.slice(0, i));
           field.dispatchEvent(new Event("input", { bubbles: true }));
           await wait(58);
         }
+      } else if ("slide" in step) {
+        const el = [...stage.querySelectorAll<HTMLElement>("button")].find(
+          (e) => shown(e) && step.slide.test(nameOf(e)),
+        );
+        if (!el || !(await reach(el, 0.09))) continue;
+        const b = el.getBoundingClientRect();
+        const s = stage.getBoundingClientRect();
+        const y = b.top + b.height / 2;
+        const send = (kind: string, x: number) =>
+          el.dispatchEvent(
+            new PointerEvent(kind, {
+              bubbles: true,
+              pointerId: 1,
+              pointerType: "touch",
+              buttons: kind === "pointerup" ? 0 : 1,
+              clientX: x,
+              clientY: y,
+            }),
+          );
+        const from = b.left + b.width * 0.09;
+        tip.dataset.near = "yes";
+        tip.style.transition = "opacity 120ms";
+        send("pointerdown", from);
+        const begun = performance.now();
+        for (let t = 0; t < 1;) {
+          await frame();
+          if (stop.aborted) break;
+          t = Math.min((performance.now() - begun) / 700, 1);
+          const x = from + (b.width - b.height) * (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2);
+          tip.style.transform = `translate(${x - s.left}px, ${y - s.top}px)`;
+          send("pointermove", x);
+          if (t === 1) send("pointerup", x);
+        }
+        // let go of, wherever it had got to
+        if (stop.aborted) send("pointercancel", from);
+        tip.style.transition = "";
+        delete tip.dataset.near;
       } else {
         const all = [
           ...stage.querySelectorAll<HTMLElement>("button, [role=checkbox], input[type=checkbox]"),

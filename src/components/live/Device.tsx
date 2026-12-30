@@ -23,8 +23,9 @@ export function Device({
   children: ReactNode;
   /** What a laptop is made of; silver if nothing is said. */
   finish?: "black";
-  /** The ink of the phone's own status bar and its ground, where the product doesn't draw them. */
-  bar?: "light" | "dark";
+  /** The ink of the phone's own status bar and its ground, where the product doesn't draw them;
+      "over" is light ink on whatever the product has there. */
+  bar?: "light" | "dark" | "over";
   className?: string;
   "data-tilt"?: string;
   role?: string;

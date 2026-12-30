@@ -19,7 +19,7 @@
 }
 /* the page's wheel stays the page's until someone is using what is inside */
 .lv-stage:not([data-used])
-  :is(.tf-body, .tb-body, .ti-page, .lq-main, .rp-page, .df-list, .df-out, .su-thread) {
+  :is(.tf-page, .tb-body, .ti-page, .lq-main, .rp-page, .df-list, .df-out, .su-thread) {
   overflow: hidden;
 }
 /* what holds the place until the app has come; it is cut wider than the stage, for what hangs out of it */
@@ -320,6 +320,16 @@
   translate: -50%;
   pointer-events: none;
 }
+/* a phone's own app that draws what is under its clock */
+.dv[data-bar="over"] {
+  --sb: #fff;
+}
+.dv[data-bar="over"] .dv-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  background: none;
+  pointer-events: none;
+}
 /* the products made for bigger things run under the phone's bar, on their own ground */
 .dv:not([data-kind="phone"]) .dv-bar {
   position: absolute;
@@ -420,12 +430,9 @@
   .lv-stage {
     height: min(100cqw / 0.4793, 740px);
   }
-  .dv:not([data-kind="phone"]) .dv-app > :is(.tf, .tb, .df, .su) {
+  .dv:not([data-kind="phone"]) .dv-app > :is(.tb, .df, .su) {
     box-sizing: border-box;
     padding-top: 62px;
-  }
-  .dv-app > .tf {
-    background: linear-gradient(var(--t-side) 62px, var(--t-bg) 0);
   }
   .dv-app .lq-in {
     padding: 66px 12px 26px;

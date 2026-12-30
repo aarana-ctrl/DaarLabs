@@ -29,9 +29,8 @@ type Demo = {
   real?: boolean;
   /** What it runs on. The ones that show two at once place their own. */
   on?: DeviceKind;
-  finish?: "black";
   /** The phone's status bar over it, on a small screen. */
-  bar?: "light" | "dark";
+  bar?: "light" | "dark" | "over";
 };
 const DEMOS: Record<string, Demo | undefined> = {
   liquid: {
@@ -46,10 +45,9 @@ const DEMOS: Record<string, Demo | undefined> = {
   },
   taskflow: {
     load: () => import("./TaskFlow"),
-    about: "Type a task the way you’d say it: “CS hw tuesday at 11pm”.",
-    on: "laptop",
-    finish: "black",
-    bar: "light",
+    about: "Press + and write a task the way you’d say it.",
+    on: "phone",
+    bar: "over",
   },
   ridepool: {
     load: () => import("./RidePool"),
@@ -200,7 +198,9 @@ export function Live({
         role="group"
         aria-label={`${p.name}, a working copy`}
         data-used={used ? "" : undefined}
-        onPointerDown={() => {
+        onPointerDown={(e) => {
+          // the show has a finger of its own (demo.ts)
+          if (!e.nativeEvent.isTrusted) return;
           seen.current = true;
           stop();
           setUsed(true);
@@ -219,7 +219,7 @@ export function Live({
         {App ? (
           <Safe still={still}>
             {demo.on ? (
-              <Device kind={demo.on} bar={demo.bar} finish={demo.finish}>
+              <Device kind={demo.on} bar={demo.bar}>
                 <App key={take} />
               </Device>
             ) : (
